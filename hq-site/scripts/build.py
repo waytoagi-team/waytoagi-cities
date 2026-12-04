@@ -60,12 +60,13 @@ def cur_venues(city):
 
 
 def in_current(c, o):
-    """组织者是否在当期本城名单中（称呼互相包含即视为同一人，如「ETC」与「黄业博（ETC）」）。"""
+    """组织者是否在当期名单中：本城称呼互相包含即视为同一人（如「ETC」与「黄业博（ETC）」）；
+    在外城会场担任组织者时须称呼完全一致（如香港 Jacky Ma 组织澳门会场）。"""
     for v in cur_venues(c['name']):
         for n in v['organizers']:
             if n in o['name'] or o['name'] in n:
                 return True
-    return False
+    return any(o['name'] in v['organizers'] for v in CUR['venues'])
 
 
 Q1024 = {}
