@@ -41,6 +41,33 @@ for _ed in EDITIONS:
     for _n in _ed.get('cities') or []:
         COUNT[_n] = COUNT.get(_n, 0) + 1
         FIRST.setdefault(_n, _ed['date'])
+# 当期全国切磋大会：会场与组织者，每期结束后更新 data/current_edition.json
+_cur_file = DATA / 'current_edition.json'
+CUR = json.loads(_cur_file.read_text()) if _cur_file.exists() else None
+if CUR:
+    for _v in CUR['venues']:
+        if not _v.get('city') or not _v.get('organizers'):
+            raise SystemExit(f'current_edition.json 会场缺少 city 或 organizers：{_v}')
+CUR_LABEL = f'第 {CUR["no"]} 期' if CUR else ''
+
+# 城市页组织者按成为组织者的时间排序（同月按原顺序）
+for _c in CITIES:
+    _c['organizers'].sort(key=lambda o: o.get('since') or '9999')
+
+
+def cur_venues(city):
+    return [v for v in CUR['venues'] if v['city'] == city] if CUR else []
+
+
+def in_current(c, o):
+    """组织者是否在当期本城名单中（称呼互相包含即视为同一人，如「ETC」与「黄业博（ETC）」）。"""
+    for v in cur_venues(c['name']):
+        for n in v['organizers']:
+            if n in o['name'] or o['name'] in n:
+                return True
+    return False
+
+
 Q1024 = {}
 for row in legacy['qiecuo1024']:
     for part in row['n'].split('&'):
@@ -151,6 +178,8 @@ def honor_card(o, c, r, big=False, link=False):
     else:
         art_inner = f'<span class="hc-mono" aria-hidden="true">{e(initial(o["name"]))}</span>'
     badge = f'<span class="hc-badge">{e(o["badge"])}</span>' if o.get('badge') else ''
+    if in_current(c, o):
+        badge += f'<span class="hc-badge cur">{e(CUR_LABEL)}组织者</span>'
     name = f'<a href="{r}{c["slug"]}/index.html#{pid}">{e(o["name"])}</a>' if link else e(o['name'])
     ident = f'<p class="hc-city">WaytoAGI {e(city)}</p><div class="hc-tags"><span class="hc-role">{role}</span>{badge}</div><h3 class="hc-name">{name}</h3>'
     team = f'<p class="hc-team">WaytoAGI {e(city)} · {e(o["team"])}</p>' if o.get('team') else ''
@@ -188,9 +217,13 @@ def head_people(c):
     orgs = c['organizers']
     if not orgs:
         return ''
-    lead = orgs[0]
-    more = f' 等 {len(orgs)} 位组织者' if len(orgs) > 1 else ''
-    return f'<a class="head-person" href="#{person_id(c, lead)}">{thumb(lead, "../")}<span>组织者 <b>{e(lead["name"])}</b>{more}</span></a>'
+    if len(orgs) == 1:
+        o = orgs[0]
+        return f'<a class="head-person" href="#{person_id(c, o)}">{thumb(o, "../")}<span>组织者 <b>{e(o["name"])}</b></span></a>'
+    # 多位组织者：头像并排、名字全列，不突出任何一位
+    faces = ''.join(thumb(o, '../') for o in orgs[:4])
+    names = '、'.join(e(o['name']) for o in orgs)
+    return f'<a class="head-person multi" href="#organizers"><span class="faces">{faces}</span><span>{len(orgs)} 位组织者 <b>{names}</b></span></a>'
 
 
 def all_people():
@@ -236,6 +269,59 @@ def grade_table():
 </tbody></table></div>'''
 
 
+def credit(v, r, show_city=True):
+    """本期名单中的一个会场：城市（会场）+ 组织者称呼。"""
+    c = BY_NAME.get(v['city'])
+    city = e(v['city'])
+    site_name = f'<span>{e(v["venue"])}</span>' if v.get('venue') else ''
+    if show_city:
+        city_html = f'<a href="{r}{c["slug"]}/index.html">{city}</a>' if c else f'<b>{city}</b>'
+        label = f'<p class="cr-city">{city_html}{site_name}</p>'
+    else:
+        label = f'<p class="cr-city">{site_name}</p>' if site_name else ''
+    names = ''.join(f'<li>{e(n)}</li>' for n in v['organizers'])
+    return f'<div class="cr">{label}<ul class="cr-names">{names}</ul></div>'
+
+
+def current_section(r):
+    """首页：本期组织者。每期结束后更新，与长期组织者榜分开。"""
+    if not CUR:
+        return ''
+    vs = CUR['venues']
+    ncity = len({v['city'] for v in vs})
+    people = sum(len(v['organizers']) for v in vs)
+    m, d = (int(x) for x in CUR['date'].split('-')[1:3])
+    credits = ''.join(credit(v, r) for v in vs)
+    return f'''<section class="sec ed-sec" aria-labelledby="ed-title">
+  <div class="wrap">
+    <div class="ed-head">
+      <div class="sec-head"><span class="eyebrow">本期组织者 · 每期更新</span><h2 id="ed-title">{e(CUR_LABEL)} · <span class="hl">{e(CUR["theme"])}</span></h2><p>{m} 月 {d} 日，全国 {ncity} 座城市同时开场。感谢每一位把这一场带到自己城市的人。</p></div>
+      <div class="ed-side">
+        <dl class="ed-stats"><div><dd>{ncity}</dd><dt>座城市</dt></div><div><dd>{len(vs)}</dd><dt>个会场</dt></div><div><dd>{people}</dd><dt>位组织者</dt></div></dl>
+        <a class="btn ghost" href="{e(CUR["gallery"])}" target="_blank" rel="noopener">看本期作品 ↗</a>
+      </div>
+    </div>
+    <div class="card ed-board"><div class="ed-credits">{credits}</div></div>
+    <p class="ed-note">按城市拼音排序。只展示本人同意公开的称呼，其余会场核实后补充。</p>
+  </div>
+</section>'''
+
+
+def city_current(c):
+    """城市页：本城本期组织者。"""
+    vs = cur_venues(c['name'])
+    if not vs or not CUR:
+        return ''
+    m, d = (int(x) for x in CUR['date'].split('-')[1:3])
+    multi = len(vs) > 1
+    credits = ''.join(credit(v, '../', show_city=False) for v in vs)
+    sub = f'{m} 月 {d} 日，本城 {len(vs)} 个会场同时开场。' if multi else f'{m} 月 {d} 日，感谢本场组织者。'
+    return f'''<section class="card ed-card" aria-labelledby="ed-city-title">
+    <div class="card-head"><div><span class="eyebrow">本期组织者</span><h2 id="ed-city-title">{e(CUR_LABEL)} · {e(CUR["theme"])}</h2><p class="muted">{sub}</p></div><a class="btn ghost sm" href="{e(CUR["gallery"])}" target="_blank" rel="noopener">看本期作品 ↗</a></div>
+    <div class="ed-credits{' multi' if multi else ' single'}">{credits}</div>
+  </section>'''
+
+
 # ---------------- 页面 ----------------
 
 def organizer_wall():
@@ -274,7 +360,7 @@ def page_people():
   </div>
 </section>
 <div class="wrap people">
-  <aside class="pic-note"><span class="pic-note-ico" aria-hidden="true">✦</span><div><h2>放上你自己的人物形象</h2><p>卡片顶部是你的形象位：AI 创作的角色、插画或本人照片都可以。竖版 4:5，建议 1200×1500 像素以上，JPG、PNG 或 WebP，2MB 以内。须是你本人的形象或你有权使用的作品，不含他人肖像、品牌标识和他人 IP。发给对接你的城市运营，审核后上线。</p></div></aside>
+  <aside class="pic-note"><span class="pic-note-ico" aria-hidden="true">✦</span><div><h2>放上你自己的人物形象</h2><p>卡片顶部是你的形象位：AI 创作的角色、插画或本人照片都可以。竖版 4:5，建议 1200×1500 像素以上，JPG、PNG 或 WebP，2MB 以内。须是你本人的形象或你有权使用的作品，不含他人肖像、品牌标识和他人 IP。城市站后台开放后，登录后台自行上传，审核通过即展示。</p></div></aside>
   {groups}
   <section class="card cta-panel"><div><h2>你的城市，也可以由你点亮</h2><p>个人或团队都可以申请成为组织者，办成首场即可拿到你的荣誉卡。</p></div><div class="cta-row">{form_btn('organizer_apply', '申请成为组织者')}<a class="btn ghost" href="{r}rules/index.html#join">怎么成为组织者</a></div></section>
 </div>'''
@@ -308,6 +394,7 @@ def page_home():
   </div>
 </section>
 
+{current_section(r)}
 {organizer_wall()}
 <section class="sec">
   <div class="wrap">
@@ -413,7 +500,8 @@ def page_city(c):
 </section>
 <div class="wrap city-body">
   <div class="stats card">{stat_html}</div>
-  <section class="card">
+  {city_current(c)}
+  <section class="card" id="organizers">
     <div class="card-head"><div><h2>本城组织者</h2><p class="muted">{node_intro}</p></div>{form_btn('organizer_apply', '申请成为组织者', 'btn primary sm')}</div>
     {node_html}
   </section>
