@@ -413,7 +413,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .ed-card .ed-credits.multi .cr-names { font-size: 17px; }
 
 .hc-badge.cur { color: #fff; background: rgba(103, 77, 255, .55); border-color: rgba(255, 255, 255, .35); }
-.head-person.multi { padding-left: 8px; }
+.head-person.multi { padding-left: 8px; border-radius: 20px; }
 .head-person .faces { display: inline-flex; }
 .head-person .faces .hc-avatar { box-shadow: 0 0 0 2px var(--card); }
 .head-person .faces .hc-avatar + .hc-avatar { margin-left: -10px; }
@@ -427,5 +427,4 @@ td:first-child { font-weight: 600; white-space: nowrap; }
   .ed-credits { column-count: 2; column-gap: 18px; }
   .cr-names { font-size: 15px; }
   .ed-card .ed-credits.multi { column-count: 1; }
-  .head-person.multi { border-radius: 18px; }
 }

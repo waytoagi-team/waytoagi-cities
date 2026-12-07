@@ -45,9 +45,15 @@ for _ed in EDITIONS:
 _cur_file = DATA / 'current_edition.json'
 CUR = json.loads(_cur_file.read_text()) if _cur_file.exists() else None
 if CUR:
+    if not isinstance(CUR.get('no'), int) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(CUR.get('date', ''))):
+        raise SystemExit('current_edition.json 的 no 须为整数，date 须为 YYYY-MM-DD')
+    if not str(CUR.get('theme', '')).strip() or not str(CUR.get('gallery', '')).startswith('https://'):
+        raise SystemExit('current_edition.json 缺少 theme，或 gallery 不是 https:// 链接')
     for _v in CUR['venues']:
         if not _v.get('city') or not _v.get('organizers'):
             raise SystemExit(f'current_edition.json 会场缺少 city 或 organizers：{_v}')
+        if any(not isinstance(_n, str) or not _n.strip() for _n in _v['organizers']):
+            raise SystemExit(f'current_edition.json 组织者称呼不能为空：{_v}')
 CUR_LABEL = f'第 {CUR["no"]} 期' if CUR else ''
 
 # 城市页组织者按成为组织者的时间排序（同月按原顺序）
@@ -62,6 +68,8 @@ def cur_venues(city):
 def in_current(c, o):
     """组织者是否在当期名单中：本城称呼互相包含即视为同一人（如「ETC」与「黄业博（ETC）」）；
     在外城会场担任组织者时须称呼完全一致（如香港 Jacky Ma 组织澳门会场）。"""
+    if not CUR:
+        return False
     for v in cur_venues(c['name']):
         for n in v['organizers']:
             if n in o['name'] or o['name'] in n:
@@ -290,13 +298,13 @@ def current_section(r):
         return ''
     vs = CUR['venues']
     ncity = len({v['city'] for v in vs})
-    people = sum(len(v['organizers']) for v in vs)
+    people = len({n for v in vs for n in v['organizers']})
     m, d = (int(x) for x in CUR['date'].split('-')[1:3])
     credits = ''.join(credit(v, r) for v in vs)
     return f'''<section class="sec ed-sec" aria-labelledby="ed-title">
   <div class="wrap">
     <div class="ed-head">
-      <div class="sec-head"><span class="eyebrow">本期组织者 · 每期更新</span><h2 id="ed-title">{e(CUR_LABEL)} · <span class="hl">{e(CUR["theme"])}</span></h2><p>{m} 月 {d} 日，全国 {ncity} 座城市同时开场。感谢每一位把这一场带到自己城市的人。</p></div>
+      <div class="sec-head"><span class="eyebrow">本期组织者 · 每期更新</span><h2 id="ed-title">{e(CUR_LABEL)} · <span class="hl">{e(CUR["theme"])}</span></h2><p>{m} 月 {d} 日同时开场，已收录 {ncity} 座城市的组织者名单。感谢每一位把这一场带到自己城市的人。</p></div>
       <div class="ed-side">
         <dl class="ed-stats"><div><dd>{ncity}</dd><dt>座城市</dt></div><div><dd>{len(vs)}</dd><dt>个会场</dt></div><div><dd>{people}</dd><dt>位组织者</dt></div></dl>
         <a class="btn ghost" href="{e(CUR["gallery"])}" target="_blank" rel="noopener">看本期作品 ↗</a>
