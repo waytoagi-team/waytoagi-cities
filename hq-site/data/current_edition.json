@@ -1,0 +1,316 @@
+{
+  "_说明": "当期全国切磋大会的会场与组织者，每期结束后更新。只填本人同意公开的称呼。名单与照片均未提交的会场暂不列入，核实后补。 venues 按城市拼音排序，页面按此顺序展示。",
+  "no": 29,
+  "date": "2026-11-29",
+  "theme": "万物皆可交互",
+  "gallery": "https://hackathon.waytoagi.com/c/qiecuo-202611/gallery",
+  "source": "11 月切磋大会志愿者名单与现场照片收集文档（第 1884 版）",
+  "updated": "2026-12-07",
+  "venues": [
+    {
+      "city": "澳门",
+      "venue": "",
+      "organizers": [
+        "Jacky Ma",
+        "青争鱼 Echo"
+      ]
+    },
+    {
+      "city": "北京",
+      "venue": "朝阳",
+      "organizers": [
+        "陈星"
+      ]
+    },
+    {
+      "city": "北京",
+      "venue": "亦庄",
+      "organizers": [
+        "杜宇航"
+      ]
+    },
+    {
+      "city": "长春",
+      "venue": "",
+      "organizers": [
+        "田志伟",
+        "谭昊",
+        "朱莉"
+      ]
+    },
+    {
+      "city": "常州",
+      "venue": "",
+      "organizers": [
+        "茹九儿"
+      ]
+    },
+    {
+      "city": "成都",
+      "venue": "",
+      "organizers": [
+        "JoJo"
+      ]
+    },
+    {
+      "city": "重庆",
+      "venue": "",
+      "organizers": [
+        "馨儿",
+        "乐源"
+      ]
+    },
+    {
+      "city": "大连",
+      "venue": "",
+      "organizers": [
+        "云旗",
+        "熊大赵军"
+      ]
+    },
+    {
+      "city": "东莞",
+      "venue": "",
+      "organizers": [
+        "幻想",
+        "mention",
+        "ETC"
+      ]
+    },
+    {
+      "city": "广州",
+      "venue": "",
+      "organizers": [
+        "王贝"
+      ]
+    },
+    {
+      "city": "贵阳",
+      "venue": "",
+      "organizers": [
+        "枫子"
+      ]
+    },
+    {
+      "city": "海口",
+      "venue": "",
+      "organizers": [
+        "玳瑁",
+        "甲九"
+      ]
+    },
+    {
+      "city": "邯郸",
+      "venue": "市总工会职工夜校",
+      "organizers": [
+        "宫莉"
+      ]
+    },
+    {
+      "city": "邯郸",
+      "venue": "科创产业园",
+      "organizers": [
+        "婉尹"
+      ]
+    },
+    {
+      "city": "杭州",
+      "venue": "",
+      "organizers": [
+        "冉伟",
+        "高灿"
+      ]
+    },
+    {
+      "city": "衡水",
+      "venue": "",
+      "organizers": [
+        "颦儿"
+      ]
+    },
+    {
+      "city": "湖州",
+      "venue": "",
+      "organizers": [
+        "超杰"
+      ]
+    },
+    {
+      "city": "昆明",
+      "venue": "",
+      "organizers": [
+        "张羽昊"
+      ]
+    },
+    {
+      "city": "临沂",
+      "venue": "",
+      "organizers": [
+        "季红军",
+        "巩家和",
+        "张辉"
+      ]
+    },
+    {
+      "city": "南京",
+      "venue": "",
+      "organizers": [
+        "铁桶"
+      ]
+    },
+    {
+      "city": "南宁",
+      "venue": "",
+      "organizers": [
+        "阿杰"
+      ]
+    },
+    {
+      "city": "宁波",
+      "venue": "",
+      "organizers": [
+        "虫虫"
+      ]
+    },
+    {
+      "city": "平顶山",
+      "venue": "",
+      "organizers": [
+        "强楠"
+      ]
+    },
+    {
+      "city": "日照",
+      "venue": "",
+      "organizers": [
+        "罗广伟"
+      ]
+    },
+    {
+      "city": "上海",
+      "venue": "",
+      "organizers": [
+        "赦林"
+      ]
+    },
+    {
+      "city": "沈阳",
+      "venue": "",
+      "organizers": [
+        "朴圣堃"
+      ]
+    },
+    {
+      "city": "深圳",
+      "venue": "",
+      "organizers": [
+        "高雁",
+        "韶华"
+      ]
+    },
+    {
+      "city": "苏州",
+      "venue": "",
+      "organizers": [
+        "Ecfa",
+        "徐云龙"
+      ]
+    },
+    {
+      "city": "台州",
+      "venue": "",
+      "organizers": [
+        "张世龙"
+      ]
+    },
+    {
+      "city": "天津",
+      "venue": "",
+      "organizers": [
+        "韦恩"
+      ]
+    },
+    {
+      "city": "威海",
+      "venue": "",
+      "organizers": [
+        "蜜薯翠翠"
+      ]
+    },
+    {
+      "city": "温州",
+      "venue": "",
+      "organizers": [
+        "诸格",
+        "伊戈尔"
+      ]
+    },
+    {
+      "city": "武汉",
+      "venue": "",
+      "organizers": [
+        "夜游榊"
+      ]
+    },
+    {
+      "city": "乌鲁木齐",
+      "venue": "",
+      "organizers": [
+        "【王】"
+      ]
+    },
+    {
+      "city": "无锡",
+      "venue": "",
+      "organizers": [
+        "大桥"
+      ]
+    },
+    {
+      "city": "厦门",
+      "venue": "",
+      "organizers": [
+        "冰鱼仔"
+      ]
+    },
+    {
+      "city": "西安",
+      "venue": "",
+      "organizers": [
+        "娇娇",
+        "马儿"
+      ]
+    },
+    {
+      "city": "襄阳",
+      "venue": "",
+      "organizers": [
+        "白苏",
+        "蔡乐"
+      ]
+    },
+    {
+      "city": "信阳",
+      "venue": "",
+      "organizers": [
+        "李国彬（李拜壹）"
+      ]
+    },
+    {
+      "city": "湛江",
+      "venue": "",
+      "organizers": [
+        "手工编码师",
+        "罗东"
+      ]
+    },
+    {
+      "city": "郑州",
+      "venue": "",
+      "organizers": [
+        "王士榜",
+        "刘俊"
+      ]
+    }
+  ]
+}

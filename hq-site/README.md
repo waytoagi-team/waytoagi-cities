@@ -26,6 +26,7 @@ npm run build                         # 整站构建（与 EdgeOne、PR 检查�
 - **城市与组织者**：`data/cities.json`。`organizers` 只填已正式公示、本人同意的组织者。可选字段：`team`、`partner`、`since`（YYYY-MM）、`honors`、`badge`（荣誉标签）、`motto`（本人一句话）、`portrait`（人物形象，放 `assets/people/`，竖版 4:5、jpg/png/webp、2MB 内，本人创作或有权使用，经城市运营审核）。
 - **城市群码**：图片放 `assets/qr/`，在城市里填 `group_qr` 和 `group_qr_updated`；没填的城市显示「登记进本城群」表单。
 - **本城活动**：默认跳活动平台 `https://events.waytoagi.com/?city=<城市名>`；需要特殊链接时填 `events_url`。
+- **本期组织者**：`data/current_edition.json`，每期全国切磋大会结束后更新（no、date、theme、gallery，`venues` 按城市拼音排序，每项 city、venue、organizers）。首页和对应城市页展示，名单中的正式组织者人物卡加「第 N 期组织者」标签。只填本人同意公开的称呼；名单与照片都未提交的会场暂不列入。
 - **收录活动**：`data/events.json`，由城市运营从「活动成果提交」表审核导入（字段：city、date、title、host、kind、checkins、url）。
 - **表单与规则版本**：`data/site.json` 的 `forms`、`rules_version`；规则正文在 `scripts/build.py` 的 `page_rules()`。
 - **Logo**：`assets/logo/` 为官方 SVG（来自 waytoagi-logo-skill），构建时按清单校验 sha256，不得改色、拉伸或重绘。
