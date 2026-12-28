@@ -114,14 +114,18 @@
     events: "https://events.waytoagi.com",
     wiki: "https://waytoagi.feishu.cn/wiki/QPe5w5g7UisbEkkow8XcDmOpn8e",
     home: "https://www.waytoagi.com",
+    join: "https://www.waytoagi.com/p/join/",
     repo: "https://github.com/waytoagi-team/waytoagi-cities",
     privacy: "https://cities.waytoagi.com/privacy/",
   };
+  // 加入页渠道归因：城市站来源记为 city_<cityTag>（首页是 city_home），渠道号总长截断 ≤ 32。
+  const joinHref = `${LINKS.join}?ch=${`city_${cityTag}`.slice(0, 32)}`;
   const NAV = [
     { label: "城市站", href: LINKS.cities },
     { label: "活动", href: LINKS.events },
     { label: "知识库", href: LINKS.wiki },
     { label: "官网", href: LINKS.home },
+    { label: "加入社区", href: joinHref },
   ];
 
   const TOKENS = `
