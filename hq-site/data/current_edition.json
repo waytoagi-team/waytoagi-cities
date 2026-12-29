@@ -1,64 +1,37 @@
 {
-  "_说明": "当期全国切磋大会的会场与组织者，每期结束后更新。只填本人同意公开的称呼。名单与照片均未提交的会场暂不列入，核实后补。 venues 按城市拼音排序，页面按此顺序展示。",
-  "no": 29,
-  "date": "2026-11-29",
-  "theme": "万物皆可交互",
-  "gallery": "https://hackathon.waytoagi.com/c/qiecuo-202611/gallery",
-  "source": "11 月切磋大会志愿者名单与现场照片收集文档（第 1884 版）",
-  "updated": "2026-12-07",
+  "_说明": "本期已收录会场。名字只来自公开署名栏，空名单表示现场有记录、未收署名。延后场次单列，不计入已举办。",
+  "no": 30,
+  "date": "2026-12-27",
+  "theme": "VIDEO BATTLE 模型竞技场",
+  "gallery": "https://hackathon.waytoagi.com/c/qiecuo-202612/gallery",
+  "recap": "https://www.waytoagi.com/p/qiecuo-1227/",
+  "collection": "https://events.waytoagi.com/collections/qiecuo-202612",
+  "source": "第 30 期志愿者名册与现场相册 rev 651、活动平台公开会场",
+  "updated": "2026-12-29",
+  "intro": "有人用代码控制镜头，有人用视频模型讲故事。各地创作者在同一个下午完成短片，搬上大屏一起看。",
   "venues": [
-    {
-      "city": "澳门",
-      "venue": "",
-      "organizers": [
-        "Jacky Ma",
-        "青争鱼 Echo"
-      ]
-    },
     {
       "city": "北京",
       "venue": "朝阳",
       "organizers": [
         "陈星"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_068c10a418"
     },
     {
-      "city": "北京",
-      "venue": "亦庄",
-      "organizers": [
-        "杜宇航"
-      ]
-    },
-    {
-      "city": "长春",
+      "city": "长沙",
       "venue": "",
-      "organizers": [
-        "田志伟",
-        "谭昊",
-        "朱莉"
-      ]
-    },
-    {
-      "city": "常州",
-      "venue": "",
-      "organizers": [
-        "茹九儿"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_93b56dd0b6",
+      "evidence": "现场相册"
     },
     {
       "city": "成都",
       "venue": "",
       "organizers": [
-        "JoJo"
-      ]
-    },
-    {
-      "city": "重庆",
-      "venue": "",
-      "organizers": [
-        "馨儿",
-        "乐源"
-      ]
+        "哈云川"
+      ],
+      "url": "https://events.waytoagi.com/events/e_63a171b851"
     },
     {
       "city": "大连",
@@ -66,139 +39,169 @@
       "organizers": [
         "云旗",
         "熊大赵军"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_6d94fba87a"
     },
     {
       "city": "东莞",
       "venue": "",
-      "organizers": [
-        "幻想",
-        "mention",
-        "ETC"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_2b91de1967",
+      "evidence": "现场相册"
     },
     {
-      "city": "广州",
+      "city": "佛山",
       "venue": "",
       "organizers": [
-        "王贝"
-      ]
+        "吴斯斯"
+      ],
+      "url": "https://events.waytoagi.com/events/e_2fee43f343"
     },
     {
-      "city": "贵阳",
+      "city": "福州",
       "venue": "",
-      "organizers": [
-        "枫子"
-      ]
-    },
-    {
-      "city": "海口",
-      "venue": "",
-      "organizers": [
-        "玳瑁",
-        "甲九"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_ac896dbc44",
+      "evidence": "现场相册"
     },
     {
       "city": "邯郸",
-      "venue": "市总工会职工夜校",
+      "venue": "",
       "organizers": [
         "宫莉"
-      ]
-    },
-    {
-      "city": "邯郸",
-      "venue": "科创产业园",
-      "organizers": [
-        "婉尹"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_ef38be43ff"
     },
     {
       "city": "杭州",
       "venue": "",
-      "organizers": [
-        "冉伟",
-        "高灿"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_35c5682f5f",
+      "evidence": "现场相册"
     },
     {
       "city": "衡水",
       "venue": "",
       "organizers": [
         "颦儿"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_7fb4b3799d"
     },
     {
       "city": "湖州",
       "venue": "",
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_ad878fbf84",
+      "evidence": "现场相册"
+    },
+    {
+      "city": "济南",
+      "venue": "",
       "organizers": [
-        "超杰"
-      ]
+        "J.K.Miles"
+      ],
+      "url": "https://events.waytoagi.com/events/e_9a75caa283"
+    },
+    {
+      "city": "金华",
+      "venue": "",
+      "organizers": [
+        "赵燕",
+        "郑珮琪"
+      ],
+      "url": "https://events.waytoagi.com/events/e_aeb28a4600"
     },
     {
       "city": "昆明",
       "venue": "",
-      "organizers": [
-        "张羽昊"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_e6a8f575c6",
+      "evidence": "现场相册"
+    },
+    {
+      "city": "兰州",
+      "venue": "",
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_7f84af835d",
+      "evidence": "现场相册"
     },
     {
       "city": "临沂",
       "venue": "",
       "organizers": [
-        "季红军",
+        "张辉",
         "巩家和",
-        "张辉"
-      ]
+        "季红军"
+      ],
+      "url": "https://events.waytoagi.com/events/e_12b60f90e4"
     },
     {
       "city": "南京",
       "venue": "",
-      "organizers": [
-        "铁桶"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_85d10832a8",
+      "evidence": "现场相册"
     },
     {
       "city": "南宁",
       "venue": "",
       "organizers": [
         "阿杰"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_ab0146aca8"
     },
     {
       "city": "宁波",
       "venue": "",
       "organizers": [
         "虫虫"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_6ac901ecb2"
     },
     {
       "city": "平顶山",
       "venue": "",
       "organizers": [
         "强楠"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_687facfd71"
+    },
+    {
+      "city": "青岛",
+      "venue": "",
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_6a16558580",
+      "evidence": "现场相册"
     },
     {
       "city": "日照",
       "venue": "",
-      "organizers": [
-        "罗广伟"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_6cd7a76cd8",
+      "evidence": "现场相册"
     },
     {
       "city": "上海",
-      "venue": "",
+      "venue": "博华广场",
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_4dea0a60fc",
+      "evidence": "现场相册"
+    },
+    {
+      "city": "上海",
+      "venue": "九里工坊",
       "organizers": [
-        "赦林"
-      ]
+        "陆阿吉"
+      ],
+      "url": "https://events.waytoagi.com/events/e_16cd7030fa"
     },
     {
       "city": "沈阳",
       "venue": "",
       "organizers": [
         "朴圣堃"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_72a9d1cb1b"
     },
     {
       "city": "深圳",
@@ -206,111 +209,146 @@
       "organizers": [
         "高雁",
         "韶华"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_bd3edfc0e4"
     },
     {
       "city": "苏州",
       "venue": "",
       "organizers": [
-        "Ecfa",
-        "徐云龙"
-      ]
-    },
-    {
-      "city": "台州",
-      "venue": "",
-      "organizers": [
-        "张世龙"
-      ]
-    },
-    {
-      "city": "天津",
-      "venue": "",
-      "organizers": [
-        "韦恩"
-      ]
+        "ECFA"
+      ],
+      "url": "https://events.waytoagi.com/events/e_b846750b12"
     },
     {
       "city": "威海",
       "venue": "",
       "organizers": [
         "蜜薯翠翠"
-      ]
+      ],
+      "url": "https://events.waytoagi.com/events/e_94e6f86823"
     },
     {
       "city": "温州",
       "venue": "",
       "organizers": [
-        "诸格",
-        "伊戈尔"
-      ]
-    },
-    {
-      "city": "武汉",
-      "venue": "",
-      "organizers": [
-        "夜游榊"
-      ]
+        "云帆"
+      ],
+      "url": "https://events.waytoagi.com/events/e_f7860cb86e"
     },
     {
       "city": "乌鲁木齐",
       "venue": "",
-      "organizers": [
-        "【王】"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_fe4156a57a",
+      "evidence": "现场相册"
     },
     {
-      "city": "无锡",
+      "city": "雄安",
       "venue": "",
-      "organizers": [
-        "大桥"
-      ]
-    },
-    {
-      "city": "厦门",
-      "venue": "",
-      "organizers": [
-        "冰鱼仔"
-      ]
-    },
-    {
-      "city": "西安",
-      "venue": "",
-      "organizers": [
-        "娇娇",
-        "马儿"
-      ]
-    },
-    {
-      "city": "襄阳",
-      "venue": "",
-      "organizers": [
-        "白苏",
-        "蔡乐"
-      ]
-    },
-    {
-      "city": "信阳",
-      "venue": "",
-      "organizers": [
-        "李国彬（李拜壹）"
-      ]
+      "organizers": [],
+      "url": "https://events.waytoagi.com/events/e_723da9bf3b",
+      "evidence": "现场相册"
     },
     {
       "city": "湛江",
       "venue": "",
       "organizers": [
-        "手工编码师",
-        "罗东"
-      ]
+        "罗东",
+        "手工编码师"
+      ],
+      "url": "https://events.waytoagi.com/events/e_069b1afedb"
     },
     {
       "city": "郑州",
       "venue": "",
       "organizers": [
-        "王士榜",
-        "刘俊"
-      ]
+        "张国强"
+      ],
+      "url": "https://events.waytoagi.com/events/e_95ba75e39f"
+    }
+  ],
+  "additional": [
+    {
+      "date": "2027-01-01",
+      "city": "西安",
+      "url": "https://events.waytoagi.com/events/e_d2cb8a9dd9",
+      "time": "13:30–18:00",
+      "deadline": "2026-12-29T23:59:00+08:00"
+    }
+  ],
+  "photos": [
+    {
+      "city": "乌鲁木齐",
+      "file": "202612/wulumuqi.webp",
+      "caption": "红幕前的创作桌",
+      "width": 1800,
+      "height": 1013,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/02.webp",
+      "sha256": "86dcfdb83bbc4df0ed7f5ef67116ad84a005317d0702c1b6825a3233687a67a4"
+    },
+    {
+      "city": "上海",
+      "file": "202612/shanghai.webp",
+      "caption": "博华广场的长桌 · 摄影 / 思颖",
+      "width": 1700,
+      "height": 1280,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/25.webp",
+      "sha256": "dce0d3458293db004282d1b1bd560f1bd9e4cef0005deb2cac2967647e6dcd4f"
+    },
+    {
+      "city": "杭州",
+      "file": "202612/hangzhou.webp",
+      "caption": "17:33，短片放映中",
+      "width": 735,
+      "height": 413,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/26.webp",
+      "sha256": "dcd23436a6a501391018cc2f82f098843103310499173eeaf0ab28d592998756"
+    },
+    {
+      "city": "威海",
+      "file": "202612/weihai.webp",
+      "caption": "大屏上的夕阳与灯塔",
+      "width": 1700,
+      "height": 1133,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/21.webp",
+      "sha256": "a45cdf3536c27572692185f184ea62a0d0f48d8cae2e3e05d8f7f0320eeb0633"
+    },
+    {
+      "city": "佛山",
+      "file": "202612/foshan.webp",
+      "caption": "三个人，一块屏幕",
+      "width": 1702,
+      "height": 1276,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/08.webp",
+      "sha256": "b962c1c513f0ad107b1ee17fa453e26ed707596bf167403a80aa44398788544b"
+    },
+    {
+      "city": "金华",
+      "file": "202612/jinhua.webp",
+      "caption": "举起手牌，留下合影",
+      "width": 1708,
+      "height": 1280,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/12.webp",
+      "sha256": "e8188a87649b66ea62ad2ec1caa12ce792175fe20759b36acd5ec6584f487673"
+    },
+    {
+      "city": "大连",
+      "file": "202612/dalian.webp",
+      "caption": "现场举手提问",
+      "width": 1690,
+      "height": 1127,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/68.webp",
+      "sha256": "d43a7b64030708c5ef443bb78b694cdf70b39bcbf2577dfc716fbdf333ec83e1"
+    },
+    {
+      "city": "成都",
+      "file": "202612/chengdu.webp",
+      "caption": "会场里的交流",
+      "width": 1700,
+      "height": 956,
+      "source": "https://qiecuo-1227.w2a.site/assets/photos/37.webp",
+      "sha256": "b2122c49e2f2dee911f8a0d9483717637721c80185cfdeb12c9241365a40d862"
     }
   ]
 }

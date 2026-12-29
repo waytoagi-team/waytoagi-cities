@@ -1,71 +1,335 @@
-/* WaytoAGI 城市站：找同城、城市筛选、活动分级自查、群码弹窗、加入页城市带入。无依赖。 */
+/* 城市站通用交互。城市查询只在浏览器内进行。 */
 (function () {
   'use strict';
-  var norm = function (s) { return String(s || '').trim().replace(/(市|特别行政区)$/, ''); };
+  const $ = (sel, parent = document) => parent.querySelector(sel);
+  const $$ = (sel, parent = document) => Array.from(parent.querySelectorAll(sel));
+  const root = document.documentElement;
+  const button = $('[data-sky-toggle]');
+  function refreshSky() {
+    const night = root.dataset.sky === 'night';
+    button.setAttribute('aria-label', night ? '切到白天' : '切到夜晚');
+    button.title = button.getAttribute('aria-label');
+    $('meta[name="theme-color"]').content = night ? '#000000' : '#ffffff';
+  }
+  button.hidden = false;
+  refreshSky();
+  button.addEventListener('click', () => {
+    root.dataset.sky = root.dataset.sky === 'night' ? 'day' : 'night';
+    try { localStorage.setItem('waytoagi-cities-sky', root.dataset.sky); } catch (_) {}
+    refreshSky();
+  });
 
-  // 找同城
-  document.querySelectorAll('[data-finder]').forEach(function (form) {
-    var map = {};
-    try { map = JSON.parse(form.querySelector('[data-city-map]').textContent); } catch (e) {}
-    var msg = form.querySelector('[data-finder-msg]');
-    var root = form.getAttribute('data-root') || '';
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var q = norm(form.querySelector('input').value);
-      if (!q) { msg.textContent = '先输入城市名。'; return; }
-      var own = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
-      var slug = own(q) ? map[q] : '';
-      if (!slug) {
-        var hit = Object.keys(map).find(function (k) { return k.indexOf(q) === 0 || q.indexOf(k) === 0; });
-        slug = hit ? map[hit] : '';
-      }
-      if (slug) { location.href = root + slug + '/index.html'; return; }
-      msg.innerHTML = '';
-      msg.append(document.createTextNode('「' + q + '」还没有城市页。'));
-      var a = document.createElement('a');
-      a.href = root + 'join/index.html?city=' + encodeURIComponent(q);
-      a.textContent = '登记城市或申请成为第一位组织者 →';
-      msg.append(' ', a);
+  const menu = $('.menu'), nav = $('.nav');
+  menu.hidden = false;
+  function openMenu(on) {
+    nav.classList.toggle('open', on);
+    menu.setAttribute('aria-expanded', String(on));
+    menu.textContent = on ? '关闭' : '菜单';
+  }
+  menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', ev => {
+    if (!nav.contains(ev.target) || ev.target.closest('a')) openMenu(false);
+  });
+  // WebKit 点击按钮后可能仍把焦点留在正文。
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && nav.classList.contains('open')) {
+      ev.preventDefault(); openMenu(false); menu.focus();
+    }
+  });
+  nav.addEventListener('focusout', ev => {
+    if (ev.relatedTarget && !nav.contains(ev.relatedTarget)) openMenu(false);
+  });
+  menu.addEventListener('keydown', ev => {
+    if (ev.key === 'Tab' && !ev.shiftKey && nav.classList.contains('open')) {
+      ev.preventDefault(); $('#top-links a').focus();
+    }
+  });
+  const compact = matchMedia('(max-width: 1000px)');
+  if (compact.addEventListener) compact.addEventListener('change', () => openMenu(false));
+
+  const searchDialog = $('#search-dialog');
+  $('[data-search-open]').addEventListener('click', ev => {
+    if (typeof searchDialog.showModal !== 'function' || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    openMenu(false);
+    searchDialog.showModal();
+    $('input', searchDialog).focus();
+  });
+  $$('dialog').forEach(dlg => {
+    dlg.addEventListener('click', ev => {
+      const r = dlg.getBoundingClientRect();
+      if (ev.target === dlg && (ev.clientX < r.left || ev.clientX > r.right ||
+          ev.clientY < r.top || ev.clientY > r.bottom)) dlg.close();
     });
   });
 
-  // 全部城市：筛选
-  var list = document.querySelector('[data-city-list]');
-  if (list) {
-    var q = document.querySelector('[data-filter-q]');
-    var chips = document.querySelectorAll('[data-filter]');
-    var region = '';
-    var apply = function () {
-      var term = norm(q.value);
-      var shown = 0;
-      list.querySelectorAll('[data-region-block]').forEach(function (block) {
-        var blockShown = 0;
-        block.querySelectorAll('.city-card').forEach(function (card) {
-          var ok = (!region || card.dataset.region === region) && (!term || card.dataset.city.indexOf(term) > -1);
-          card.hidden = !ok; if (ok) blockShown++;
-        });
-        block.hidden = blockShown === 0; shown += blockShown;
+  const cities = JSON.parse($('[data-city-map]').textContent);
+  const normalize = s => String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\s'’·-]/g, '').replace(/(特别行政区|市)$/, '');
+  cities.forEach(c => { c.terms = [c.name, c.slug, ...c.aliases].map(normalize); });
+  const byName = new Map(cities.map(c => [c.name, c]));
+  const matches = (city, q) => !!city && city.terms.some(s => s.includes(q));
+  const selected = (city, q) => city.terms.includes(q);
+  const params = new URLSearchParams(location.search);
+  const picked = normalize(params.get('city'));
+  if (picked && $('[data-join-city]')) {
+    const city = cities.find(c => selected(c, picked));
+    if (city) {
+      const hint = $('[data-join-city]');
+      hint.textContent = '申请城市为' + city.name + '，请在表单中选择该城市。';
+      hint.hidden = false;
+    }
+  }
+
+  $$('[data-finder]').forEach(form => {
+    const input = $('input', form), host = form.parentElement;
+    const list = $('.suggest', host), feedback = $('.search-feedback', host);
+    const path = form.dataset.root;
+    let options = [], active = -1;
+    const go = city => { location.href = path + city.slug + '/index.html'; };
+    function close() {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    }
+    function showMessage(msg, link) {
+      feedback.replaceChildren(document.createTextNode(msg));
+      feedback.hidden = !msg;
+      if (link) {
+        const a = document.createElement('a');
+        a.href = path + 'join/index.html#signup';
+        a.textContent = '登记我的城市 →';
+        feedback.append(' ', a);
+      }
+    }
+    function find(q) {
+      const score = c => selected(c,q) ? 0 : c.terms.some(s => s.startsWith(q)) ? 1 : 2;
+      return cities.filter(c => matches(c,q)).sort((a,b) => score(a)-score(b));
+    }
+    function suggest() {
+      const q = normalize(input.value);
+      close(); showMessage(''); list.replaceChildren();
+      if (!q) return;
+      options = find(q).slice(0,7);
+      if (!options.length) { showMessage('还没找到这座城市。', true); return; }
+      options.forEach((city,i) => {
+        const item = document.createElement('li'), meta = document.createElement('span');
+        item.id = list.id + '-' + i;
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected','false');
+        item.textContent = city.name;
+        meta.textContent = city.region + (city.count ? ' · ' + city.count + ' 场' : '');
+        item.append(meta);
+        item.addEventListener('mousedown', ev => ev.preventDefault());
+        item.addEventListener('click', () => go(city));
+        list.append(item);
       });
-      list.querySelector('[data-empty]').hidden = shown > 0;
-    };
-    q.addEventListener('input', apply);
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        region = c.dataset.filter;
-        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
-        apply();
-      });
+      list.hidden = false; input.setAttribute('aria-expanded','true');
+    }
+    input.addEventListener('input', ev => { if (!ev.isComposing) suggest(); });
+    input.addEventListener('compositionend', suggest);
+    input.addEventListener('focus', suggest);
+    input.addEventListener('click', () => { if (list.hidden && input.value) suggest(); });
+    input.addEventListener('keydown', ev => {
+      if (ev.isComposing) return;
+      if (ev.key === 'Escape' && (!list.hidden || !feedback.hidden)) {
+        ev.preventDefault(); close(); showMessage(''); return;
+      }
+      if (!['ArrowDown','ArrowUp'].includes(ev.key)) return;
+      ev.preventDefault();
+      if (list.hidden) suggest();
+      if (list.hidden) return;
+      active = active < 0 ? (ev.key === 'ArrowDown' ? 0 : options.length - 1)
+        : (active + (ev.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      const option = list.children[active];
+      Array.from(list.children).forEach(el => el.setAttribute('aria-selected',String(el === option)));
+      input.setAttribute('aria-activedescendant',option.id);
+      option.scrollIntoView({block:'nearest'});
+    });
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      if (active >= 0 && !list.hidden) { go(options[active]); return; }
+      const q = normalize(input.value);
+      if (!q) { input.focus(); showMessage('请输入城市名或拼音。'); return; }
+      const hits = find(q);
+      if (hits.length === 1 || (hits.length && selected(hits[0], q))) { go(hits[0]); return; }
+      input.focus(); suggest();
+      if (hits.length > 1) showMessage('找到多个城市，请选择一座。');
+    });
+    document.addEventListener('pointerdown', ev => { if (!host.contains(ev.target)) close(); });
+    host.addEventListener('focusout', ev => {
+      if (ev.relatedTarget && !host.contains(ev.relatedTarget)) close();
+    });
+    if (searchDialog.contains(host)) searchDialog.addEventListener('close', () => { close(); showMessage(''); });
+  });
+
+  function updateCounts(parent) {
+    $$('[data-region-block]',parent).forEach(group => {
+      const n = $$('.person:not([hidden]),.city-card:not([hidden])',group).length;
+      group.hidden = !n; $('[data-count]',group).textContent = n;
     });
   }
+  const directory = $('[data-city-list]');
+  if (directory) {
+    const q = $('[data-filter-q]'), recent = $('[data-recent-only]'), qr = $('[data-qr-only]');
+    const clear = $('[data-clear]'), chips = $$('[data-filter]');
+    let region = '';
+    $('.filterbar').hidden = false;
+    q.value = (params.get('q') || '').slice(0,36);
+    function filter() {
+      const term = normalize(q.value);
+      let n=0;
+      $$('.city-card',directory).forEach(card => {
+        card.hidden = !matches(byName.get(card.dataset.city),term)
+          || !!region && region !== card.dataset.region
+          || !!recent?.checked && card.dataset.latest !== '1'
+          || !!qr?.checked && card.dataset.group !== '1';
+        if (!card.hidden) n++;
+      });
+      chips.forEach(el => el.setAttribute('aria-pressed',String(el.dataset.filter === region)));
+      updateCounts(directory);
+      $('[data-found]').textContent = n + ' 座城市';
+      $('[data-empty]').hidden = !!n;
+      clear.hidden = !region && !term && !recent?.checked && !qr?.checked;
+    }
+    q.addEventListener('input',filter);
+    [recent,qr].forEach(el => el?.addEventListener('change',filter));
+    chips.forEach(el => el.addEventListener('click', () => { region=el.dataset.filter; filter(); }));
+    clear.addEventListener('click', () => {
+      region=''; q.value=''; if (recent) recent.checked=false; if(qr) qr.checked=false;
+      filter(); q.focus();
+    });
+    filter();
+  }
+  $$('[data-quick]').forEach(input => {
+    input.hidden = false;
+    const id = input.dataset.quick;
+    const parent = $('[data-results="'+id+'"]'), empty = $('[data-no-match="'+id+'"]');
+    input.addEventListener('input', () => {
+      let n=0;
+      const q=normalize(input.value);
+      $$('[data-where]',parent).forEach(item => {
+        const city=byName.get(item.dataset.where);
+        const term=item.dataset.person || $$('.cr-city span,.cr-names',item).map(x=>x.textContent).join(' ');
+        item.hidden = !matches(city,q) && !normalize(term).includes(q);
+        if (!item.hidden) n++;
+      });
+      empty.hidden = n>0;
+      updateCounts(parent);
+    });
+  });
+
+  function openRound() {
+    if (!location.hash.startsWith('#round-')) return;
+    let key;
+    try { key = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+    const target = document.getElementById(key);
+    if (target?.matches('details.edition-row')) { target.open = true; target.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange',openRound);
+  openRound();
+
+  const chinaToday = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+  function expire() {
+    const today = chinaToday();
+    $$('[data-through]').forEach(row => { row.hidden = row.dataset.through < today; });
+  }
+  expire();
+  window.addEventListener('pageshow', expire);
+  if ($('[data-through]')) setInterval(expire,60000);
+
+  // 只使用活动站的公开同城数据。延后场次已有单独入口，不再重复列出。
+  const agenda = $('[data-upcoming]');
+  if (agenda && window.wta?.events && /^https?:$/.test(location.protocol)) {
+    const content = $('[data-agenda]',agenda);
+    const shown = new Set($$('[data-through]:not([hidden]) a').map(link => link.href.split('/').pop()));
+    let timeout;
+    const timer = new Promise((_,reject) => { timeout = setTimeout(() => reject(new Error('timeout')),6500); });
+    Promise.race([timer,window.wta.events.list({city:agenda.dataset.upcoming,view:'upcoming',limit:5})])
+      .then(rows => {
+        const links = rows.filter(x => !shown.has(x.id) && /^https:\/\/events\.waytoagi\.com\/events\//.test(x.url)).slice(0,4);
+        if (!links.length) {
+          content.textContent = shown.size ? '其他场次以活动平台为准。' : '暂无已发布的近期排期。';
+          content.className='muted'; return;
+        }
+        const list=document.createElement('ol'); list.className='timeline';
+        links.forEach(ev => {
+          const li=document.createElement('li'), date=document.createElement('span');
+          const link=document.createElement('a'), tag=document.createElement('small');
+          const end = ev.endDate || ev.date;
+          const ongoing = ev.date < chinaToday() && end >= chinaToday();
+          date.textContent = ongoing ? '进行中' : ev.date.replaceAll('-','.');
+          link.href=ev.url;
+          link.target='_blank'; link.rel='noopener'; link.textContent=ev.title;
+          tag.textContent = ongoing ? '至 ' + end.replaceAll('-','.') : (ev.online ? '线上 ↗' : '查看活动 ↗');
+          li.append(date,link,tag); list.append(li);
+        });
+        content.replaceChildren(list);
+      }).catch(() => { /* 保留静态页的活动平台入口。 */ }).finally(() => clearTimeout(timeout));
+  }
+
+  const qrBox = $('#qr-dialog');
+  if (qrBox && typeof qrBox.showModal === 'function') {
+    $('[data-open="qr-dialog"]').addEventListener('click', ev => {
+      ev.preventDefault(); qrBox.showModal();
+    });
+    const code=$('img',qrBox);
+    function broken() { code.hidden=true; $('[role=status]',qrBox).hidden=false; }
+    code.addEventListener('error',broken);
+    if (code.complete && !code.naturalWidth) broken();
+  }
+
+  const strip = $('[data-strip]');
+  if (strip) {
+    const controls = $$('[data-slide]');
+    const update = () => controls.forEach(b => {
+      b.hidden = strip.scrollWidth <= strip.clientWidth + 2;
+      b.disabled = b.dataset.slide === '-1' ? strip.scrollLeft < 2
+        : strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    });
+    controls.forEach(b => b.addEventListener('click', () => {
+      const step = strip.children[1] ? strip.children[1].offsetLeft - strip.children[0].offsetLeft : strip.clientWidth;
+      strip.scrollBy({left:Number(b.dataset.slide)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }));
+    strip.addEventListener('scroll',update,{passive:true});
+    if (window.ResizeObserver) new ResizeObserver(update).observe(strip);
+    else window.addEventListener('resize',update);
+    update(); window.addEventListener('load',update);
+  }
+  const viewer=$('.viewer'), pictures=$$('[data-zoom]');
+  if (viewer && typeof viewer.showModal === 'function') {
+    let current=0;
+    function display(i) {
+      current=(i+pictures.length)%pictures.length;
+      const ref=pictures[current], img=$('img',viewer);
+      img.src=ref.href; img.alt=$('img',ref).alt;
+      $('[role=status]',viewer).textContent=img.alt+'　'+(current+1)+' / '+pictures.length;
+    }
+    pictures.forEach((el,i)=>el.addEventListener('click',e=>{
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); display(i); viewer.showModal();
+    }));
+    $$('[data-photo-step]',viewer).forEach(b=>{
+      b.hidden=pictures.length<2;
+      b.addEventListener('click',()=>display(current+Number(b.dataset.photoStep)));
+    });
+    viewer.addEventListener('keydown',ev=>{
+      if (pictures.length > 1 && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) {
+        ev.preventDefault(); display(current+(ev.key==='ArrowRight'?1:-1));
+      }
+    });
+  }
+  if ($('.grade-tool')) $('.grade-tool').hidden=false;
 
   // 活动分级自查
   var out = document.querySelector('[data-grade-out]');
   if (out) {
     var L = {
-      A: ['登记即办', '在活动站发布（选择本城）', '无需审批', ['扫码签到记录', '3 天内上传照片']],
-      B: ['报备', '提前报备赞助方、赞助金额和用途、场地安全', '城市运营', ['扫码签到记录', '3 天内上传照片', '赞助明细']],
-      C: ['授权', '取得书面授权；涉及商单时约定分成、交付和结算', '总部', ['扫码签到记录', '3 天内上传照片', '赞助明细', '交付验收与甲方反馈', '分成登记']],
-      D: ['一事一议', '首次或超出系列授权范围时，提前提交合作说明', '总部', ['扫码签到记录', '3 天内上传照片', '赞助明细', '交付验收与甲方反馈', '简短复盘', '媒体稿发布前交总部审核']]
+      A: ['登记即办', '在活动站发布（选择本城）', '无需审批'],
+      B: ['报备', '提前报备赞助方、赞助金额和用途、场地安全', '城市运营'],
+      C: ['授权', '取得书面授权；涉及商单时约定分成、交付和结算', '总部'],
+      D: ['一事一议', '首次或超出系列授权范围时，提前提交合作说明', '总部']
     };
     var order = 'ABCD';
     var boxes = document.querySelectorAll('.grade-tool input[type=checkbox]');
@@ -101,19 +365,4 @@
     render();
   }
 
-  // 群码弹窗
-  document.querySelectorAll('[data-open]').forEach(function (btn) {
-    var dlg = document.getElementById(btn.dataset.open);
-    if (!dlg || typeof dlg.showModal !== 'function') return;
-    btn.addEventListener('click', function () { dlg.showModal(); });
-    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
-  });
-
-  // 加入页：带入城市
-  var joinCity = document.querySelector('[data-join-city]');
-  if (joinCity) {
-    var c = norm(new URLSearchParams(location.search).get('city'));
-    if (c) { joinCity.textContent = '正在为「' + c + '」申请：填写表单时请选择这个城市。'; joinCity.hidden = false; }
-  }
 })();
-

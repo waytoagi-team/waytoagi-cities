@@ -1,83 +1,98 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-sky="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WaytoAGI 厦门 · 城市站</title>
-<meta name="description" content="WaytoAGI 厦门：本城的城市群、AI 活动和组织者。21 场 AI 切磋大会参与记录。">
+<meta name="description" content="查看厦门的城市群、活动、组织者和 22 场 AI 切磋大会参与记录。">
 <link rel="canonical" href="https://cities.waytoagi.com/xiamen/">
+<meta property="og:url" content="https://cities.waytoagi.com/xiamen/">
 <meta property="og:title" content="WaytoAGI 厦门 · 城市站">
-<meta property="og:description" content="WaytoAGI 厦门：本城的城市群、AI 活动和组织者。21 场 AI 切磋大会参与记录。">
-<script src="../kit/v1.js" data-chrome="none" defer></script>
+<meta property="og:description" content="查看厦门的城市群、活动、组织者和 22 场 AI 切磋大会参与记录。">
+<meta name="theme-color" content="#ffffff">
+<script src="../assets/sky.js"></script>
 <link rel="stylesheet" href="../assets/site.css">
+<script src="../kit/v1.js" data-chrome="none" defer></script>
+<script src="../assets/site.js" defer></script>
+
 </head>
-<body>
-<a class="skip" href="#main">跳到正文</a>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="brand" href="../index.html" aria-label="WaytoAGI 城市站首页"><img class="logo" src="../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="167" height="54"><span>城市站</span></a>
-    <nav class="mainnav" aria-label="城市站导航"><a href="../index.html">城市站</a><a href="../all/index.html" aria-current="page">全部城市</a><a href="../organizers/index.html">组织者</a><a href="../rules/index.html">城市站规则</a><a href="../join/index.html">加入与报备</a></nav>
-    <a class="toplink" href="https://www.waytoagi.com/zh">返回官网 ↗</a>
-  </div>
+<body class="view-city">
+<a href="#main" class="skip">跳到正文</a>
+<header class="nav">
+  <div class="brand"><a class="logo" aria-label="WaytoAGI 主站" href="https://www.waytoagi.com/"><img class="day" src="../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="317" height="102"><img class="night" src="../assets/logo/waytoagi-horizontal-en-dark.svg" alt="WaytoAGI" width="317" height="102"></a><a href="../index.html" class="brand-city">城市站</a></div>
+  <nav aria-label="城市站导航" id="top-links"><a href="../index.html#edition">切磋大会</a><a href="../all/index.html">全部城市</a><a href="../organizers/index.html">组织者</a><a href="../rules/index.html">城市站规则</a><a href="../join/index.html">加入与报备</a>
+    <a class="ext" href="https://events.waytoagi.com" target="_blank" rel="noopener">活动 <span aria-hidden="true">↗</span></a><a class="ext" href="https://www.waytoagi.com/" target="_blank" rel="noopener">主站 <span aria-hidden="true">↗</span></a>
+  </nav>
+  <a href="../all/index.html" class="find" data-search-open aria-haspopup="dialog" aria-label="搜索城市">搜索</a>
+  <button type="button" class="sky" aria-label="切换日夜模式" data-sky-toggle hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.7 10.3 23 12 Q13.7 13.7 12 23 Q10.3 13.7 1 12 Q10.3 10.3 12 1Z" fill="currentColor"/></svg>
+  </button>
+  <button type="button" class="menu" aria-controls="top-links" aria-expanded="false" hidden>菜单</button>
 </header>
-<main id="main">
-
-<section class="page-head city-head">
-  <div class="wrap">
-    <a class="back" href="../all/index.html">← 全部城市</a>
-    <h1>WaytoAGI <span class="hl">厦门</span></h1>
-    <p class="muted">本页暂未开放扫码进群，可先登记意向。</p>
-    <a class="head-person" href="#p-xiamen-1"><span class="hc-avatar sm" aria-hidden="true">冰</span><span>组织者 <b>冰鱼仔</b></span></a>
-    <p class="url"><span class="chip">cities.waytoagi.com/xiamen</span><span class="muted">华东</span></p>
-    <div class="cta-row"><a class="btn primary" href="https://waytoagi.feishu.cn/share/base/shrcnDCvoVE1CViXqstcWCIdgHg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">登记进本城群 <span aria-hidden="true">↗</span></a><a class="btn ghost" href="https://events.waytoagi.com/?city=%E5%8E%A6%E9%97%A8" target="_blank" rel="noopener">看本城活动 ↗</a><a class="btn ghost" href="../join/index.html?city=厦门">申请成为组织者</a></div>
-  </div>
-</section>
-<div class="wrap city-body">
-  <div class="stats card"><div><b>21 场</b><span>参加过的全国切磋大会</span></div><div><b>2024 年 6 月</b><span>第一次参加</span></div><div><b>2026 年 10 月</b><span>最近一次</span></div><div><b>56 人</b><span>1024 现场签到</span></div></div>
-  <section class="card ed-card" aria-labelledby="ed-city-title">
-    <div class="card-head"><div><span class="eyebrow">本期组织者</span><h2 id="ed-city-title">第 29 期 · 万物皆可交互</h2><p class="muted">11 月 29 日，感谢本场组织者。</p></div><a class="btn ghost sm" href="https://hackathon.waytoagi.com/c/qiecuo-202611/gallery" target="_blank" rel="noopener">看本期作品 ↗</a></div>
-    <div class="ed-credits single"><div class="cr"><ul class="cr-names"><li>冰鱼仔</li></ul></div></div>
-  </section>
-  <section class="card" id="organizers">
-    <div class="card-head"><div><h2>本城组织者</h2><p class="muted">感谢把 WaytoAGI 带到厦门的人。共 1 位组织者，本城排期和城市群由城市运营统筹。</p></div><a class="btn primary sm" href="https://waytoagi.feishu.cn/share/base/shrcnmnSw2TcSattSyG0KsmasUg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">申请成为组织者 <span aria-hidden="true">↗</span></a></div>
-    <div class="honor"><article class="hcard" id="p-xiamen-1">
-  <div class="hc-art"><span class="hc-mono" aria-hidden="true">冰</span><span class="hc-sheen" aria-hidden="true"></span><div class="hc-over"><p class="hc-city">WaytoAGI 厦门</p><div class="hc-tags"><span class="hc-role">组织者</span><span class="hc-badge cur">第 29 期组织者</span></div><h3 class="hc-name">冰鱼仔</h3></div></div>
-  <div class="hc-info">
-    
-    
-    
-    
-  </div>
-</article></div>
-  </section>
-  <section class="card">
-    <div class="card-head"><div><h2>本城收录活动</h2><p class="muted">还没有收录的活动。办完活动 3 天内提交活动成果，审核通过后在这里展示。</p></div><div class="cta-row"><a class="btn primary sm" href="https://waytoagi.feishu.cn/share/base/shrcni6nciIFab7g76Rcw6fo3Bg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">提交活动成果 <span aria-hidden="true">↗</span></a><a class="btn ghost sm" href="../rules/index.html#listing">收录规范</a></div></div>
-    
-  </section>
-  <div class="grid g2">
-    <section class="card"><h2>全国切磋大会 · 历届参与</h2><ol class="timeline"><li><span>2026 年 10 月</span><b>1024 · 超能 Coding 周末</b><em>41 城同场</em></li><li><span>2026 年 7 月</span><b>第 26 期 · 博物馆奇妙日</b><em>41 城同场</em></li><li><span>2026 年 6 月</span><b>第 25 期 · 亲子 AI</b><em>52 城同场</em></li><li><span>2026 年 5 月</span><b>第 24 期 · Codex 轻造物局</b><em>43 城同场</em></li><li><span>2026 年 3 月</span><b>第 22 期 · 龙虾街区</b><em>40 城同场</em></li><li><span>2026 年 1 月</span><b>第 21 期 · AI 年货节</b><em>44 城同场</em></li><li><span>2025 年 11 月</span><b>第 19 期 · AI 脑洞开发赛</b><em>34 城同场</em></li><li><span>2025 年 10 月</span><b>第 18 期 · 全球黑客松</b><em>32 城同场</em></li><li><span>2025 年 9 月</span><b>第 17 期 · AI+行业出圈案例</b><em>32 城同场</em></li><li><span>2025 年 8 月</span><b>第 16 期 · AI 摆摊</b><em>28 城同场</em></li><li><span>2025 年 7 月</span><b>第 15 期 · 一句话成片</b><em>30 城同场</em></li><li><span>2025 年 6 月</span><b>第 14 期 · AI Agent</b><em>36 城同场</em></li><li><span>2025 年 5 月</span><b>第 13 期 · AI 视觉</b><em>34 城同场</em></li><li><span>2025 年 4 月</span><b>第 12 期 · 多维表格</b><em>20 城同场</em></li><li><span>2025 年 3 月</span><b>第 11 期 · 2 小时把创意变现实</b><em>29 城同场</em></li><li><span>2025 年 2 月</span><b>第 10 期 · DeepSeek 专场</b><em>23 城同场</em></li><li><span>2024 年 11 月</span><b>第 8 期 · GameJam</b><em>15 城同场</em></li><li><span>2024 年 11 月</span><b>第 7 期 · 线下狂欢</b><em>10 城同场</em></li><li><span>2024 年 8 月</span><b>第 5 期 · AI 摆摊</b><em>16 城同场</em></li><li><span>2024 年 7 月</span><b>第 4 期 · AI 摆摊</b><em>15 城同场</em></li><li><span>2024 年 6 月</span><b>第 3 期 · 第三期</b><em>12 城同场</em></li></ol></section>
-    <section class="card">
-      <h2>在本城办活动</h2>
-      <ul class="checks">
-        <li>社区活动<b>登记即办、不抽成</b>，在活动站发布（选择本城）</li>
-        <li>活动页和海报放「关于 WaytoAGI」统一介绍，使用官方标识原件</li>
-        <li>现场扫码签到，活动后 3 天内提交活动成果，审核通过即收录到本城记录</li>
-        <li>引入赞助、商业合作、政府或境外合作，按分级提前报备</li>
-        <li>只办一场、想以「合作社区：WaytoAGI」署名，活动前 7 天报备</li>
-      </ul>
-      <div class="cta-row"><a class="btn ghost sm" href="../rules/index.html#grade">看活动分级</a><a class="btn ghost sm" href="https://waytoagi.feishu.cn/share/base/shrcnRT8YkCIMBBJcOdezdRS1Oh" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">活动报备 <span aria-hidden="true">↗</span></a></div>
+<main id="main"><div class="mini-arch" aria-hidden="true"><i style="--n:0;--color:var(--c0)"></i><i style="--n:1;--color:var(--c1)"></i><i style="--n:2;--color:var(--c2)"></i><i style="--n:3;--color:var(--c3)"></i><i style="--n:4;--color:var(--c4)"></i><i style="--n:5;--color:var(--c5)"></i></div><section class="page-head city-head">
+      <div class="wrap">
+        <a class="back" href="../all/index.html">← 全部城市</a><span class="region-tag">华东</span>
+        <h1>WaytoAGI <span>厦门</span></h1>
+        <p class="lead">暂未开放扫码进群，可先登记。</p>
+        <div class="cta-row"><a class="btn primary" href="https://waytoagi.feishu.cn/share/base/shrcnDCvoVE1CViXqstcWCIdgHg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">登记进本城群 <span aria-hidden="true">↗</span></a><a class="btn ghost" href="https://events.waytoagi.com/?city=%E5%8E%A6%E9%97%A8" target="_blank" rel="noopener">看本城活动 <span aria-hidden="true">↗</span></a><a class="text-link" href="#organizers">组织者 · 冰鱼仔 ↓</a></div>
+      </div>
     </section>
-  </div>
-</div>
+    <div class="wrap city-body">
+      <div class="stats"><div><b>22 场</b><span>参加全国切磋大会</span></div><div><b>2024 年 6 月</b><span>第一次参加</span></div><div><b>2026 年 11 月</b><span>最近一次</span></div><div><b>56 人</b><span>1024 现场签到</span></div></div>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "WaytoAGI 厦门", "parentOrganization": {"@type": "Organization", "name": "WaytoAGI", "url": "https://www.waytoagi.com/zh"}, "areaServed": "厦门"}</script>
-</main>
+      <section data-upcoming="厦门">
+        <div class="subhead"><h2>近期活动</h2><a class="text-link" href="https://events.waytoagi.com/?city=%E5%8E%A6%E9%97%A8" target="_blank" rel="noopener">全部本城活动 <span aria-hidden="true">↗</span></a></div>
+        <div data-agenda><p class="muted">本城最新排期和报名信息请查看活动平台。</p></div>
+      </section>
+      <section id="organizers">
+        <div class="subhead"><h2>本城组织者</h2><a class="text-link" href="../join/index.html?city=%E5%8E%A6%E9%97%A8#organizer">申请成为组织者 →</a></div>
+        <p class="muted">本城排期和城市群由城市运营统筹。</p><div class="honor"><article class="person" id="p-xiamen-1" data-person="冰鱼仔" data-where="厦门">
+      <div class="face"><span aria-hidden="true">冰</span></div>
+      <div class="person-body"><p class="muted">厦门 · 组织者</p><h3>冰鱼仔</h3><div class="badges"></div></div>
+    </article></div>
+      </section>
+      <section><div class="subhead"><h2>全国切磋大会 · 历届参与</h2><a class="text-link" href="../index.html#history">全国回顾 →</a></div><ol class="timeline"><li><span>2026.11</span><a href="../index.html#round-29">第 29 期 · 万物皆可交互</a><small>已收录 46 城</small></li><li><span>2026.10</span><a href="../index.html#round-1024">1024 · 超能 Coding 周末</a><small>已收录 43 城</small></li><li><span>2026.07</span><a href="../index.html#round-26">第 26 期 · 博物馆奇妙日</a><small>已收录 41 城</small></li><li><span>2026.06</span><a href="../index.html#round-25">第 25 期 · 亲子 AI</a><small>已收录 50 城</small></li><li><span>2026.05</span><a href="../index.html#round-24">第 24 期 · Codex 轻造物局</a><small>已收录 43 城</small></li><li><span>2026.03</span><a href="../index.html#round-22">第 22 期 · 龙虾街区</a><small>已收录 42 城</small></li><li><span>2026.01</span><a href="../index.html#round-21">第 21 期 · AI 年货节</a><small>已收录 44 城</small></li><li><span>2025.11</span><a href="../index.html#round-19">第 19 期 · AI 脑洞开发赛</a><small>已收录 34 城</small></li><li><span>2025.10</span><a href="../index.html#round-18">第 18 期 · 全球黑客松</a><small>已收录 32 城</small></li><li><span>2025.09</span><a href="../index.html#round-17">第 17 期 · AI+行业出圈案例</a><small>已收录 32 城</small></li><li><span>2025.08</span><a href="../index.html#round-16">第 16 期 · AI 摆摊</a><small>已收录 28 城</small></li><li><span>2025.07</span><a href="../index.html#round-15">第 15 期 · 一句话成片</a><small>已收录 32 城</small></li><li><span>2025.06</span><a href="../index.html#round-14">第 14 期 · AI Agent</a><small>已收录 36 城</small></li><li><span>2025.05</span><a href="../index.html#round-13">第 13 期 · AI 视觉</a><small>已收录 34 城</small></li><li><span>2025.04</span><a href="../index.html#round-12">第 12 期 · 多维表格</a><small>已收录 20 城</small></li><li><span>2025.03</span><a href="../index.html#round-11">第 11 期 · 2 小时把创意变现实</a><small>已收录 29 城</small></li><li><span>2025.02</span><a href="../index.html#round-10">第 10 期 · DeepSeek 专场</a><small>已收录 21 城</small></li><li><span>2024.11</span><a href="../index.html#round-8">第 8 期 · GameJam</a><small>已收录 15 城</small></li><li><span>2024.11</span><a href="../index.html#round-7">第 7 期 · 线下狂欢</a><small>已收录 10 城</small></li><li><span>2024.08</span><a href="../index.html#round-5">第 5 期 · AI 摆摊</a><small>已收录 16 城</small></li><li><span>2024.07</span><a href="../index.html#round-4">第 4 期 · AI 摆摊</a><small>已收录 15 城</small></li><li><span>2024.06</span><a href="../index.html#round-3">第 3 期 · 第三期</a><small>已收录 12 城</small></li></ol></section>
+      <section class="local-events"><h2>本城收录活动</h2><p class="muted">组织者可在活动结束后 3 天内提交活动成果，审核通过后在这里展示。</p>
+        <div class="cta-row"><a class="btn sm" href="https://waytoagi.feishu.cn/share/base/shrcni6nciIFab7g76Rcw6fo3Bg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">提交活动成果 <span aria-hidden="true">↗</span></a><a class="text-link" href="../rules/index.html#listing">收录规范 →</a></div>
+      </section>
+      <section class="organize"><h2>在厦门办活动</h2>
+        <ul class="checks">
+          <li>社区活动登记即办，不抽成。请在活动平台发布并选择本城。</li>
+          <li>活动页和海报放「关于 WaytoAGI」统一介绍，使用官方标识原件。</li>
+          <li>现场扫码签到，活动后 3 天内提交活动成果。</li>
+          <li>引入赞助、商业合作、政府或境外合作，按活动分级提前报备。单场合作社区署名须提前 7 天报备。</li>
+        </ul>
+        <div class="cta-row"><a class="btn ghost sm" href="../rules/index.html#grade">活动分级自查</a><a class="btn sm" href="https://waytoagi.feishu.cn/share/base/shrcnRT8YkCIMBBJcOdezdRS1Oh" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">活动报备 <span aria-hidden="true">↗</span></a></div>
+      </section>
+    </div>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"WaytoAGI 厦门","parentOrganization":{"@type":"Organization","name":"WaytoAGI","url":"https://www.waytoagi.com/"},"areaServed":"厦门"}</script></main>
 <footer class="foot">
-  <div class="wrap foot-in">
-    <div><img class="logo logo-foot" src="../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="152" height="49"><p>每个城市一个城市页，由 WaytoAGI 总部维护。城市站规则为试行版 · 2026 年 11 月，以城市运营通知为准。</p></div>
-    <nav aria-label="外部链接"><a href="https://www.waytoagi.com/zh">WaytoAGI 官网</a><a href="https://events.waytoagi.com">活动平台</a><a href="https://waytoagi.feishu.cn/wiki/QPe5w5g7UisbEkkow8XcDmOpn8e">飞书知识库</a><a href="https://cities.waytoagi.com/privacy/">隐私政策</a></nav>
+  <div class="wrap">
+    <a class="logo" aria-label="WaytoAGI 主站" href="https://www.waytoagi.com/"><img class="day" src="../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="317" height="102"><img class="night" src="../assets/logo/waytoagi-horizontal-en-dark.svg" alt="WaytoAGI" width="317" height="102"></a>
+    <div class="fcols">
+      <div><h2>找同城</h2><a href="../all/index.html">全部城市</a><a href="../organizers/index.html">城市组织者</a><a class="" href="https://waytoagi.feishu.cn/share/base/shrcnDCvoVE1CViXqstcWCIdgHg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">登记我的城市 <span aria-hidden="true">↗</span></a></div>
+      <div><h2>去现场</h2><a href="../index.html#edition">切磋大会</a><a href="../index.html#history">历届回顾</a><a class="" href="https://events.waytoagi.com" target="_blank" rel="noopener">活动平台 <span aria-hidden="true">↗</span></a></div>
+      <div><h2>办活动</h2><a href="../join/index.html">加入与报备</a><a href="../rules/index.html#grade">活动分级自查</a><a class="" href="https://waytoagi.feishu.cn/share/base/shrcni6nciIFab7g76Rcw6fo3Bg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">提交活动成果 <span aria-hidden="true">↗</span></a></div>
+      <div><h2>WaytoAGI</h2><a class="" href="https://www.waytoagi.com/" target="_blank" rel="noopener">主站 <span aria-hidden="true">↗</span></a><a class="" href="https://waytoagi.feishu.cn/wiki/QPe5w5g7UisbEkkow8XcDmOpn8e" target="_blank" rel="noopener">知识库 <span aria-hidden="true">↗</span></a><a class="" href="https://cities.waytoagi.com/privacy/" target="_blank" rel="noopener">隐私政策 <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <p class="footnote">© WaytoAGI 通往 AGI 之路　<a href="../rules/index.html">城市站规则 · 试行版 · 2026 年 11 月</a></p>
   </div>
 </footer>
-<script src="../assets/site.js" defer></script>
+<dialog class="search-pop" id="search-dialog" aria-labelledby="find-title">
+  <form method="dialog"><h2 id="find-title">找同城</h2><button type="submit" class="close" aria-label="关闭搜索">×</button></form>
+  <div class="seek">
+    <form class="finder" role="search" action="../all/index.html" data-finder data-root="../">
+      <label class="sr" for="global-q">输入城市名或拼音</label>
+      <input type="search" name="q" id="global-q" placeholder="输入城市名或拼音" autocomplete="off"
+        enterkeyhint="search" maxlength="36" role="combobox" aria-autocomplete="list" aria-expanded="false"
+        aria-haspopup="listbox" aria-controls="global-suggest" spellcheck="false">
+      <button type="submit">找同城</button>
+    </form>
+    <ul class="suggest" role="listbox" aria-label="匹配的城市" id="global-suggest" hidden></ul>
+    <div class="search-feedback" role="status" hidden></div>
+  </div>
+  <a class="text-link" href="../all/index.html">浏览全部城市 →</a>
+</dialog>
+<script type="application/json" data-city-map>[{"name":"杭州","slug":"hangzhou","region":"华东","aliases":[],"count":26},{"name":"广州","slug":"guangzhou","region":"华南","aliases":[],"count":25},{"name":"上海","slug":"shanghai","region":"华东","aliases":[],"count":25},{"name":"北京","slug":"beijing","region":"华北","aliases":[],"count":24},{"name":"长沙","slug":"changsha","region":"华中","aliases":[],"count":24},{"name":"成都","slug":"chengdu","region":"西南","aliases":[],"count":24},{"name":"南京","slug":"nanjing","region":"华东","aliases":[],"count":24},{"name":"深圳","slug":"shenzhen","region":"华南","aliases":[],"count":24},{"name":"郑州","slug":"zhengzhou","region":"华中","aliases":[],"count":24},{"name":"昆明","slug":"kunming","region":"西南","aliases":[],"count":23},{"name":"武汉","slug":"wuhan","region":"华中","aliases":[],"count":23},{"name":"厦门","slug":"xiamen","region":"华东","aliases":[],"count":22},{"name":"西安","slug":"xian","region":"西北","aliases":[],"count":21},{"name":"重庆","slug":"chongqing","region":"西南","aliases":[],"count":20},{"name":"福州","slug":"fuzhou","region":"华东","aliases":[],"count":19},{"name":"济南","slug":"jinan","region":"华东","aliases":[],"count":19},{"name":"宁波","slug":"ningbo","region":"华东","aliases":[],"count":19},{"name":"苏州","slug":"suzhou","region":"华东","aliases":[],"count":19},{"name":"天津","slug":"tianjin","region":"华北","aliases":[],"count":16},{"name":"温州","slug":"wenzhou","region":"华东","aliases":[],"count":16},{"name":"常州","slug":"changzhou","region":"华东","aliases":[],"count":15},{"name":"大理","slug":"dali","region":"西南","aliases":[],"count":14},{"name":"南昌","slug":"nanchang","region":"华东","aliases":[],"count":14},{"name":"青岛","slug":"qingdao","region":"华东","aliases":[],"count":14},{"name":"长春","slug":"changchun","region":"东北","aliases":[],"count":13},{"name":"慈溪","slug":"cixi","region":"华东","aliases":[],"count":13},{"name":"东莞","slug":"dongguan","region":"华南","aliases":[],"count":13},{"name":"威海","slug":"weihai","region":"华东","aliases":[],"count":13},{"name":"乌鲁木齐","slug":"wulumuqi","region":"西北","aliases":["urumqi"],"count":13},{"name":"合肥","slug":"hefei","region":"华东","aliases":[],"count":12},{"name":"沈阳","slug":"shenyang","region":"东北","aliases":[],"count":11},{"name":"太原","slug":"taiyuan","region":"华北","aliases":[],"count":11},{"name":"中山","slug":"zhongshan","region":"华南","aliases":[],"count":11},{"name":"襄阳","slug":"xiangyang","region":"华中","aliases":[],"count":10},{"name":"大连","slug":"dalian","region":"东北","aliases":[],"count":9},{"name":"石家庄","slug":"shijiazhuang","region":"华北","aliases":[],"count":9},{"name":"徐州","slug":"xuzhou","region":"华东","aliases":[],"count":9},{"name":"贵阳","slug":"guiyang","region":"西南","aliases":[],"count":8},{"name":"衡水","slug":"hengshui","region":"华北","aliases":[],"count":8},{"name":"淮北","slug":"huaibei","region":"华东","aliases":[],"count":8},{"name":"台州","slug":"taizhou","region":"华东","aliases":[],"count":8},{"name":"湛江","slug":"zhanjiang","region":"华南","aliases":[],"count":8},{"name":"佛山","slug":"foshan","region":"华南","aliases":[],"count":7},{"name":"无锡","slug":"wuxi","region":"华东","aliases":[],"count":7},{"name":"盐城","slug":"yancheng","region":"华东","aliases":[],"count":7},{"name":"珠海","slug":"zhuhai","region":"华南","aliases":[],"count":7},{"name":"清迈","slug":"chiangmai","region":"港澳和海外","aliases":["qingmai"],"count":6},{"name":"海口","slug":"haikou","region":"华南","aliases":[],"count":6},{"name":"邯郸","slug":"handan","region":"华北","aliases":[],"count":6},{"name":"呼和浩特","slug":"hohhot","region":"华北","aliases":["huhehaote"],"count":6},{"name":"库尔勒","slug":"korla","region":"西北","aliases":["kuerle"],"count":6},{"name":"平顶山","slug":"pingdingshan","region":"华中","aliases":[],"count":6},{"name":"雄安","slug":"xiongan","region":"华北","aliases":["雄安新区","xionganxinqu"],"count":6},{"name":"湖州","slug":"huzhou","region":"华东","aliases":[],"count":5},{"name":"兰州","slug":"lanzhou","region":"西北","aliases":[],"count":5},{"name":"澳门","slug":"macau","region":"港澳和海外","aliases":["aomen","macao","澳门特别行政区"],"count":5},{"name":"赣州","slug":"ganzhou","region":"华东","aliases":[],"count":4},{"name":"哈尔滨","slug":"haerbin","region":"东北","aliases":["harbin"],"count":4},{"name":"汕头","slug":"shantou","region":"华南","aliases":[],"count":4},{"name":"菏泽","slug":"heze","region":"华东","aliases":[],"count":3},{"name":"临沂","slug":"linyi","region":"华东","aliases":[],"count":3},{"name":"南宁","slug":"nanning","region":"华南","aliases":[],"count":2},{"name":"濮阳","slug":"puyang","region":"华中","aliases":[],"count":2},{"name":"日照","slug":"rizhao","region":"华东","aliases":[],"count":2},{"name":"信阳","slug":"xinyang","region":"华中","aliases":[],"count":2},{"name":"岳阳","slug":"yueyang","region":"华中","aliases":[],"count":2},{"name":"衡阳","slug":"hengyang","region":"华中","aliases":[],"count":1},{"name":"香港","slug":"hongkong","region":"港澳和海外","aliases":["xianggang","hk","香港特别行政区"],"count":1},{"name":"井冈山","slug":"jinggangshan","region":"华东","aliases":[],"count":1},{"name":"金华","slug":"jinhua","region":"华东","aliases":[],"count":1},{"name":"邵阳","slug":"shaoyang","region":"华中","aliases":[],"count":1},{"name":"新加坡","slug":"singapore","region":"港澳和海外","aliases":["xinjiapo"],"count":1},{"name":"东京","slug":"tokyo","region":"港澳和海外","aliases":["dongjing"],"count":1},{"name":"宜春","slug":"yichun","region":"华东","aliases":[],"count":1},{"name":"余姚","slug":"yuyao","region":"华东","aliases":[],"count":1}]</script>
 </body>
 </html>

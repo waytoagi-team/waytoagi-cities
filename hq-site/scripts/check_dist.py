@@ -1,40 +1,162 @@
-"""检查生成结果 hq/：必需页面齐全；不得有以 / 开头的引用；引用文件必须存在；不得跳出 hq/（kit/ 由整站构建提供，允许引用）。"""
-import json, re, sys
+"""离线检查总部站：页面、锚点、本地素材、站点地图及主站读取的公开 HTML。"""
+from collections import Counter
+from html.parser import HTMLParser
+import json
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+import re
+import sys
+from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
+
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent
-dist = REPO / 'hq'
+DIST = REPO / 'hq'
 bad = []
-cities = json.loads((ROOT / 'data' / 'cities.json').read_text())['cities']
-required = ['index.html', 'all/index.html', 'organizers/index.html', 'rules/index.html', 'join/index.html', 'sitemap.xml'] + [f"{c['slug']}/index.html" for c in cities]
-if not dist.is_dir():
-    print('检查失败：hq/ 不存在，先运行 python3 hq-site/scripts/build.py'); sys.exit(1)
-missing = [p for p in required if not (dist / p).is_file()]
-if missing:
-    print('检查失败：缺少页面', missing[:20]); sys.exit(1)
-pat = re.compile(r'''(?:src|href|poster)\s*=\s*"([^"]*)"|url\(\s*['"]?([^'")]+)''')
-for f in list(dist.rglob('*.html')) + list(dist.rglob('*.css')):
-    for m in pat.finditer(f.read_text()):
-        ref = m.group(1) or m.group(2)
-        if not ref or ref.startswith(('http:', 'https:', 'data:', '#', 'mailto:', '//')):
-            continue
-        if ref.startswith('/'):
-            bad.append(f'{f.relative_to(dist)}: 绝对路径 {ref}'); continue
-        path = unquote(urlsplit(ref).path)
-        if not path:
-            continue
-        target = (f.parent / path).resolve()
-        if dist not in target.parents and target != dist:
-            bad.append(f'{f.relative_to(dist)}: 跳出 hq 目录 {ref}'); continue
-        rel = target.relative_to(dist.resolve())
-        if rel.parts and rel.parts[0] == 'kit':
-            # 网站根目录的 kit/ 由整站构建从仓库根目录 kit/ 复制
-            if not (REPO / rel).exists():
-                bad.append(f'{f.relative_to(dist)}: kit 文件不存在 {ref}')
-            continue
-        if not target.exists():
-            bad.append(f'{f.relative_to(dist)}: 文件不存在 {ref}')
-print('\n'.join(bad[:30]) or '检查通过：页面齐全，无绝对路径、无缺失文件、无越界引用')
-print('HTML 页面数', len(list(dist.rglob('*.html'))))
-sys.exit(1 if bad else 0)
+
+
+def data(name):
+    return json.loads((ROOT / 'data' / (name + '.json')).read_text(encoding='utf-8'))
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+        self.ids = Counter()
+        self.refs = []
+        self.aria = []
+        self.maps = []
+        self.mapping = False
+        self.canonical = ''
+        self.h1 = 0
+        self.cards = {}
+        self.classes = Counter()
+        self.images = 0
+        self.feed((DIST / path).read_text(encoding='utf-8'))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        names = (attrs.get('class') or '').split()
+        self.classes.update(names)
+        if 'id' in attrs:
+            self.ids[attrs['id']] += 1
+        for key in ('href', 'src', 'poster'):
+            if attrs.get(key):
+                self.refs.append(attrs[key])
+        for key in ('aria-controls', 'aria-labelledby', 'aria-describedby', 'for'):
+            self.aria.extend((attrs.get(key) or '').split())
+        if tag == 'a':
+            if not attrs.get('href'):
+                bad.append(f'{self.path} 空链接')
+            if 'city-card' in names:
+                self.cards[attrs.get('data-city')] = (attrs.get('data-region'), attrs.get('href'))
+        if tag == 'img':
+            self.images += 1
+            if 'alt' not in attrs:
+                bad.append(f'{self.path} 缺少图片说明')
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonical = attrs.get('href')
+        if tag == 'script' and 'data-city-map' in attrs:
+            self.mapping = True
+            self.maps.append('')
+        if tag == 'h1':
+            self.h1 += 1
+
+    def handle_endtag(self, tag):
+        if tag == 'script':
+            self.mapping = False
+
+    def handle_data(self, text):
+        if self.mapping:
+            self.maps[-1] += text
+
+
+def check_link(source, ref):
+    url = urlsplit(ref)
+    if url.scheme in ('https', 'mailto', 'data'):
+        return
+    if url.scheme or url.netloc or ref.startswith('/'):
+        bad.append(f'{source} 不允许的协议或绝对路径 {ref}')
+        return
+    path = unquote(url.path)
+    file = DIST / source
+    target = (file.parent / path).resolve() if path else file.resolve()
+    if not target.is_relative_to(DIST):
+        bad.append(f'{source} 跳出 hq 目录 {ref}')
+        return
+    rel = target.relative_to(DIST)
+    if rel.parts and rel.parts[0] == 'kit':
+        # 整站构建时复制 kit。
+        target = REPO / rel
+    if not target.is_file():
+        bad.append(f'{source} 文件不存在 {ref}')
+    elif url.fragment and (rel not in pages or unquote(url.fragment) not in pages[rel].ids):
+        bad.append(f'{source} 锚点不存在 {ref}')
+
+
+cities = data('cities')['cities']
+editions = data('editions')
+current = data('current_edition') if (ROOT / 'data/current_edition.json').exists() else {}
+base = data('site')['base_url'].rstrip('/')
+expected = {Path(folder) / 'index.html' for folder in ['', 'all', 'rules', 'join', 'organizers',
+                                                       *(c['slug'] for c in cities)]}
+pages = {f.relative_to(DIST): Page(f.relative_to(DIST)) for f in DIST.rglob('*.html')}
+if expected != set(pages):
+    sys.exit(f'城市与页面不一致，缺失或多余的路径有 {sorted(expected.symmetric_difference(pages))}')
+expected_map = {(c['name'], c['slug'], c['region']) for c in cities}
+urls = set()
+for path, page in pages.items():
+    for ref in page.refs:
+        check_link(path, ref)
+    for key, count in page.ids.items():
+        if not key or count != 1:
+            bad.append(f'{path} 空或重复的 id {key!r}')
+    for ref in page.aria:
+        if ref not in page.ids:
+            bad.append(f'{path} 无法关联的控件或标题 {ref!r}')
+    if page.h1 != 1 or page.canonical != base + '/' + path.as_posix().removesuffix('index.html'):
+        bad.append(f'{path} 标题或规范地址有误')
+    urls.add(page.canonical)
+    if len(page.maps) != 1:
+        bad.append(f'{path} data-city-map 应恰好出现一次')
+    else:
+        directory = json.loads(page.maps[0])
+        actual = {(c['name'], c['slug'], c['region']) for c in directory}
+        if expected_map != actual or len(directory) != len(cities):
+            bad.append(f'{path} 搜索数据与城市名册不一致')
+
+for f in DIST.rglob('*.css'):
+    for ref in re.findall(r'url\(\s*[\'"]?([^\'")]+)', f.read_text(encoding='utf-8')):
+        check_link(f.relative_to(DIST), ref)
+sitemap = ET.parse(DIST / 'sitemap.xml')
+locations = [node.text for node in sitemap.findall('.//{*}loc')]
+if set(locations) != urls or len(locations) != len(pages):
+    bad.append('站点地图和页面规范地址不一致')
+
+home = pages[Path('index.html')]
+directory = pages[Path('all/index.html')]
+people = pages[Path('organizers/index.html')]
+expected_cards = {c['name']: (c['region'], f'../{c["slug"]}/index.html') for c in cities}
+if directory.cards != expected_cards or directory.classes['city-card'] != len(cities):
+    bad.append('全部城市列表与城市配置不一致')
+if home.classes['edition-row'] != len(editions):
+    bad.append('首页的历届记录数量不一致')
+venues = current.get('venues', [])
+if (home.classes['cr'] != len(venues) or home.classes['cr-city'] != len(venues)
+        or home.classes['cr-names'] != sum(bool(v['organizers']) for v in venues)):
+    bad.append('会场或署名数量不一致')
+if people.classes['person'] != sum(len(c['organizers']) for c in cities):
+    bad.append('组织者总数不一致')
+for city in cities:
+    city_page = pages[Path(city['slug']) / 'index.html']
+    if city_page.classes['person'] != len(city['organizers']):
+        bad.append(f'{city["name"]} 组织者数量不一致')
+    if bool(city.get('group_qr')) != ('qr-dialog' in city_page.ids):
+        bad.append(f'{city["name"]} 群码状态不一致')
+
+if bad:
+    print('\n'.join(bad[:30]))
+    sys.exit(1)
+print(f'检查通过：{len(pages)} 页、{sum(len(p.refs) for p in pages.values())} 处引用、'
+      f'{len(cities)} 城、{people.classes["person"]} 位城市组织者、{len(venues)} 个当期会场。')
