@@ -105,8 +105,27 @@
   document.querySelectorAll('[data-open]').forEach(function (btn) {
     var dlg = document.getElementById(btn.dataset.open);
     if (!dlg || typeof dlg.showModal !== 'function') return;
-    btn.addEventListener('click', function () { dlg.showModal(); });
-    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
+    btn.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      dlg.showModal();
+      ev.preventDefault();
+    });
+    dlg.addEventListener('click', function (ev) {
+      if (ev.target !== dlg) return;
+      var r = dlg.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close();
+    });
+    var img = dlg.querySelector('.qr-image img');
+    if (!img) return;
+    var showResult = function () {
+      var failed = !img.naturalWidth;
+      img.hidden = failed;
+      dlg.querySelector('.qr-image [role="status"]').hidden = !failed;
+      dlg.querySelector('#qr-hint').hidden = failed;
+    };
+    img.addEventListener('error', showResult);
+    img.addEventListener('load', showResult);
+    if (img.complete) showResult();
   });
 
   // 加入页：带入城市

@@ -249,9 +249,14 @@ def city_card(c, r):
     meta = f'{times} 场切磋大会' if times else '新城市'
     first = f' · {ym(FIRST[n])}起' if FIRST.get(n) else ''
     has_org = bool(c['organizers'])
+    title = f'<b>{e(n)}</b>'
     tag = '<span class="tag on">有组织者</span>' if has_org else ''
+    if c.get('group_qr'):
+        meta = ('有组织者 · ' if has_org else '') + meta
+        title = f'<b class="city-title">{e(n)}<span class="tag can-join">可进群</span></b>'
+        tag = ''
     return (f'<a class="city-card" href="{r}{c["slug"]}/index.html" data-city="{e(n)}" data-region="{e(c["region"])}">'
-            f'<b>{e(n)}</b><span>{meta}{first}</span>{tag}</a>')
+            f'{title}<span>{meta}{first}</span>{tag}</a>')
 
 
 def search_box(r, big=False):
@@ -443,11 +448,15 @@ def page_all():
         groups += f'<section class="region" data-region-block="{e(reg)}"><h2>{e(reg)}<span>{len(cs)}</span></h2><div class="city-grid">{"".join(city_card(c, r) for c in cs)}</div></section>'
     chips = '<button type="button" class="chip" aria-pressed="true" data-filter="">全部</button>' + ''.join(
         f'<button type="button" class="chip" aria-pressed="false" data-filter="{e(reg)}">{e(reg)}</button>' for reg in REGIONS)
+    open_count = sum(bool(c.get('group_qr')) for c in CITIES)
+    join_note = '筹备城市仅开放登记。'
+    if open_count:
+        join_note = '所有城市均可扫码进群。' if open_count == len(CITIES) else f'{open_count} 座城市可扫码进群，其余城市可先登记。'
     body = f'''
 <section class="page-head">
   <div class="wrap">
     <h1>全部<span class="hl">城市</span></h1>
-    <p class="lead">其中 {len(COUNT)} 座城市有切磋大会参与记录。筹备城市仅开放登记。</p>
+    <p class="lead">其中 {len(COUNT)} 座城市有切磋大会参与记录。{join_note}</p>
     <div class="filterbar"><input type="search" class="filter-q" data-filter-q placeholder="筛选城市" aria-label="筛选城市"><div class="chips" role="group" aria-label="按大区筛选">{chips}</div></div>
   </div>
 </section>
@@ -477,8 +486,27 @@ def page_city(c):
 
     qr = c.get('group_qr')
     if qr:
-        group_btn = f'<button class="btn primary" type="button" data-open="qr-dialog">进本城群</button>'
-        group_dialog = f'''<dialog class="qr" id="qr-dialog" aria-labelledby="qr-title"><form method="dialog"><h2 id="qr-title">WaytoAGI · {e(n)} 城市群</h2><img src="{r}assets/qr/{e(qr)}" alt="{e(n)}城市群二维码" width="240" height="240"><p class="muted">微信扫码进群{('，二维码更新于 ' + e(c['group_qr_updated'])) if c.get('group_qr_updated') else ''}。进群后看群公告，报名本城下一场。</p><button class="btn ghost" value="close">关闭</button></form></dialog>'''
+        image = f'{r}assets/qr/{e(qr)}'
+        group_btn = (f'<a class="btn primary" href="{image}" data-open="qr-dialog" '
+                     'aria-haspopup="dialog" aria-controls="qr-dialog">进本城群</a>')
+        date = e(c.get('group_qr_updated') or '')
+        stamp = f'<time datetime="{date}">{date} 更新</time>' if date else ''
+        signup = form_btn('city_signup', '登记进群意向', 'qr-signup')
+        group_dialog = f'''<dialog class="qr" id="qr-dialog" aria-labelledby="qr-title" aria-describedby="qr-hint">
+  <form method="dialog">
+    <button type="submit" value="close" class="qr-close" aria-label="关闭" autofocus>×</button>
+    <h2 id="qr-title">WaytoAGI · {e(n)}城市群</h2>
+    <div class="qr-image">
+      <img src="{image}" alt="{e(n)}城市群入群二维码" width="248" height="248">
+      <p class="muted" role="status" hidden>群码加载失败，请刷新页面或登记进群意向。</p>
+    </div>
+    <div id="qr-hint">
+      <p>用微信扫码，或在微信内长按识别</p>
+      <p class="muted">如果出现第二张群码，请再次识别。</p>
+    </div>
+    <div class="qr-foot">{signup}{stamp}</div>
+  </form>
+</dialog>'''
     else:
         group_btn = form_btn('city_signup', '登记进本城群')
         group_dialog = ''
@@ -501,7 +529,7 @@ def page_city(c):
   <div class="wrap">
     <a class="back" href="{r}all/index.html">← 全部城市</a>
     <h1>WaytoAGI <span class="hl">{e(n)}</span></h1>
-    <p class="muted">{"" if qr else "本页暂未开放扫码进群，可先登记意向。"}</p>
+    <p class="muted">{"加入本城群，交流 AI 实践，了解同城活动。" if qr else "本页暂未开放扫码进群，可先登记意向。"}</p>
     {head_people(c)}
     <p class="url"><span class="chip">{e(site['base_url'].replace('https://', '').replace('www.', ''))}/{e(c['slug'])}</span><span class="muted">{e(c['region'])}</span></p>
     <div class="cta-row">{group_btn}<a class="btn ghost" href="{e(events)}" target="_blank" rel="noopener">看本城活动 ↗</a><a class="btn ghost" href="{r}join/index.html?city={e(n)}">申请成为组织者</a></div>
@@ -735,6 +763,7 @@ def build():
         raise SystemExit('城市 slug 重复')
     if RESERVED & set(slugs):
         raise SystemExit(f'城市 slug 与保留路径冲突：{sorted(RESERVED & set(slugs))}')
+    qr_files = {}
     for c in CITIES:
         for key in ('group_qr',):
             if c.get(key) and not SAFE_FILE.fullmatch(c[key]):
@@ -742,8 +771,16 @@ def build():
         for o in c['organizers']:
             if portrait_of(o) and not SAFE_FILE.fullmatch(portrait_of(o)):
                 raise SystemExit(f'{c["name"]} {o["name"]} 的人物形象只能是文件名：{portrait_of(o)!r}')
-        if c.get('group_qr') and not (ROOT / 'assets' / 'qr' / c['group_qr']).exists():
-            raise SystemExit(f'{c["name"]} 的群码文件不存在：assets/qr/{c["group_qr"]}')
+        if c.get('group_qr'):
+            path = ROOT / 'assets' / 'qr' / c['group_qr']
+            if (not path.is_file() or path.is_symlink() or path.parent.is_symlink() or
+                    path.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.webp'} or
+                    not 0 < path.stat().st_size <= 1024 * 1024):
+                raise SystemExit(f'{c["name"]} 的群码应为不超过 1 MB 的 PNG、JPEG 或 WebP 原图：{path.name}')
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest in qr_files:
+                raise SystemExit(f'{c["name"]} 和 {qr_files[digest][0]} 使用了同一张群码。')
+            qr_files[digest] = (c['name'], path)
         for o in c['organizers']:
             pic = portrait_of(o)
             if pic:
@@ -757,7 +794,14 @@ def build():
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
-    shutil.copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True)
+    # 仅发布当前城市配置引用的群码，未确认的图片和已撤回的旧码保留在站外。
+    shutil.copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True,
+                    ignore=lambda src, names: {'qr'} if Path(src) == ROOT / 'assets' else set())
+    out_qr = DIST / 'assets' / 'qr'
+    out_qr.mkdir()
+    (out_qr / '.gitkeep').touch()
+    for _, source in qr_files.values():
+        shutil.copyfile(source, out_qr / source.name)
     shutil.copy(ROOT / 'src' / 'site.css', DIST / 'assets' / 'site.css')
     shutil.copy(ROOT / 'src' / 'site.js', DIST / 'assets' / 'site.js')
     pages = {'index.html': page_home(), 'all/index.html': page_all(), 'rules/index.html': page_rules(), 'join/index.html': page_join(), 'organizers/index.html': page_people()}
