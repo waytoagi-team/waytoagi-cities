@@ -271,8 +271,8 @@
   .pin i {font-size:13px}
 }
 @media (max-width:900px) {
-  .atlas {grid-template-columns:minmax(282px,3fr) minmax(0,4fr);margin-bottom:40px}
-  .atlas .chip {padding:6px;gap:4px;font-size:14px}
+  .atlas {grid-template-columns:minmax(302px,3fr) minmax(0,4fr);margin-bottom:40px}
+  .atlas .chip {padding:6px 5px;gap:4px;font-size:14px}
   .atlas .chip span {font-size:13px}
   .map-note,.map-more {font-size:15px}
   .city-info {padding:10px 14px 14px;min-height:122px}
@@ -297,7 +297,7 @@
   .archive-tools .chip {font-size:14px;padding:5px 10px;flex:1;justify-content:center}
   .archive-tools .chips {width:100%}
 }
-@media (max-width:355px) {
+@media (max-width:365px) {
   .atlas .chips {gap:4px}
   .atlas .chip {font-size:13px;padding:6px 2px}
   .atlas .chip span {font-size:12px}
