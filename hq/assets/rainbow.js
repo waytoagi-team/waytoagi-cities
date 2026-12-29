@@ -93,13 +93,20 @@
       cell.height=Math.ceil(pxSize*1.6*density);
       const pen=cell.getContext('2d');
       pen.scale(density,density);
-      pen.font=font;
-      pen.textAlign='center';
       pen.fillStyle=color;
-      const y=cell.height/density/2+pxSize*.36;
-      if (part.letters) {
-        for (const g of part.letters) pen.fillText(g.text,g.x+3,y);
-      } else pen.fillText(part.text,part.width/2+3,y);
+      if (part.separator) {
+        // 和页眉沿用同一种四角星。直接画轮廓，避免首次绘制时遍历系统字体寻找符号。
+        pen.translate(cell.width/density/2,cell.height/density/2);
+        pen.scale(pxSize/28,pxSize/28);
+        pen.fill(new Path2D('M0 -11Q1.7 -1.7 11 0Q1.7 1.7 0 11Q-1.7 1.7 -11 0Q-1.7 -1.7 0 -11Z'));
+      } else {
+        pen.font=font;
+        pen.textAlign='center';
+        const y=cell.height/density/2+pxSize*.36;
+        if (part.letters) {
+          for (const g of part.letters) pen.fillText(g.text,g.x+3,y);
+        } else pen.fillText(part.text,part.width/2+3,y);
+      }
       pixels+=cell.width*cell.height;
       while (cache.size && (cache.size>=200 || pixels>budget)) {
         const oldest=cache.keys().next().value, old=cache.get(oldest);
@@ -117,7 +124,7 @@
     return {word,draw};
   }
 
-  function layout() {
+  function layout(now) {
     layoutFrame=0;
     const css=getComputedStyle(arch);
     const px=prop=>parseFloat(css.getPropertyValue(prop));
@@ -141,7 +148,7 @@
     canvas.height=Math.round(h*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const {word,draw}=typeset(css.getPropertyValue('--disp'));
-    const star=word('✦','');
+    const star={text:'',width:pxSize,separator:true};
     active=-1;
     hot=pointer=null;
     canvas.style.cursor='';
@@ -158,6 +165,7 @@
       return t;
     });
     render();
+    stamp=now; // 同一帧的动画回调不再重绘。
     arch.classList.add('painted');
   }
   function relayout() {
@@ -363,16 +371,16 @@
   if (window.IntersectionObserver && !paused) {
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('in');
-        reveal.unobserve(entry.target);
+        const band=entry.target;
+        if (!entry.isIntersecting && entry.boundingClientRect.top>0) {
+          band.classList.add('wait');
+          return;
+        }
+        band.classList.add('in');
+        reveal.unobserve(band);
       });
     }, {rootMargin:'0px 0px 32px'});
-    document.querySelectorAll('.band').forEach(band => {
-      if (band.getBoundingClientRect().top <= innerHeight) return;
-      band.classList.add('wait');
-      reveal.observe(band);
-    });
+    document.querySelectorAll('.band').forEach(band=>reveal.observe(band));
   }
   function update() {
     root.classList.toggle('motion-off',paused);
@@ -403,7 +411,7 @@
       if (w!==canvas.clientWidth || h!==canvas.clientHeight) relayout();
     }).observe(canvas);
   } else window.addEventListener('resize',relayout);
-  layout();
+  relayout();
   if (document.fonts?.status==='loading') document.fonts.ready.then(relayout);
   pause.hidden = false;
   update();

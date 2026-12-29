@@ -329,14 +329,18 @@
   window.addEventListener('hashchange',openRound);
   openRound();
 
-  const chinaToday = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-  function expire() {
-    const today = chinaToday();
-    $$('[data-through]').forEach(row => { row.hidden = row.dataset.through < today; });
+  // 报名截止日按北京时间（UTC+8）比较，和访问者所在时区无关。
+  const chinaToday = () => new Date(Date.now() + 8*60*60*1000).toISOString().slice(0,10);
+  const expiring = $$('[data-through]');
+  if (expiring.length) {
+    const expire = () => {
+      const today = chinaToday();
+      expiring.forEach(row => { row.hidden = row.dataset.through < today; });
+    };
+    expire();
+    window.addEventListener('pageshow',expire);
+    setInterval(expire,60000);
   }
-  expire();
-  window.addEventListener('pageshow', expire);
-  if ($('[data-through]')) setInterval(expire,60000);
 
   // 只使用活动站的公开同城数据。延后场次已有单独入口，不再重复列出。
   const agenda = $('[data-upcoming]');
@@ -382,19 +386,23 @@
   const strip = $('[data-strip]');
   if (strip) {
     const controls = $$('[data-slide]');
-    const update = () => controls.forEach(b => {
-      b.hidden = strip.scrollWidth <= strip.clientWidth + 2;
-      b.disabled = b.dataset.slide === '-1' ? strip.scrollLeft < 2
-        : strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
-    });
+    const update = () => {
+      const left=strip.scrollLeft, end=strip.scrollWidth-strip.clientWidth;
+      controls.forEach(b => {
+        b.hidden = end <= 2;
+        b.disabled = b.dataset.slide === '-1' ? left < 2 : left >= end-2;
+      });
+    };
     controls.forEach(b => b.addEventListener('click', () => {
       const step = strip.children[1] ? strip.children[1].offsetLeft - strip.children[0].offsetLeft : strip.clientWidth;
       strip.scrollBy({left:Number(b.dataset.slide)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }));
     strip.addEventListener('scroll',update,{passive:true});
     if (window.ResizeObserver) new ResizeObserver(update).observe(strip);
-    else window.addEventListener('resize',update);
-    update(); window.addEventListener('load',update);
+    else {
+      window.addEventListener('resize',update);
+      window.addEventListener('load',update);
+    }
   }
   const viewer=$('.viewer'), pictures=$$('[data-zoom]');
   if (viewer && typeof viewer.showModal === 'function') {

@@ -149,8 +149,13 @@
   });
   box.hidden=false;
   choose(items.find(c => c.slug===select.value) || items[0]);
-  filter('all');
+  // 初始 HTML 已包含全部选项。首次测量交由 ResizeObserver，避免启动时重复排版。
+  available=items;
+  pins=items.filter(c=>c.dot);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(plot);
-  else window.addEventListener('resize',layout);
-  if (document.fonts) document.fonts.ready.then(layout);
+  else {
+    layout();
+    window.addEventListener('resize',layout);
+  }
+  if (document.fonts?.status==='loading') document.fonts.ready.then(layout);
 })();
