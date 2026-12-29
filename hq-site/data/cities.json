@@ -1,5 +1,5 @@
 {
-  "_说明": "城市站运营配置。改这里后运行 python3 scripts/build.py 重新生成。group_qr 只填已验码的 assets/qr/ 原图文件名，group_qr_updated 填核验日期 YYYY-MM-DD。search_aliases 为城市搜索别名。organizers 只填已正式公示的组织者，格式 {\"name\": \"称呼\", \"team\": \"团队名（可选）\", \"partner\": \"合作伙伴（可选）\", \"since\": \"成为组织者的年月 YYYY-MM（可选）\", \"honors\": [\"荣誉，如 1024 超能 Coding 周末（可选）\"]}。 组织者还可填 record（战绩：event 活动名、checkins 到场、works 作品、volunteers 志愿者、joint 联合会场说明）、motto（一句话，本人提供）、portrait（人物形象：assets/people/ 下的图片文件名，竖版 4:5，jpg/png/webp，2MB 内，本人创作或有权使用，经审核后使用；旧字段 avatar 兼容）、badge（荣誉标签，可选）。 history 为往期全国切磋大会参与记录（count 期数、first 首次年月、editions 期次），由 城市运营/往期数据/ 脚本从知识库抽取。 组织者名单顺序用于保持人物链接，新增者追加在末尾。aliases 只写已确认的同一人的别名。页面按本人最近举办的已收录活动排序。",
+  "_说明": "城市站运营配置。改这里后运行 python3 scripts/build.py 重新生成。group_qr 只填已验码的 assets/qr/ 原图文件名，group_qr_updated 填核验日期 YYYY-MM-DD。search_aliases 为城市搜索别名。organizers 只填已正式公示的组织者，格式 {\"name\": \"称呼\", \"team\": \"团队名（可选）\", \"partner\": \"合作伙伴（可选）\", \"since\": \"成为组织者的年月 YYYY-MM（可选）\", \"honors\": [\"荣誉，如 1024 超能 Coding 周末（可选）\"]}。 组织者还可填 record（战绩：event 活动名、checkins 到场、works 作品、volunteers 志愿者、joint 联合会场说明）、motto（一句话，本人提供）、portrait（人物形象：assets/people/ 下的图片文件名，竖版 4:5，jpg/png/webp，2MB 内，本人创作或有权使用，经审核后使用；旧字段 avatar 兼容）、badge（荣誉标签，可选）。 history 为往期全国切磋大会参与记录（count 期数、first 首次年月、editions 期次），由 城市运营/往期数据/ 脚本从知识库抽取。 组织者名单顺序用于保持人物链接，新增者追加在末尾。aliases 只写已确认的同一人的别名。页面按本人已收录的举办场次排序，场次相同按最近举办日期排序。",
   "cities": [
     {
       "name": "金华",
@@ -485,7 +485,7 @@
           },
           "motto": "",
           "history": {
-            "count": 10,
+            "count": 9,
             "first": "2025-10",
             "editions": [
               "第18期",
@@ -496,7 +496,6 @@
               "第23期",
               "第24期",
               "第25期",
-              "第26期",
               "特别场"
             ],
             "source": "知识库各期活动文档（第17—26期）与 1024 志愿者表"
@@ -1534,10 +1533,9 @@
           },
           "motto": "",
           "history": {
-            "count": 3,
-            "first": "2026-06",
+            "count": 2,
+            "first": "2026-07",
             "editions": [
-              "第25期",
               "第26期",
               "特别场"
             ],
@@ -1754,6 +1752,15 @@
       "name": "日照",
       "slug": "rizhao",
       "region": "华东",
+      "group_qr": "",
+      "group_qr_updated": "",
+      "events_url": "",
+      "organizers": []
+    },
+    {
+      "name": "大庆",
+      "slug": "daqing",
+      "region": "东北",
       "group_qr": "",
       "group_qr_updated": "",
       "events_url": "",

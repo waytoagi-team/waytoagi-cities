@@ -35,14 +35,14 @@ class CityOrderTest(TestCase):
         self.current['venues'].clear()
         self.assertEqual(self.names(), ['乙', '甲乙', '甲'])
 
-    def test_new_host_moves_first_and_old_links_stay_stable(self):
+    def test_counts_before_recency_and_links_stay_stable(self):
         self.assertEqual(self.names(), ['甲', '乙', '甲乙'])
         self.activity('乙')
         self.assertEqual(self.names(), ['乙', '甲', '甲乙'])
         self.activity('甲乙', '2026-12-29')
-        self.assertEqual(self.names(), ['甲乙', '乙', '甲'])
+        self.assertEqual(self.names(), ['乙', '甲乙', '甲'])
         self.activity('甲', '2026-12-30')
-        self.assertEqual(self.names(), ['甲', '甲乙', '乙'])
+        self.assertEqual(self.names(), ['甲', '乙', '甲乙'])
         self.assertEqual(build.person_id(self.city, self.second), 'p-fixture-2')
         self.assertEqual(self.city['organizers'], [self.first, self.second, self.third])
 
@@ -50,7 +50,7 @@ class CityOrderTest(TestCase):
         self.current['venues'][0]['organizers'] = ['乙', '甲']
         self.assertEqual(self.names(), ['乙', '甲', '甲乙'])
         self.activity('团队', organizers=['甲乙', '甲'])
-        self.assertEqual(self.names(), ['甲乙', '甲', '乙'])
+        self.assertEqual(self.names(), ['甲', '甲乙', '乙'])
 
     def test_future_partner_and_other_city_do_not_change_order(self):
         self.activity('乙', '2027-01-02')
@@ -77,12 +77,12 @@ class CityOrderTest(TestCase):
         with patch.object(build, 'CITIES', [other, self.city]):
             return [o['name'] for c, o in build.all_people(today=date(2026, 12, 31))]
 
-    def test_recent_organizers_precede_other_cities(self):
+    def test_national_counts_then_recency_across_cities(self):
         other = {'name': '另一城', 'slug': 'abc', 'organizers': [{'name': '丙'}, {'name': '丁'}]}
         self.current['venues'][1].update(organizers=['丁'], date='2026-12-25')
         self.assertEqual(self.national(other), ['甲', '乙', '丁', '甲乙', '丙'])
         self.activity('丙', city='另一城')
-        self.assertEqual(self.national(other), ['丙', '甲', '乙', '丁', '甲乙'])
+        self.assertEqual(self.national(other), ['甲', '乙', '丙', '丁', '甲乙'])
         self.assertEqual(self.names(), ['甲', '乙', '甲乙'])
 
     def test_national_order_preserves_venue_credits_and_aliases(self):
@@ -112,7 +112,7 @@ class CityOrderTest(TestCase):
         self.current['venues'][0]['organizers'] = ['访客', 'Beta', '甲']
         self.current['venues'].append({'city':'测试城', 'organizers':['访客', '乙']})
         both = build.ordered_orgs(self.city, with_venues=True, today=date(2026, 12, 31))
-        self.assertEqual([o['name'] for o in both], ['访客', '乙', '甲', '甲乙'])
+        self.assertEqual([o['name'] for o in both], ['乙', '甲', '访客', '甲乙'])
         self.assertEqual([o['name'] for o in both if o.get('venue_only')], ['访客'])
         self.assertEqual(len(self.city['organizers']), 3)
         self.assertFalse(any(o.get('venue_only') for o in build.ordered_orgs(self.city)))
@@ -129,7 +129,70 @@ class CityOrderTest(TestCase):
         self.current['venues'][0]['organizers'] = ['访客', '甲']
         self.activity('乙', day='2026-12-28')
         rows = build.ordered_orgs(self.city, with_venues=True, today=date(2026, 12, 31))
-        self.assertEqual([o['name'] for o in rows], ['乙', '访客', '甲', '甲乙'])
+        self.assertEqual([o['name'] for o in rows], ['乙', '甲', '访客', '甲乙'])
+
+
+    def stats(self, person, day=date(2026, 12, 31)):
+        return build.activity_stats(self.city, person, today=day)
+
+    def test_current_scope_keeps_recency_and_public_order(self):
+        self.activity('乙', '2026-08-01')
+        self.assertEqual(self.names(), ['乙', '甲', '甲乙'])
+        with patch.object(build, 'CITIES', [self.city]):
+            pairs = build.all_people(today=date(2026, 12, 31), current=True)
+            actual = [o['name'] for c, o in pairs if build.in_current(c, o)]
+        self.assertEqual(actual, ['甲', '乙'])
+
+    def test_two_venues_in_one_edition_are_two_events_not_three(self):
+        self.current['no'] = 30
+        self.current['venues'][0].update(venue='南场', url='https://example.org/south')
+        self.current['venues'].append({'city': '测试城', 'venue': '北场', 'organizers': ['Beta'],
+                                       'url': 'https://example.org/north'})
+        self.second['history'] = {'editions': ['第30期', '第30期']}
+        self.archive.clear()
+        self.assertEqual(self.stats(self.second), (2, 20261227, 0))
+        self.assertEqual(self.stats(self.first)[0], 1)
+
+    def test_local_copy_and_alias_of_one_venue_only_count_once(self):
+        self.archive.clear()
+        self.current['venues'][0]['url'] = 'https://example.org/events/one'
+        self.activity('Beta', day='2026-12-27', url='https://example.org/events/one/?from=local')
+        self.assertEqual(self.stats(self.second)[0], 1)
+        self.activity('乙', day='2026-12-27', url='https://example.org/events/two')
+        self.assertEqual(self.stats(self.second)[0], 2)
+
+    def test_old_record_is_neither_a_city_total_nor_an_extra_credit(self):
+        self.current['venues'].clear()
+        self.archive.clear()
+        self.first['history'] = {'count': 888, 'editions': ['第17期', '第17期']}
+        self.second['history'] = {'count': 999}
+        editions = [{'no': 17, 'date': '2025-09', 'day': 27, 'cities': ['测试城'],
+                     'organizers': {'测试城': ['甲', 'beta'], '另一城': ['甲乙']}},
+                    {'no': 18, 'date': '2025-10', 'cities': ['测试城']}]
+        with patch.object(build, 'EDITIONS', editions):
+            self.assertEqual(self.stats(self.first), (1, 20250927, 0))
+            self.assertEqual(self.stats(self.second)[0], 1)
+            self.assertEqual(self.stats(self.third)[0], 0)
+            self.assertEqual(self.stats(self.first, date(2025, 9, 26))[0], 0)
+
+    def test_legacy_special_and_numbered_edition_are_one_event(self):
+        self.archive.clear()
+        self.current['venues'].clear()
+        self.second['record'] = {'event': '1024 超能 Coding 周末'}
+        self.second['history'] = {'editions': ['第28期', '特别场']}
+        editions = [{'no': 28, 'date': '2026-10', 'day': 24, 'end_day': 25,
+                     'theme': '1024 超能 Coding 周末', 'organizers': {'测试城': ['乙']}}]
+        with patch.object(build, 'EDITIONS', editions):
+            self.assertEqual(self.stats(self.second), (1, 20261024, 0))
+            self.assertIn('round-28', build.activity_links(self.city, self.second))
+            self.assertEqual(build.stamp(editions[0], full=True), '2026.10.24–25')
+
+    def test_public_record_does_not_promote_past_guests(self):
+        editions = [{'no': 17, 'date': '2025-09', 'day': 27, 'organizers': {'测试城': ['前嘉宾']}}]
+        with patch.object(build, 'EDITIONS', editions):
+            self.assertEqual(build.display_roster(self.city), self.city['organizers'])
+            self.assertNotIn('前嘉宾', self.names())
+
 
 
 if __name__ == '__main__':

@@ -30,7 +30,13 @@ class Page(HTMLParser):
         self.choices = []
         self.atlas_links = set()
         self.people = []
+        self.rank = []
         self.wall = []
+        self.wall_counts = []
+        self.details = Counter()
+        self.profile = self.in_log = None
+        self.ribbons = None
+        self.reading_ribbons = False
         self.mapping = False
         self.canonical = ''
         self.h1 = 0
@@ -55,8 +61,15 @@ class Page(HTMLParser):
             self.choices.append((attrs.get('value'), attrs.get('data-recent'), bool(attrs.get('data-people'))))
         if tag == 'article' and 'person' in names:
             self.people.append((attrs['data-where'], attrs['data-person'], attrs['data-role'], attrs['id']))
+            self.profile = attrs['id']
+            self.rank.append((int(attrs['data-count']), int(attrs['data-last']), int(attrs['data-recent'])))
+        if tag == 'details' and 'host-log' in names:
+            self.in_log = self.profile
         if tag == 'a':
+            if self.in_log:
+                self.details[self.in_log] += 1
             if 'data-wall-id' in attrs:
+                self.wall_counts.append(int(attrs['data-count']))
                 self.wall.append(attrs['data-wall-id'])
             if 'data-extra' in attrs:
                 self.atlas_links.add(attrs['data-extra'])
@@ -73,16 +86,25 @@ class Page(HTMLParser):
         if tag == 'script' and 'data-city-map' in attrs:
             self.mapping = True
             self.maps.append('')
+        if tag == 'script' and attrs.get('id') == 'ribbons':
+            self.reading_ribbons = True
+            self.ribbons = ''
         if tag == 'h1':
             self.h1 += 1
 
     def handle_endtag(self, tag):
+        if tag == 'article':
+            self.profile = None
+        if tag == 'details':
+            self.in_log = None
         if tag == 'script':
-            self.mapping = False
+            self.mapping = self.reading_ribbons = False
 
     def handle_data(self, text):
         if self.mapping:
             self.maps[-1] += text
+        if self.reading_ribbons:
+            self.ribbons += text
 
 
 def check_link(source, ref):
@@ -155,6 +177,22 @@ if directory.cards != expected_cards or directory.classes['city-card'] != len(ci
     bad.append('全部城市列表与城市配置不一致')
 if home.classes['edition-row'] != len(editions):
     bad.append('首页的历届记录数量不一致')
+for ed in editions:
+    if 'round-' + str(ed['no']) not in home.ids:
+        bad.append(f'历届缺少第 {ed["no"]} 期入口')
+ribbons = json.loads(home.ribbons or '[]')
+if len(ribbons) != 6 or not all(ribbons):
+    bad.append('首页彩带应有 6 个非空栏目')
+else:
+    for lane in ribbons:
+        for label, href in lane:
+            if not label.strip() or not href:
+                bad.append('彩带文字或链接为空')
+            check_link(Path('index.html'), href)
+    if [href.partition('#')[2] for _, href in ribbons[1]] != home.wall:
+        bad.append('伙伴彩带和首页组织者顺序不一致')
+    if [href for _, href in ribbons[2]] != ['#round-' + str(ed['no']) for ed in reversed(editions)]:
+        bad.append('历届彩带和活动存档不一致')
 venues = current.get('venues', [])
 recent = {v['city'] for v in venues}
 if sorted(home.choices) != sorted((c['slug'], str(int(c['name'] in recent)), bool(c['organizers'])) for c in cities):
@@ -168,6 +206,11 @@ if people.classes['region'] or people.classes['honor'] != 1:
     bad.append('全国组织者应在同一份名单中展示')
 if home.wall != [row[3] for row in people.people]:
     bad.append('首页与全国名单的组织者或顺序不一致')
+rank = [(count, day) for count, day, _ in people.rank]
+if rank != sorted(rank, reverse=True) or [n for n, _ in rank] != home.wall_counts:
+    bad.append('全国名单和首页须按举办场次、最近日期降序排列')
+if sorted(row[2] for row in people.rank) != list(range(len(rank))):
+    bad.append('本期展示顺序重复或缺失')
 permanent = sum(len(c['organizers']) for c in cities)
 today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
 held = [v for v in venues if (v.get('date') or current['date']) <= today]
@@ -181,6 +224,11 @@ for city in cities:
     listed = [row for row in people.people if row[0] == name]
     if city_page.people != listed:
         bad.append(f'{name} 组织者与全国名单的顺序或身份不一致')
+    for profile, row in zip(city_page.people, city_page.rank):
+        if profile not in people.people:
+            continue
+        if row[0] != city_page.details[profile[3]] or row[:2] != rank[people.people.index(profile)]:
+            bad.append(f'{name} {profile[1]} 的场次与举办明细不一致')
     roster = city['organizers']
     known = {alias.casefold() for o in roster for alias in [o['name'], *o.get('aliases', [])]}
     current_only = {n.casefold() for v in held if v['city'] == name for n in v['organizers']} - known

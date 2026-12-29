@@ -8,6 +8,7 @@
   "cixi": {"x": 83.57, "y": 61.42},
   "dali": {"x": 35.75, "y": 78.14, "wide": "r", "compact": "l"},
   "dalian": {"x": 84.34, "y": 29.53, "wide": "r", "compact": "r"},
+  "daqing": {"x": 92.13, "y": 3.28, "wide": "l", "compact": "l"},
   "dongguan": {"x": 66.48, "y": 87.52, "wide": "t"},
   "foshan": {"x": 65.05, "y": 87.52},
   "fuzhou": {"x": 79.09, "y": 76.35, "wide": "r", "compact": "r"},

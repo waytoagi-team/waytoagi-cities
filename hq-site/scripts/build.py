@@ -68,21 +68,45 @@ for event in EVENTS:
                 and all(isinstance(n, str) and n.strip() == n and n for n in names), '活动署名列表有误')
 
 
-# 各城市每一期只记一次。前 28 期沿用原始汇总，部分期次的全国公布数与已找到的城市名并不等长。
+def edition_date(ed):
+    return f'{ed["date"]}-{ed["day"]:02d}' if ed.get('day') else ed['date']
+
+
+def stamp(ed, *, full=False):
+    start = edition_date(ed).replace('-', '.')
+    return start + (f'–{ed["end_day"]:02d}' if full and ed.get('end_day') else '')
+
+
+# 每期各城市只计一次。本地番外有独立回顾，不重复计作一次全国联动。
+NATIONAL = [ed for ed in EDITIONS if not ed.get('local')]
 COUNT, FIRST, ARCHIVES = {}, {}, {}
 require(len(CITIES) == len(BY_NAME), '同一城市只配置一次')
 require(len({ed['no'] for ed in EDITIONS}) == len(EDITIONS), '期号重复')
+require([edition_date(ed) for ed in EDITIONS] == sorted(edition_date(ed) for ed in EDITIONS),
+        '请按发生日期从早到晚排列历届活动')
 for ed in EDITIONS:
     cities = ed.get('cities') or []
+    require(re.fullmatch(r'\d{4}-\d{2}', ed['date']), '历届日期须为 YYYY-MM')
+    start = date_of(f'{ed["date"]}-{ed.get("day", 1):02d}')
+    if ed.get('end_day'):
+        end = date_of(f'{ed["date"]}-{ed["end_day"]:02d}')
+        require(start < end and ed.get('day'), '结束日应晚于开始日')
+    require(isinstance(ed['no'], int) or re.fullmatch(r'[\w-]+', ed['no']), '期号不能作为锚点')
+    for name, hosts in ed.get('organizers', {}).items():
+        require(name in cities and isinstance(hosts, list) and len(hosts) == len(set(hosts)) > 0
+                and all(isinstance(n, str) and n.strip() == n and n and not re.search(r'[\r\n@]|1[3-9]\d{9}', n)
+                        for n in hosts), f'往期个人场次缺少本城依据或重复：{ed["no"]} {name}')
     require(len(set(cities)) == len(cities), f'同一期重复记城：{ed["no"]}')
     for city in cities:
         require(city in BY_NAME, f'历届收录的城市缺少城市页：{city}')
+        if ed.get('local'):
+            continue
         COUNT[city] = COUNT.get(city, 0) + 1
         FIRST.setdefault(city, ed['date'])
     if ed.get('coverage') == 'recorded':
         require(len(cities) == ed['n'] <= ed['venues_count'], f'城市或会场数有误：{ed["no"]}')
         date_of(ed['as_of'])
-    for field in ('gallery', 'recap'):
+    for field in ('gallery', 'recap', 'article'):
         if ed.get(field):
             check_url(ed[field])
     if ed.get('archive'):
@@ -90,7 +114,7 @@ for ed in EDITIONS:
         require(re.fullmatch(r'\d{4}-\d{2}', key), '往期署名文件名须为 YYYY-MM')
         arc = json.loads((DATA / 'archive' / (key + '.json')).read_text())
         require(arc['no'] == ed['no'] and arc['theme'] == ed['theme'] and
-                arc['date'][:7] == ed['date'] and all(v['city'] in cities for v in arc['venues']),
+                arc['date'] == edition_date(ed) and all(v['city'] in cities for v in arc['venues']),
                 f'往期署名未对齐：{key}')
         ARCHIVES[ed['no']] = arc
 
@@ -101,12 +125,15 @@ if CUR:
     current_day = date_of(CUR['date'])
     latest = EDITIONS[-1]
     require(isinstance(CUR['no'], int) and CUR['theme'].strip() and
-            (CUR['no'], CUR['theme'], CUR['date'][:7], CUR['gallery'], CUR.get('recap')) ==
-            (latest['no'], latest['theme'], latest['date'], latest['gallery'], latest.get('recap')),
+            (CUR['no'], CUR['theme'], CUR['date'], CUR['gallery'], CUR.get('recap')) ==
+            (latest['no'], latest['theme'], edition_date(latest), latest['gallery'], latest.get('recap')),
             '本期和历届最后一项的期号、日期、主题或链接不一致')
     require(date_of(CUR['updated']) >= current_day and CUR['updated'] == latest['as_of'],
             '本期更新日与历届统计日期不一致')
     venues = CUR['venues']
+    if CUR.get('registration'):
+        reg = CUR['registration']
+        require(0 < reg['cities'] <= reg['venues'], '开放报名的城市场次有误')
     keys = {(v['city'], v['venue'].strip()) for v in venues}
     require(len(venues) == len(keys) == latest['venues_count'] and
             {v['city'] for v in venues} == set(latest['cities']), '会场重复或本期与历届收录范围不一致')
@@ -179,11 +206,11 @@ def ym(s):
 
 def ed_label(ed):
     no = ed['no']
-    return f'第 {no} 期 · {ed["theme"]}' if isinstance(no, int) else f'{no} · {ed["theme"]}'
+    return f'第 {no} 期 · {ed["theme"]}' if isinstance(no, int) else f'番外 · {ed["theme"]}'
 
 
 def editions_of(name):
-    return [ed for ed in EDITIONS if name in (ed.get('cities') or [])]
+    return [ed for ed in NATIONAL if name in (ed.get('cities') or [])]
 
 
 def form_btn(key, label, cls='btn primary', extra='', hint=False):
@@ -329,49 +356,117 @@ def person_names(person):
     return {s.strip().casefold() for s in (person['name'], *person.get('aliases', []))}
 
 
-def activity_order(c, person, *, today=None):
-    """最近一次本人办活动的时间优先。同日跨城按短地址，同场按公开署名顺序。"""
-    today = today or datetime.now(timezone(timedelta(hours=8))).date()
-    names = person_names(person)
-    # 日期键用 YYYYMMDD。旧资料只知月份时，日位留 00，不补造具体活动日。
-    latest = (0, 0)
+def local_today():
+    return datetime.now(timezone(timedelta(hours=8))).date()
 
-    def remember(day, hosts):
-        nonlocal latest
+
+def edition_key(ed):
+    # “1024” 是第 28 期旧站的标识。只有明确的这场活动才能对应到旧“特别场”记录。
+    return 28 if ed['no'] == '1024' else ed['no']
+
+
+def activity_log(c, person, *, today=None):
+    """排序、卡片计数与可展开的办场明细共用去重后的个人记录。"""
+    today = today or local_today()
+    names = person_names(person)
+    records = {}
+    detailed = set()
+
+    def remember(day, hosts, key, number, title, href):
         if day > today:
             return
         for pos, name in enumerate(hosts):
-            if name.strip().casefold() in names:
-                latest = min(latest, (-int(day.strftime('%Y%m%d')), pos))
-
-    for edition in [CUR, *ARCHIVES.values()]:
-        if not edition:
-            continue
-        for venue in edition['venues']:
-            if venue['city'] == c['name']:
-                remember(date_of(venue.get('date') or edition['date']), venue['organizers'])
-    for event in EVENTS:
-        if event['city'] == c['name'] and event['kind'] == '组织者':
-            remember(date_of(event['date']), event.get('organizers') or [event['host']])
-
-    # 旧资料只有个人参与期号，按已核对的活动月份排序。不把全城参会当作每个人的记录。
-    history = set(person.get('history', {}).get('editions', []))
-    if history:
-        for ed in EDITIONS:
-            if isinstance(ed['no'], int):
-                if f'第{ed["no"]}期' not in history:
-                    continue
-            elif not (ed['no'] == '1024' and '特别场' in history
-                      and person.get('record', {}).get('event') == '1024 ' + ed['theme']):
+            if name.strip().casefold() not in names:
                 continue
-            if ed['date'] < today.strftime('%Y-%m'):
-                latest = min(latest, (-int(ed['date'].replace('-', '')) * 100, 0))
-    return latest[0], c['slug'], latest[1]
+            if number is not None:
+                detailed.add(number)
+            item = (-int(day.strftime('%Y%m%d')), pos, title, href)
+            if key not in records or item[:2] < records[key][:2]:
+                records[key] = item
+            return
+
+    # 同一活动页跨来源只算一次。归档没有独立链接时，用期号和会场区分同城分场。
+    def event_key(url, fallback):
+        if not url:
+            return fallback
+        parsed = urlsplit(url)
+        return (parsed.hostname, parsed.path.rstrip('/'))
+
+    for ed in [CUR, *ARCHIVES.values()]:
+        if not ed:
+            continue
+        for venue in ed['venues']:
+            if venue['city'] != c['name']:
+                continue
+            day = date_of(venue.get('date') or ed['date'])
+            number = ed.get('no', ed['date'])
+            key = event_key(venue.get('url'), ('round', number, venue.get('venue', '')))
+            suffix = f' · {venue["venue"]}' if venue.get('venue') else ''
+            title = (ed_label(ed) if 'no' in ed and 'theme' in ed else '切磋大会') + suffix
+            remember(day, venue['organizers'], key, number, title, f'../index.html#round-{number}')
+    for event in EVENTS:
+        if event['city'] != c['name'] or event['kind'] != '组织者':
+            continue
+        key = event_key(event.get('url'), ('local', event['date'], event.get('title')))
+        remember(date_of(event['date']), event.get('organizers') or [event['host']], key,
+                 event.get('edition'), event.get('title', ''), event.get('url', ''))
+
+    # 早期资料只到期号，不能重复累计明细，也不能从城市参与反推个人举办次数。
+    history = set(person.get('history', {}).get('editions', []))
+    for ed in EDITIONS:
+        number = edition_key(ed)
+        if number in detailed:
+            continue
+        credited = any(n.casefold() in names for n in ed.get('organizers', {}).get(c['name'], []))
+        listed = f'第{number}期' in history
+        if number == 28 and '特别场' in history:
+            listed |= person.get('record', {}).get('event') == '1024 超能 Coding 周末'
+        if not (credited or listed):
+            continue
+        if ed.get('day'):
+            day = date_of(edition_date(ed))
+            if day > today:
+                continue
+            stamp = int(day.strftime('%Y%m%d'))
+        elif ed['date'] < today.strftime('%Y-%m'):
+            stamp = int(ed['date'].replace('-', '').ljust(8, '0'))
+        else:
+            continue
+        title = ed_label(ed) if ed.get('theme') else f'第 {number} 期'
+        records[('history', number)] = (-stamp, 0, title, f'../index.html#round-{number}')
+    return sorted(records.values(), key=lambda row: row[:2])
+
+
+def activity_stats(c, person, *, today=None):
+    records = activity_log(c, person, today=today)
+    if not records:
+        return 0, 0, 0
+    last, pos, *_ = records[0]
+    return len(records), -last, pos
+
+
+def activity_links(c, o):
+    log = activity_log(c, o)
+    if not log:
+        return ''
+    items = []
+    for key, _, title, href in log:
+        day = str(-key)
+        month = f'{day[:4]}-{day[4:6]}'
+        items.append(f'<li><a href="{e(href)}"><time datetime="{month}">{month.replace("-", ".")}</time> {e(title)}</a></li>')
+    return (f'<details class="host-log"><summary>已办 {len(log)} 场</summary>'
+            f'<ol>{"".join(items)}</ol></details>')
+
+
+def activity_order(c, person, *, today=None, current=False):
+    count, day, pos = activity_stats(c, person, today=today)
+    # 本期页签保留原来的近期顺序。其余视图先比个人场次，再比最近活动。
+    return (0 if current else -count, -day, c['slug'], pos)
 
 
 def display_roster(c, *, today=None):
     """本期署名只在本期出现。与城市正式名单按本城及已确认的称呼去重。"""
-    today = today or datetime.now(timezone(timedelta(hours=8))).date()
+    today = today or local_today()
     rows = list(c['organizers'])
     known = {key for o in rows for key in person_names(o)}
     for venue in cur_venues(c['name']):
@@ -386,9 +481,9 @@ def display_roster(c, *, today=None):
     return rows
 
 
-def all_people(*, today=None):
+def all_people(*, today=None, current=False):
     people = [(c, o) for c in CITIES for o in display_roster(c, today=today)]
-    return sorted(people, key=lambda pair: activity_order(*pair, today=today))
+    return sorted(people, key=lambda pair: activity_order(*pair, today=today, current=current))
 
 
 def ordered_orgs(c, *, today=None, with_venues=False):
@@ -397,12 +492,15 @@ def ordered_orgs(c, *, today=None, with_venues=False):
 
 
 def wall_item(c, o):
-    place = e(c['name']) + (' · 本期会场' if o.get('venue_only') else '')
+    count, _, _ = activity_stats(c, o)
+    place = e(c['name']) + (f' · {count} 场' if count else '')
+    if o.get('venue_only'):
+        place += ' · 本期会场'
     pid = person_id(c, o)
-    return f'<a href="{c["slug"]}/index.html#{pid}" data-wall-id="{pid}"><b>{e(o["name"])}</b><span>{place}</span></a>'
+    return f'<a href="{c["slug"]}/index.html#{pid}" data-wall-id="{pid}" data-count="{count}"><b>{e(o["name"])}</b><span>{place}</span></a>'
 
 
-def honor_card(o, c, r, link=False):
+def honor_card(o, c, r, link=False, recent_rank=0):
     pid = person_id(c, o)
     image = portrait_of(o)
     portrait = (f'<img src="{r}assets/people/{e(image)}" alt="{e(o["name"])}的人物形象" width="400" height="500" loading="lazy">'
@@ -415,23 +513,26 @@ def honor_card(o, c, r, link=False):
     current = in_current(c, o)
     guest = bool(o.get('venue_only'))
     role = '本期会场组织者' if guest else '城市组织者'
-    if link:
-        day = -activity_order(c, o)[0]
-        if day:
-            month = str(day)[:4] + '.' + str(day)[4:6]
-            tag = (f'{CUR_LABEL} · {month}' if current and month == CUR['date'][:7].replace('-', '.')
-                   else f'最近办活动 · {month}')
-            tags = [tag, *tags]
+    count, day, _ = activity_stats(c, o)
+    if link and day:
+        month = str(day)[:4] + '.' + str(day)[4:6]
+        tag = (f'{CUR_LABEL} · {month}' if current and month == CUR['date'][:7].replace('-', '.')
+               else f'最近一次 · {month}')
+        tags = [tag, *tags]
     elif current:
         tags = [CUR_LABEL if guest else f'{CUR_LABEL}组织者', *tags]
+    if link and count:
+        tags = [f'已办 {count} 场', *tags]
     extras = ''.join(f'<span>{e(tag)}</span>' for tag in tags if tag)
+    log = '' if link else activity_links(c, o)
     info = [o.get('team'), '合作伙伴 · ' + o['partner'] if o.get('partner') else '', o.get('motto')]
     bio = ''.join(f'<p class="muted">{e(x)}</p>' for x in info if x)
     search = ' '.join([o['name'], *o.get('aliases', [])])
     return f'''<article class="person" id="{pid}" data-person="{e(o['name'])}" data-where="{label}"
-        data-names="{e(search)}" data-role="{'venue' if guest else 'city'}" data-active="{int(current)}">
+        data-names="{e(search)}" data-role="{'venue' if guest else 'city'}" data-active="{int(current)}"
+        data-count="{count}" data-last="{day}" data-recent="{recent_rank}">
       <div class="face{' portrait' if image else ''}">{portrait}</div>
-      <div class="person-body"><p class="muted">{label} · {role}</p><h3>{title}</h3>{bio}<div class="badges">{extras}</div></div>
+      <div class="person-body"><p class="muted">{label} · {role}</p><h3>{title}</h3>{bio}<div class="badges">{extras}</div>{log}</div>
     </article>'''
 
 
@@ -539,14 +640,16 @@ def edition_sections():
     note = f'已收录 {ncity} 城 {len(vs)} 场'
     head = band(5, 'edition', CUR_LABEL, CUR['theme'], summary, f'<a href="#venues">{note} ↓</a>')
     credits = ''.join(credit(v) for v in vs)
+    reg = CUR.get('registration')
+    scope = f'本期开放报名 {reg["cities"]} 城 {reg["venues"]} 场。' if reg else ''
     following = f'''<div class="list-tools">
-        <p>{named} 个会场已回填 {people} 个组织者署名。点城市名看同城活动，点会场页看当日安排。</p>
+        <p>{named} 个会场已回填 {people} 个组织者署名。<a class="text-link" href="organizers/index.html?scope=current">看本期组织者 →</a></p>
         <label class="sr" for="venue-q">搜索本期城市、会场或组织者</label>
         <input id="venue-q" data-quick="venues" type="search" placeholder="搜城市、会场或组织者" hidden>
       </div>
       <ul class="venue-list" data-results="venues">{credits}</ul>
       <p class="no-match" data-no-match="venues" role="status" hidden>未找到匹配会场。可试试城市名，或<a href="all/index.html">查看全部城市</a>。</p>
-      <p class="fine">截至 {ym(CUR["updated"])} {int(CUR["updated"][-2:])} 日，按有现场资料或签到记录的会场收录。同城多会场分列，城市只计一次。</p>'''
+      <p class="fine">{scope}截至 {ym(CUR["updated"])} {int(CUR["updated"][-2:])} 日，按有现场资料或签到记录的会场收录。同城多会场分列，城市只计一次。</p>'''
     return head + band(4, 'venues', '本期会场', note, following,
                        outside(CUR['collection'], '活动专题') if CUR.get('collection') else '')
 
@@ -567,6 +670,8 @@ def archive_list():
         actions = ''
         if ed.get('gallery'):
             actions += outside(ed['gallery'], '看作品')
+        if ed.get('article'):
+            actions += outside(ed['article'], '飞书原文')
         if ed.get('recap'):
             actions += outside(ed['recap'], '看回顾')
         if CUR and ed['no'] == CUR['no']:
@@ -574,18 +679,29 @@ def archive_list():
         content = f'<div class="archive-links">{links}</div>' if names else '<p class="muted">本期尚无逐城记录。</p>'
         if actions:
             content = f'<div class="cta-row">{actions}</div>{content}'
-        result.append(f'''<details class="edition-row" data-round-year="{ed["date"][:4]}" id="round-{ed["no"]}"><summary>
-            <span>{e(ed["date"].replace("-", "."))}</span><b>{title}</b><small>{total}</small></summary>
+        if ed.get('note'):
+            content = f'<p class="archive-note muted">{e(ed["note"])}</p>' + content
+        if ed.get('intro'):
+            content = f'<p class="archive-intro">{e(ed["intro"])}</p>' + content
+        alias = ' id="round-1024"' if ed['no'] == 28 else ''
+        result.append(f'''<details class="edition-row" data-round-year="{ed["date"][:4]}" id="round-{ed["no"]}"><summary{alias}>
+            <span>{stamp(ed, full=True)}</span><b>{title}</b><small>{total}</small></summary>
             <div class="archive-detail">{content}</div></details>''')
     years = sorted({ed['date'][:4] for ed in EDITIONS}, reverse=True)
     tabs = ''.join(f'<button type="button" class="chip" data-year="{year}" aria-pressed="{str(not year).lower()}">'
                    f'{year or "全部"}</button>' for year in ['', *years])
-    return f'''<div class="archive-tools" hidden>
+    regular = sum(isinstance(ed['no'], int) for ed in EDITIONS)
+    return f'''<div class="archive-top">
+        <p>{regular} 期切磋大会 · {len(EDITIONS)-regular} 场番外</p>
+        {outside(site['links']['annual'], '2027 全年日历')}
+      </div>
+      <div class="archive-tools" hidden>
         <div class="chips" role="group" aria-label="筛选年份">{tabs}</div>
-        <input type="search" id="round-q" placeholder="搜主题、期号或城市" aria-label="按主题、期号或城市筛选历届切磋" maxlength="48">
+        <input type="search" id="round-q" placeholder="搜主题、期号、日期或城市" aria-label="按主题、期号、日期或城市筛选历届切磋" maxlength="48">
         <span role="status" class="muted" data-round-count></span>
         <button type="button" class="text-link" data-round-reset hidden>清空筛选</button>
       </div>
+      <p class="archive-info">部分活动原文需登录飞书查看。</p>
       <div class="archive">{"".join(result)}</div>'''
 
 
@@ -597,15 +713,26 @@ def home_hero():
     else:
         side = '<a class="text-link" href="#history">看历届切磋大会 ↓</a>'
     top = ranked_cities()[:12]
+    city_lane = [(f'{c["name"]} {COUNT.get(c["name"],0)} 场', f'{c["slug"]}/index.html') for c in top]
+    past_lane = [(ed_label(a), f'#round-{a["no"]}') for a in reversed(EDITIONS)]
     lanes = [
-        ('join-us','加入',['申请成为组织者','登记进群','发起同城活动','找到一起玩 AI 的伙伴']),
-        ('people','伙伴',[c['name'] + ' · ' + o['name'] for c, o in all_people()]),
-        ('history','历届',[ed_label(a) for a in reversed(EDITIONS)]),
-        ('cities','同城',[f'{c["name"]} {COUNT.get(c["name"],0)} 场' for c in top]),
-        ('venues','会场',[(v['city'] + (' · ' + v['venue'] if v['venue'] else '')) for v in (CUR or {}).get('venues', [])]),
-        ('edition','本期',([CUR['theme'], CUR_LABEL + ' AI 切磋大会', month_day(CUR['date']), '看现场，聊创作'] if CUR else []))]
-    if not CUR:
-        lanes[4:]=[('cities','城市',[c['name'] for c in top]),('history','切磋',[ed_label(a) for a in EDITIONS])]
+        ('join-us', '加入', [('申请成为组织者', 'join/index.html#organizer'), ('登记进群', 'join/index.html#signup'),
+                             ('发起同城活动', 'rules/index.html#grade'), ('找到一起玩 AI 的伙伴', 'all/index.html')]),
+        ('people', '伙伴', [(c['name'] + ' · ' + o['name'], f'{c["slug"]}/index.html#{person_id(c, o)}')
+                           for c, o in all_people()]),
+        ('history', '历届', past_lane),
+        ('cities', '同城', city_lane),
+    ]
+    if CUR:
+        lanes.extend([
+            ('venues', '会场', [(v['city'] + (' · ' + v['venue'] if v['venue'] else ''), v['url'])
+                               for v in CUR['venues']]),
+            ('edition', '本期', [(CUR['theme'], '#edition'), (CUR_LABEL + ' AI 切磋大会', f'#round-{CUR["no"]}'),
+                                (month_day(CUR['date']), '#venues'), ('看本期作品', CUR['gallery'])])
+        ])
+    else:
+        lanes.extend([('cities', '城市', city_lane), ('history', '切磋', past_lane)])
+
     tabs = ''.join(f'<a style="--c:var(--c{i})" href="#{a}">{label}</a>' for i, (a,label,_) in enumerate(lanes))
     ribbons = as_json([row for _,_,row in lanes])
     return f'''<section class="hero" aria-labelledby="greeting">
@@ -684,14 +811,16 @@ def city_atlas():
 
 
 def page_home():
-    peak = max((ed for ed in EDITIONS if ed.get('n')), key=lambda ed: ed['n'])
+    # 历史公告规模可能含停办城市。只使用逐场核过签到或现场的记录展示同期开场规模。
+    verified = [ed for ed in NATIONAL if ed.get('coverage') == 'recorded']
+    peak = max(verified or NATIONAL, key=lambda ed: len(ed['cities']))
     node_cities = sum(1 for c in CITIES if c['organizers'])
     all_count = len(CITIES)
     # 主站从 .stats > div、.cr、.city-card 取数据。保持类名、相对路径和统计名称。
     stats = f'''<div class="stats">
       <div><b>{len(COUNT)}</b><span>座城市办过 AI 切磋大会</span></div>
-      <div><b>{len(EDITIONS)}</b><span>场全国联动（含番外）</span></div>
-      <div><b>{peak["n"]}</b><span>座城市同时开场 · <span class="keep">{e(peak["theme"])}</span></span></div>
+      <div><b>{len(NATIONAL)}</b><span>场全国联动（含番外）</span></div>
+      <div><b>{len(peak["cities"])}</b><span>座城市同时开场 · <span class="keep">{e(peak["theme"])}</span></span></div>
       <div><b>{node_cities}</b><span>座城市已有组织者</span></div>
     </div>'''
     top = ranked_cities()[:12]
@@ -713,7 +842,7 @@ def page_home():
     body = (home_hero() + edition_sections() +
             band(3, 'cities', '找同城', '看看身边的 AI 社区', directory, '<a href="all/index.html">全部城市 →</a>') +
             band(2, 'history', '历届切磋', '从第一场到今天', archive_list(), '<a href="#edition">回到本期 ↑</a>' if CUR else '') +
-            band(1, 'people', '城市组织者', '近期办活动的伙伴在前',
+            band(1, 'people', '城市组织者', '按已记录的举办场次排序',
                  f'<div class="wall">{wall}</div>', '<a href="organizers/index.html">认识他们 →</a>') +
             band(0, 'join-us', '加入社区', '来参加，也可以来组织', action, '<a href="rules/index.html">城市站规则 →</a>'))
     return layout('WaytoAGI 城市站 · 找同城', f'{len(COUNT)} 座城市办过 AI 切磋大会。找同城、看回顾、参加或发起本城活动。', body, 0, 'home')
@@ -752,9 +881,10 @@ def page_all():
 
 def page_people():
     people = all_people()
+    recent = {person_id(c, o): i for i, (c, o) in enumerate(all_people(current=True))}
     active = sum(in_current(c, o) for c, o in people)
     overlap = sum(in_current(c, o) and not o.get('venue_only') for c, o in people)
-    note = f'本期 {active} 位中，{overlap} 位也是城市组织者。' if overlap and active != overlap else ''
+    note = f'本期 {active} 位中有 {overlap} 位城市组织者。' if overlap and active != overlap else ''
     city_total = sum(len(c['organizers']) for c in CITIES)
     filters = [('all', '全部', len(people)), ('current', '本期', active), ('city', '城市组织者', city_total)]
     chips = ''.join(f'<button type="button" class="chip" data-roster="{scope}" aria-pressed="{str(scope=="all").lower()}">'
@@ -762,7 +892,7 @@ def page_people():
                     if n and (scope == 'all' or n != len(people)))
     body = f'''<section class="page-head"><div class="wrap">
       <h1>城市组织者</h1>
-      <p class="lead">最近办过活动的伙伴排在前面。</p>
+      <p class="lead" data-roster-order>按已记录的个人举办场次排序。场次相同，近期举办者在前。</p>
       <div class="cta-row"><a href="../join/index.html#organizer" class="btn">成为组织者</a>
         <a href="../index.html#{'venues' if CUR else 'history'}" class="text-link">{'看本期会场' if CUR else '历届切磋大会'} →</a></div>
     </div></section>
@@ -773,9 +903,9 @@ def page_people():
         <label class="sr" for="people-q">搜索城市或组织者</label>
         <input type="search" data-quick="people" id="people-q" placeholder="搜城市、拼音或组织者" maxlength="48">
       </div>
-      <p id="people-note" class="fine">{note}</p>
+      <p id="people-note" class="fine">{note}点姓名可查看举办记录。</p>
       <p class="sr" data-roster-result role="status"></p>
-      <div class="honor">{''.join(honor_card(o, c, '../', link=True) for c, o in people)}</div>
+      <div class="honor">{''.join(honor_card(o, c, '../', link=True, recent_rank=recent[person_id(c, o)]) for c, o in people)}</div>
       <div class="no-match" data-no-match="people" hidden>
         没有匹配的组织者。<button class="text-link" type="button" data-roster-clear>清空筛选</button>
       </div>
@@ -829,7 +959,7 @@ def group_entry(c):
 def timeline(ed):
     count = len(ed.get('cities') or [])
     total = f'已收录 {count} 城' if count else ''
-    return (f'<li><span>{e(ed["date"].replace("-", "."))}</span>'
+    return (f'<li><span>{stamp(ed)}</span>'
             f'<a href="../index.html#round-{ed["no"]}">{e(ed_label(ed))}</a><small>{total}</small></li>')
 
 
@@ -845,7 +975,7 @@ def page_city(c):
     numbers = ''.join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v,t in stats)
     orgs = ordered_orgs(c, with_venues=True)
     if orgs:
-        org_intro = '近期办过活动的伙伴在前，同场按署名顺序。' if len(orgs) > 1 else ''
+        org_intro = '按已记录的个人举办场次排序。场次相同，近期举办者在前。' if len(orgs) > 1 else ''
         if not c['organizers']:
             org_intro = '以下伙伴组织了本期切磋大会。'
         people = '<div class="honor">' + ''.join(honor_card(o,c,'../') for o in orgs) + '</div>'
@@ -865,6 +995,10 @@ def page_city(c):
     history = ('<ol class="timeline">'+''.join(timeline(ed) for ed in reversed(eds))+'</ol>'
                if eds else '<p class="muted">本城暂无已核实的历史参与记录。</p>')
     evs = sorted([x for x in EVENTS if x['city'] == n], key=lambda x:x['date'], reverse=True)
+    specials = [ed for ed in EDITIONS if ed.get('local') and n in ed['cities']]
+    if specials:
+        history += '<h3 class="local-recap">本地番外</h3><ol class="timeline">' + ''.join(
+            timeline(ed) for ed in reversed(specials)) + '</ol>'
     ev_rows = ''.join(
         f'<li><span>{e(x["date"])}</span><div>{outside(x["url"], x["title"])}'
         f'<small>{e(x["kind"])} · {e(x["host"])}</small></div><small>{int(x["checkins"])} 人签到</small></li>' for x in evs)
@@ -971,7 +1105,7 @@ def page_rules():
     <h2>同城多位组织者</h2>
     <ul class="dl">
       <li><b>平级</b><span>同城组织者彼此平级，各自带团队办活动。本城排期和城市群由城市运营统筹。</span></li>
-      <li><b>展示顺序</b><span>同城按最近一次举办活动的日期从近到远排列，以收录记录为准。同场按署名顺序展示。</span></li>
+      <li><b>展示顺序</b><span>全国和城市页按个人已收录的举办场次从多到少排列。场次相同，最近办过活动的在前。「本期」按活动日期从近到远排列，同场按公开署名顺序展示。</span></li>
       <li><b>命名</b><span>「WaytoAGI · 城市名」只由总部使用；组织者团队可用「WaytoAGI 城市名 · 团队名」。个人头衔只用「组织者」，不得自称城市负责人、区域负责人、城市代理或总代。</span></li>
       <li><b>城市群</b><span>每城一个长期群，由总部账号建群，本城组织者任管理员。组织者可另建活动群，但不得冠以城市群名义，不得收取群费。</span></li>
       <li><b>撞期</b><span>活动在活动站选择本城发布，组织者都能看到本城排期；同城同时段可并行；仅在争用场地、预算或联动名额时由城市运营协调。</span></li>

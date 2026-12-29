@@ -4,8 +4,8 @@
   "date": "2026-11-29",
   "theme": "万物皆可交互",
   "gallery": "https://hackathon.waytoagi.com/c/qiecuo-202611/gallery",
-  "source": "11 月切磋大会志愿者名单与现场照片收集文档（第 1884 版）",
-  "updated": "2026-12-07",
+  "source": "11 月切磋大会志愿者名册与现场相册（第 2030 版）",
+  "updated": "2026-12-30",
   "venues": [
     {
       "city": "澳门",
@@ -78,6 +78,13 @@
       ]
     },
     {
+      "city": "佛山",
+      "venue": "",
+      "organizers": [
+        "吴斯斯"
+      ]
+    },
+    {
       "city": "广州",
       "venue": "",
       "organizers": [
@@ -133,6 +140,13 @@
       "venue": "",
       "organizers": [
         "超杰"
+      ]
+    },
+    {
+      "city": "济南",
+      "venue": "",
+      "organizers": [
+        "J.K.Miles"
       ]
     },
     {

@@ -15,6 +15,7 @@
 .arc-fallback {position:absolute;inset:var(--arch-top) 0 auto var(--lane-x);height:calc(6 * var(--t));background:linear-gradient(var(--spectrum));border-top-left-radius:var(--x0) 100%}
 .arc-fallback::after {content:"";position:absolute;top:100%;left:0;height:var(--bend);width:calc(var(--lane-w)*6);background:linear-gradient(to right,var(--spectrum))}
 .painted .arc-fallback {display:none}
+.painted canvas {pointer-events:auto}
 .plates {position:absolute;top:var(--arch-top);right:0;width:var(--pw);display:grid;grid-template-rows:repeat(6,1fr);background:#000;height:calc(6 * var(--t));z-index:2}
 .plates a {display:grid;place-items:center;color:var(--c);font:900 calc(var(--t)*.46)/1 var(--disp)}
 .plates a:is(:hover,:focus-visible) {text-decoration:none!important;background:var(--c);color:#000;outline-offset:-5px;outline-color:#000}
@@ -85,16 +86,20 @@
 .wall span {font-size:15px}
 
 /* 历届记录、往期署名与行动入口 */
+.archive-top {display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;margin-bottom:22px}
+.archive-top p {font-weight:650;font-size:clamp(19px,2vw,26px)}
+.archive-info,.archive-note {font-size:15px;color:var(--dim);margin-bottom:18px;text-wrap:pretty}
+.archive-intro {max-width:42em;font-size:clamp(16px,1.5vw,20px);line-height:1.7;margin-bottom:14px;text-wrap:pretty}
 .edition-row {border-top:1px solid var(--line)}
 .edition-row:last-child {border-bottom:1px solid var(--line)}
-.edition-row summary {display:grid;grid-template-columns:146px 1fr auto 36px;align-items:baseline;padding:20px 0;gap:20px}
+.edition-row summary {display:grid;grid-template-columns:176px 1fr auto 36px;align-items:baseline;padding:20px 0;gap:20px}
 .edition-row summary:after {content:"+";font:500 26px/1 var(--sans);text-align:right}
 .edition-row[open]>summary:after,.prev-credits[open]>summary:after {content:"−"}
-.edition-row summary span {font:900 21px/1.3 var(--disp);color:var(--dim)}
+.edition-row summary span {font:900 20px/1.3 var(--disp);color:var(--dim);white-space:nowrap}
 .edition-row summary b {text-wrap:balance;font-size:clamp(19px,1.6vw,25px);font-weight:600;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .edition-row summary i {font-style:normal;white-space:nowrap}
 .edition-row summary small {font-size:16px;color:var(--dim)}
-.archive-detail {padding:0 36px 30px 166px}
+.archive-detail {padding:0 36px 30px 196px}
 .archive-detail .cta-row {margin-top:0;margin-bottom:20px;gap:20px}
 .archive-detail .text-link {margin:0}
 .archive-links {display:flex;flex-wrap:wrap;gap:10px 24px}
@@ -146,9 +151,9 @@
   .film figure {flex-basis:46%}
   .cr {gap:10px}
   .ranking b,.wall b {font-size:18px}
-  .edition-row summary {grid-template-columns:110px 1fr auto 26px;gap:12px}
+  .edition-row summary {grid-template-columns:150px 1fr auto 26px;gap:12px}
   .edition-row summary span {font-size:18px}
-  .archive-detail {padding-left:122px}
+  .archive-detail {padding-left:162px}
   .prev-credits summary {grid-template-columns:1fr auto}
   .view-home .stats {grid-template-columns:repeat(4,minmax(0,1fr))}
   .ranking,.wall {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -193,9 +198,9 @@
   .wall b {font-size:17px}
   .wall span {font-size:14px}
   .ranking span {font-size:14px}
-  .edition-row>summary {grid-template-columns:1fr auto 20px;gap:6px 10px;padding:16px 0}
+  .edition-row>summary {grid-template-columns:minmax(0,1fr) auto 24px;gap:6px 10px;padding:16px 0}
   .edition-row>summary b {grid-column:1/3;grid-row:2;font-size:18px}
-  .edition-row>summary:after {grid-column:3;grid-row:1/3;align-self:center}
+  .edition-row>summary:after {grid-column:3;grid-row:1/3;align-self:center;font-size:22px;text-align:center}
   .edition-row>summary span {font-size:17px}
   .edition-row>summary small {font-size:14px}
   .archive-detail .cta-row {margin-bottom:12px;gap:12px}
@@ -205,6 +210,7 @@
   .actions-list a::after {grid-column:2;grid-row:1/3;font-size:26px}
 }
 @media (max-width:370px) {
+  .edition-row>summary span {font-size:15px}
   .band>a {font-size:13px}
   .band-title span {font-size:16px}
   .band h2 {font-size:25px}
@@ -266,6 +272,7 @@
 .near button:is(:hover,[aria-pressed=true]) {background:var(--ink);color:var(--bg)}
 .archive-tools {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:24px}
 .archive-tools .chips {margin:0}
+[data-round-count]:empty {display:none}
 .archive-tools input {width:min(100%,320px)}
 @media (max-width:1180px) {
   .atlas {gap:22px}
@@ -288,7 +295,11 @@
   .atlas .chip {flex:1 0 auto;padding:6px 4px;justify-content:center}
   .plot {max-width:480px;justify-self:center}
   .map-note,.map-more {margin-top:8px}
-  .archive-tools {gap:12px;margin-bottom:16px}
+  .archive-top {margin-bottom:16px;column-gap:10px}
+  .archive-top p {font-size:17px}
+  .archive-top a {font-size:14px}
+  .archive-tools {gap:12px;margin-bottom:12px}
+  .archive-info,.archive-note {font-size:14px}
   .archive-tools input {width:100%}
 }
 @media (max-width:390px) {

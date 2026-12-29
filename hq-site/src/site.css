@@ -192,9 +192,18 @@ body:not(.view-home) .wrap {max-width:1400px}
 .local-credits .text-link {grid-area:1/2}
 .local-events p {margin-top:16px}
 .timeline {margin-top:20px}
+.local-recap {margin-top:28px}
+.host-log {margin-top:8px}
+.host-log summary {display:flex;align-items:center;gap:8px;min-height:40px;width:fit-content;font-size:15px;font-weight:600}
+.host-log summary::after {content:"+";font-weight:500;font-size:21px;line-height:1}
+.host-log[open] summary::after {content:"−"}
+.host-log a {display:block;padding:9px 0;font-size:14px;line-height:1.5;border-top:1px solid var(--line)}
+.host-log time {display:block;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.host-log summary:hover {text-decoration:underline}
+.city-body .person-body {flex:1}
 .timeline li {display:grid;grid-template-columns:135px 1fr auto;gap:20px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line)}
 .timeline li>span,.timeline small {display:block;color:var(--dim);font-size:16px;font-variant-numeric:tabular-nums}
-.timeline li>span {font:900 18px/1.5 var(--disp)}
+.timeline li>span {font:900 17px/1.5 var(--disp);white-space:nowrap}
 .timeline a {font-weight:600;font-size:18px;overflow-wrap:anywhere}
 .timeline a:hover,.person a:hover {text-decoration:underline}
 .portrait-help {margin-top:24px;color:var(--dim)}

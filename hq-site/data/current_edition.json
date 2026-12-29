@@ -350,5 +350,9 @@
       "source": "https://qiecuo-1227.w2a.site/assets/photos/37.webp",
       "sha256": "b2122c49e2f2dee911f8a0d9483717637721c80185cfdeb12c9241365a40d862"
     }
-  ]
+  ],
+  "registration": {
+    "cities": 35,
+    "venues": 36
+  }
 }

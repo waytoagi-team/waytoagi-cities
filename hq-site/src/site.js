@@ -234,7 +234,27 @@
       item, city:byName.get(item.dataset.where),
       term:normalize(item.dataset.names || $$('.cr-city span,.cr-names',item).map(x=>x.textContent).join(' '))
     }));
+    const list = $('.honor',parent);
+    const order = list && $('[data-roster-order]');
+    const defaultOrder = order?.textContent;
+    // 只在切换“本期”时移动原有卡片，输入搜索词只更新显隐。
+    const recent = list && items.slice().sort((a,b) => +a.item.dataset.recent - +b.item.dataset.recent);
     let scope='all';
+    function select(next) {
+      if (list && (scope==='current') !== (next==='current')) {
+        list.append(...(next==='current' ? recent : items).map(row => row.item));
+        if (order) order.textContent=next==='current'
+          ? '本期按活动日期从近到远排列，同场沿用公开署名顺序。' : defaultOrder;
+      }
+      if (list && scope!==next && /^https?:$/.test(location.protocol)) {
+        const url = new URL(location.href);
+        if (next==='all') url.searchParams.delete('scope');
+        else url.searchParams.set('scope',next);
+        history.replaceState(history.state,'',url);
+      }
+      scope=next;
+      apply();
+    }
     function apply() {
       let n=0;
       const q=normalize(input.value);
@@ -250,11 +270,12 @@
     }
     input.closest('.list-tools').hidden=false;
     input.addEventListener('input', apply);
-    filters.forEach(b => b.addEventListener('click',()=>{ scope=b.dataset.roster; apply(); }));
+    filters.forEach(b => b.addEventListener('click',()=>select(b.dataset.roster)));
     $('[data-roster-clear]',parent)?.addEventListener('click',()=>{
-      input.value=''; scope='all'; apply(); input.focus();
+      input.value=''; select('all'); input.focus();
     });
-    apply();
+    const initial = new URLSearchParams(location.search).get('scope');
+    select(filters.some(b=>b.dataset.roster===initial) ? initial : 'all');
   });
 
   const archive = $('.archive-tools');
@@ -264,21 +285,27 @@
     const tabs = $$('[data-year]',archive);
     const rows = $$('details.edition-row').map(el => ({
       el, title:normalize($('summary b',el).textContent),
+      intro:normalize($('.archive-intro',el)?.textContent),
+      day:$('summary span',el).textContent.slice(0,10).replace(/\./g,''),
       cities:$$('.archive-links > a',el).map(a => byName.get(a.textContent))
     }));
     let year = '';
     function filter() {
       const q=normalize(input.value);
       let n=0;
-      rows.forEach(({el,title,cities}) => {
-        const hit = /^\d+$/.test(q) ? el.id === 'round-'+q
-          : title.includes(q) || cities.some(c => matches(c,q));
+      const digits=q.replace(/[./年月日]/g,'');
+      const period=q.match(/^第?0*(\d{1,3})期?$/);
+      rows.forEach(({el,title,cities,day,intro}) => {
+        const hit = period ? el.id === 'round-'+period[1]
+          : q==='1024' ? el.id==='round-28'
+          : /^\d{4,8}$/.test(digits) ? day.startsWith(digits)
+          : title.includes(q) || intro.includes(q) || cities.some(c => matches(c,q));
         el.hidden = (!!year && el.dataset.roundYear !== year) || !hit;
         if (!el.hidden) n++;
       });
       tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.year === year)));
       reset.hidden = !year && !q;
-      $('[data-round-count]',archive).textContent = n ? n + ' 条记录' : '没有匹配的记录';
+      $('[data-round-count]',archive).textContent = !q && !year ? '' : n ? n + ' 条记录' : '没有匹配的记录';
     }
     tabs.forEach(t => t.addEventListener('click', () => { year=t.dataset.year; filter(); }));
     input.addEventListener('input', filter);
@@ -292,7 +319,7 @@
     if (!location.hash.startsWith('#round-')) return;
     let key;
     try { key = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
-    const target = document.getElementById(key);
+    const target = document.getElementById(key==='round-1024'?'round-28':key);
     if (target?.matches('details.edition-row')) {
       if (target.hidden) resetArchive();
       target.open = true;
