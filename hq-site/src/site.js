@@ -24,7 +24,7 @@
   function openMenu(on) {
     nav.classList.toggle('open', on);
     menu.setAttribute('aria-expanded', String(on));
-    menu.textContent = on ? '关闭' : '菜单';
+    menu.textContent = on ? '收起' : '菜单';
   }
   menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
   document.addEventListener('click', ev => {
@@ -49,7 +49,19 @@
 
   const searchDialog = $('#search-dialog');
   $('[data-search-open]').addEventListener('click', ev => {
-    if (typeof searchDialog.showModal !== 'function' || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const hero = $('#hero-q');
+    if (hero) {
+      ev.preventDefault();
+      openMenu(false);
+      hero.focus({preventScroll:true});
+      const y = hero.getBoundingClientRect().bottom + scrollY;
+      // 横屏或软键盘占用空间时，让输入框和候选项一起进入视口。
+      const h = window.visualViewport?.height || innerHeight;
+      window.scrollTo({top:y <= h - 20 ? 0 : Math.max(0, y - h * .45)});
+      return;
+    }
+    if (typeof searchDialog?.showModal !== 'function') return;
     ev.preventDefault();
     openMenu(false);
     searchDialog.showModal();
@@ -86,7 +98,9 @@
     const list = $('.suggest', host), feedback = $('.search-feedback', host);
     const path = form.dataset.root;
     let options = [], active = -1;
-    const go = city => { location.href = path + city.slug + '/index.html'; };
+    const go = city => {
+      location.href = path + (city.more ? 'all/index.html?q='+encodeURIComponent(city.query) : city.slug+'/index.html');
+    };
     function close() {
       list.hidden = true;
       input.setAttribute('aria-expanded', 'false');
@@ -111,21 +125,30 @@
       const q = normalize(input.value);
       close(); showMessage(''); list.replaceChildren();
       if (!q) return;
-      options = find(q).slice(0,7);
+      const hits = find(q);
+      options = hits.slice(0,7);
+      if (hits.length > options.length) options.push({more:hits.length, query:input.value});
       if (!options.length) { showMessage('还没找到这座城市。', true); return; }
       options.forEach((city,i) => {
         const item = document.createElement('li'), meta = document.createElement('span');
         item.id = list.id + '-' + i;
         item.setAttribute('role','option');
         item.setAttribute('aria-selected','false');
-        item.textContent = city.name;
-        meta.textContent = city.region + (city.count ? ' · ' + city.count + ' 场' : '');
+        item.textContent = city.more ? '查看全部 ' + city.more + ' 座匹配城市' : city.name;
+        meta.textContent = city.more ? '→' : city.region + (city.count ? ' · ' + city.count + ' 场' : '');
         item.append(meta);
         item.addEventListener('mousedown', ev => ev.preventDefault());
         item.addEventListener('click', () => go(city));
         list.append(item);
       });
       list.hidden = false; input.setAttribute('aria-expanded','true');
+      if (input.id === 'hero-q') {
+        const r = form.getBoundingClientRect(), vp = window.visualViewport;
+        const above = r.top - (vp?.offsetTop || 0) - nav.offsetHeight - 12;
+        const below = (vp?.height || innerHeight) + (vp?.offsetTop || 0) - r.bottom - 12;
+        list.classList.toggle('up',below < list.scrollHeight && above > below);
+        list.style.maxHeight = Math.min(384,Math.max(100,above,below)) + 'px';
+      }
     }
     input.addEventListener('input', ev => { if (!ev.isComposing) suggest(); });
     input.addEventListener('compositionend', suggest);
@@ -161,7 +184,7 @@
     host.addEventListener('focusout', ev => {
       if (ev.relatedTarget && !host.contains(ev.relatedTarget)) close();
     });
-    if (searchDialog.contains(host)) searchDialog.addEventListener('close', () => { close(); showMessage(''); });
+    if (searchDialog?.contains(host)) searchDialog.addEventListener('close', () => { close(); showMessage(''); });
   });
 
   function updateCounts(parent) {
@@ -220,12 +243,47 @@
     });
   });
 
+  const archive = $('.archive-tools');
+  let resetArchive;
+  if (archive) {
+    const input = $('#round-q'), reset = $('[data-round-reset]',archive);
+    const tabs = $$('[data-year]',archive);
+    const rows = $$('details.edition-row').map(el => ({
+      el, title:normalize($('summary b',el).textContent),
+      cities:$$('.archive-links > a',el).map(a => byName.get(a.textContent))
+    }));
+    let year = '';
+    function filter() {
+      const q=normalize(input.value);
+      let n=0;
+      rows.forEach(({el,title,cities}) => {
+        const hit = /^\d+$/.test(q) ? el.id === 'round-'+q
+          : title.includes(q) || cities.some(c => matches(c,q));
+        el.hidden = (!!year && el.dataset.roundYear !== year) || !hit;
+        if (!el.hidden) n++;
+      });
+      tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.year === year)));
+      reset.hidden = !year && !q;
+      $('[data-round-count]',archive).textContent = n ? n + ' 条记录' : '没有匹配的记录';
+    }
+    tabs.forEach(t => t.addEventListener('click', () => { year=t.dataset.year; filter(); }));
+    input.addEventListener('input', filter);
+    resetArchive = () => { year=''; input.value=''; filter(); };
+    reset.addEventListener('click', () => { resetArchive(); input.focus({preventScroll:true}); });
+    archive.hidden = false;
+    filter();
+  }
+
   function openRound() {
     if (!location.hash.startsWith('#round-')) return;
     let key;
     try { key = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
     const target = document.getElementById(key);
-    if (target?.matches('details.edition-row')) { target.open = true; target.scrollIntoView(); }
+    if (target?.matches('details.edition-row')) {
+      if (target.hidden) resetArchive();
+      target.open = true;
+      target.scrollIntoView({behavior:'instant'});
+    }
   }
   window.addEventListener('hashchange',openRound);
   openRound();
@@ -314,6 +372,20 @@
       b.hidden=pictures.length<2;
       b.addEventListener('click',()=>display(current+Number(b.dataset.photoStep)));
     });
+    if (pictures.length > 1) {
+      const img = $('img',viewer);
+      let start;
+      img.addEventListener('touchstart',ev=>{
+        start = ev.touches.length === 1 ? ev.touches[0] : null;
+      }, {passive:true});
+      img.addEventListener('touchcancel',()=>{ start=null; });
+      img.addEventListener('touchend',ev=>{
+        if (!start || ev.touches.length || window.visualViewport?.scale > 1) return;
+        const end=ev.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+        start=null;
+        if (Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.5) display(current+(dx<0?1:-1));
+      }, {passive:true});
+    }
     viewer.addEventListener('keydown',ev=>{
       if (pictures.length > 1 && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) {
         ev.preventDefault(); display(current+(ev.key==='ArrowRight'?1:-1));

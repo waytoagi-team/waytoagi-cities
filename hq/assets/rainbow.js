@@ -176,7 +176,24 @@
     }
     request = requestAnimationFrame(frame);
   }
+  // 只在首次滚入时展开。暂停、键盘聚焦和系统减少动态效果时始终显示完整标题。
+  const root = document.documentElement;
+  if (window.IntersectionObserver && !paused) {
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        reveal.unobserve(entry.target);
+      });
+    }, {rootMargin:'0px 0px 32px'});
+    document.querySelectorAll('.band').forEach(band => {
+      if (band.getBoundingClientRect().top <= innerHeight) return;
+      band.classList.add('wait');
+      reveal.observe(band);
+    });
+  }
   function update() {
+    root.classList.toggle('motion-off',paused);
     pause.setAttribute('aria-pressed',String(paused));
     pause.textContent = paused ? '播放动画' : '暂停动画';
     const next = !paused && visible && !document.hidden;

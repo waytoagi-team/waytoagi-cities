@@ -15,6 +15,9 @@
 }
 html[data-sky=night]{--bg:#000;--ink:#fff;--dim:#a2a5b0;--line:#2b2c33;--soft:#17181c;color-scheme:dark}
 *,*::before,*::after {box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference) {
+  html.js:not(.motion-off) {scroll-behavior:smooth}
+}
 html {scroll-padding-top:calc(var(--nav) + 12px);-webkit-text-size-adjust:100%;background:var(--bg)}
 body {margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,p,ul,ol,figure,dl,dd,fieldset,form {padding:0;margin:0}
@@ -24,7 +27,7 @@ h2 {font-size:clamp(28px,2.7vw,42px)}
 h3 {font-size:clamp(21px,1.65vw,26px)}
 img,svg {display:block;max-width:100%}
 a {color:inherit;text-decoration:none;text-underline-offset:.23em;text-decoration-thickness:1px}
-button,input {font:inherit;color:inherit;min-width:0}
+button,input,select {font:inherit;color:inherit;min-width:0}
 button {padding:0;background:none;border:0}
 button:not(:disabled),summary,input[type=checkbox],label:has(input[type=checkbox]) {cursor:pointer;touch-action:manipulation}
 button:disabled {opacity:.35}
@@ -95,6 +98,7 @@ summary::-webkit-details-marker {display:none}
 .finder button {padding:0 24px;flex:none;font-weight:600;background:var(--ink);color:var(--bg)}
 .finder :focus-visible {outline-offset:-5px}
 .suggest {position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:8;max-height:min(45vh,384px);overflow:auto;overscroll-behavior:contain;padding:6px;border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
+.suggest.up {top:auto;bottom:calc(100% + 6px)}
 .suggest li {display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:46px;padding:7px 12px;font-size:17px;font-weight:600;cursor:pointer}
 .suggest span {font-weight:400;font-size:14px;color:var(--dim)}
 .suggest li:is(:hover,[aria-selected=true]) {background:var(--soft)}
@@ -112,7 +116,7 @@ html:has(dialog[open]) {overflow:hidden}
 .search-pop .suggest {position:relative;margin-top:6px;border-width:1px}
 .viewer {padding:14px 22px 22px;text-align:center}
 .viewer form,.qr form {display:flex;justify-content:flex-end}
-.viewer img {width:auto;height:auto;max-height:65dvh;max-width:min(86vw,1440px);object-fit:contain;margin:8px auto 0}
+.viewer img {touch-action:pan-y pinch-zoom;width:auto;height:auto;max-height:65dvh;max-width:min(86vw,1440px);object-fit:contain;margin:8px auto 0}
 .viewer p {margin:14px 0 8px}
 .viewer div {display:flex;justify-content:center;gap:12px}
 .qr {text-align:center;width:410px}
@@ -296,7 +300,8 @@ td:first-child {font-weight:600;width:24%}
   .menu {display:inline-flex}
   .nav nav {display:none}
   .nav.open nav,html:not(.js) .nav nav {display:grid;position:absolute;top:100%;left:0;right:0;padding:12px 18px 28px;gap:0;background:var(--bg);border-bottom:1px solid var(--line);max-height:calc(95dvh - var(--nav));overflow:auto}
-  .nav nav a {border-top:1px solid var(--line);min-height:50px;justify-content:space-between}
+  .nav.open nav {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;padding:6px 16px 18px;font-size:18px;font-weight:600}
+  .nav nav a {min-height:56px;justify-content:flex-start}
   html:not(.js) .nav {position:relative;height:auto;min-height:var(--nav);flex-wrap:wrap}
   html:not(.js) .nav nav {position:static;flex:0 0 100%;order:3;display:flex;gap:4px 16px;flex-wrap:wrap;padding:0 0 16px}
   html:not(.js) .nav nav a {min-height:32px;border:0}

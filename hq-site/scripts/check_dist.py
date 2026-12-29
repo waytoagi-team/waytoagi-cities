@@ -26,6 +26,8 @@ class Page(HTMLParser):
         self.refs = []
         self.aria = []
         self.maps = []
+        self.choices = []
+        self.atlas_links = set()
         self.mapping = False
         self.canonical = ''
         self.h1 = 0
@@ -46,7 +48,11 @@ class Page(HTMLParser):
                 self.refs.append(attrs[key])
         for key in ('aria-controls', 'aria-labelledby', 'aria-describedby', 'for'):
             self.aria.extend((attrs.get(key) or '').split())
+        if tag == 'option' and 'data-recent' in attrs:
+            self.choices.append((attrs.get('value'), attrs.get('data-recent'), bool(attrs.get('data-people'))))
         if tag == 'a':
+            if 'data-extra' in attrs:
+                self.atlas_links.add(attrs['data-extra'])
             if not attrs.get('href'):
                 bad.append(f'{self.path} 空链接')
             if 'city-card' in names:
@@ -143,6 +149,11 @@ if directory.cards != expected_cards or directory.classes['city-card'] != len(ci
 if home.classes['edition-row'] != len(editions):
     bad.append('首页的历届记录数量不一致')
 venues = current.get('venues', [])
+recent = {v['city'] for v in venues}
+if sorted(home.choices) != sorted((c['slug'], str(int(c['name'] in recent)), bool(c['organizers'])) for c in cities):
+    bad.append('选城列表、本期城市或组织者筛选与城市资料不一致')
+if set(data('city_points')) != {c['slug'] for c in cities} - home.atlas_links:
+    bad.append('城市点位和文字入口未覆盖全部城市')
 if (home.classes['cr'] != len(venues) or home.classes['cr-city'] != len(venues)
         or home.classes['cr-names'] != sum(bool(v['organizers']) for v in venues)):
     bad.append('会场或署名数量不一致')

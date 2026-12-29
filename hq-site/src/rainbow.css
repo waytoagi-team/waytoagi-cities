@@ -220,3 +220,91 @@
   .lane,.band,.lane-body {padding:10px 0}
   .film {display:grid;grid-template-columns:1fr 1fr}
 }
+/* 与首页入口使用同一条色带。正文始终可读，只有标题背景和标题字过渡。 */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) .stars path {transform-box:fill-box;transform-origin:center;animation:twinkle 5s ease-in-out infinite}
+  html:not(.motion-off) .stars path+path {animation-delay:-2.2s}
+  html:not(.motion-off) .wait:not(.in,:focus-within) .turn {clip-path:inset(-2px 100% 0 0)}
+  html:not(.motion-off) .wait:not(.in,:focus-within) :is(.band-title,a) {opacity:0}
+  html:not(.motion-off) .wait.in .turn {clip-path:inset(-2px 0 0 0);transition:clip-path .9s cubic-bezier(.2,.7,.1,1)}
+  html:not(.motion-off) .wait.in :is(.band-title,a) {transition:opacity .35s .3s}
+  html:not(.motion-off) .pin::before {transition:opacity .16s,transform .16s}
+}
+@keyframes twinkle {0%,72%,100% {transform:none} 84% {transform:scale(.62) rotate(18deg)}}
+
+/* 同城示意图 */
+.atlas {display:grid;grid-template-columns:minmax(320px,3fr) minmax(0,7fr);align-items:start;gap:24px clamp(24px,3vw,50px);margin:0 0 60px}
+.atlas h3 {font-size:clamp(26px,2.5vw,38px)}
+.atlas .chips {gap:7px;margin:22px 0 14px}
+.atlas .chip {padding:6px 8px;gap:5px;font-size:15px;min-height:42px;white-space:nowrap}
+.atlas .chip span {font-size:14px;line-height:1;font-variant-numeric:tabular-nums}
+.city-info {background:var(--soft);border-radius:6px;min-height:130px;padding:12px 18px 16px}
+.city-pick {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.city-pick select {flex:1;max-width:56%;padding:0;border:0;background:transparent;font:900 26px/1.35 var(--disp);cursor:pointer;min-height:44px}
+.city-pick option,.city-pick optgroup {color:var(--ink);background:var(--bg);font:16px/1.5 var(--sans)}
+.city-pick a {font-size:15px;flex:none}
+.city-info span {display:block;line-height:1.6}
+.map-note,.map-more {margin-top:14px;color:var(--dim);text-wrap:pretty}
+.map-more {margin-top:8px}
+.map-more a {color:var(--ink);text-decoration:underline;display:inline-block;margin:0 3px}
+.plot,.dots {position:relative;width:100%}
+.dots {aspect-ratio:1.36;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.dots.over,.pin,.pin i {cursor:pointer}
+.pin {position:absolute;display:block;width:calc(2 * var(--r));aspect-ratio:1;translate:-50% -50%}
+.pin::before,.pin::after {content:"";position:absolute;border-radius:50%}
+.pin::before {inset:0;background:var(--c3);opacity:.46}
+.pin::after {top:50%;left:50%;width:6px;height:6px;translate:-50% -50%;background:var(--ink)}
+.pin.on::before {opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.pin.on::after {background:#000}
+.pin.on i {background:var(--bg);box-shadow:0 0 0 2px var(--bg);border-radius:1px;font-weight:700}
+.pin.on {z-index:1}
+.pin i {font:600 15px/1.2 var(--sans);position:absolute;white-space:nowrap;top:0;left:0;translate:var(--r) var(--r);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.near {position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:5px;background:var(--bg);padding:6px;border:1px solid var(--line);border-radius:6px;z-index:3}
+.near.above {top:0;bottom:auto}
+.near button {padding:6px 12px;background:var(--soft);min-height:44px;border-radius:4px}
+.near button:is(:hover,[aria-pressed=true]) {background:var(--ink);color:var(--bg)}
+.archive-tools {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:24px}
+.archive-tools .chips {margin:0}
+.archive-tools input {width:min(100%,320px)}
+@media (max-width:1180px) {
+  .atlas {gap:22px}
+  .pin i {font-size:13px}
+}
+@media (max-width:900px) {
+  .atlas {grid-template-columns:minmax(282px,3fr) minmax(0,4fr);margin-bottom:40px}
+  .atlas .chip {padding:6px;gap:4px;font-size:14px}
+  .atlas .chip span {font-size:13px}
+  .map-note,.map-more {font-size:15px}
+  .city-info {padding:10px 14px 14px;min-height:122px}
+  .dots {aspect-ratio:1.16}
+  .pin {width:calc(1.4 * var(--r))}
+  .pin i {font-size:12px;translate:calc(.7 * var(--r)) calc(.7 * var(--r))}
+  .pin::after {width:4px;height:4px}
+}
+@media (max-width:740px) {
+  .atlas {grid-template-columns:minmax(0,1fr);margin-bottom:36px}
+  .atlas .chips {margin:14px 0 12px}
+  .atlas .chip {flex:1 0 auto;padding:6px 4px;justify-content:center}
+  .plot {max-width:480px;justify-self:center}
+  .map-note,.map-more {margin-top:8px}
+  .archive-tools {gap:12px;margin-bottom:16px}
+  .archive-tools input {width:100%}
+}
+@media (max-width:390px) {
+  .atlas h3 {font-size:24px}
+  .city-pick select {font-size:23px}
+  .city-info {font-size:15px}
+  .archive-tools .chip {font-size:14px;padding:5px 10px;flex:1;justify-content:center}
+  .archive-tools .chips {width:100%}
+}
+@media (max-width:355px) {
+  .atlas .chips {gap:4px}
+  .atlas .chip {font-size:13px;padding:6px 2px}
+  .atlas .chip span {font-size:12px}
+  .city-pick a {font-size:14px}
+  .city-info {padding:8px 12px 12px}
+  .archive-tools .chip {padding:5px}
+}
+@media print {
+  .atlas,.archive-tools {display:none}
+}

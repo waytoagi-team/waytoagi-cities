@@ -236,22 +236,30 @@ def search_box(r, key):
 
 def layout(title, desc, body, depth, active='', canonical=''):
     r = '../' * depth
-    header = [(('index.html#edition' if CUR else 'index.html#history'), '切磋大会', 'edition'), ('all/index.html', '全部城市', 'all'),
+    home = active == 'home'
+    latest = ('' if home else 'index.html') + ('#edition' if CUR else '#history')
+    header = [(latest, '切磋大会', 'edition'), ('all/index.html', '全部城市', 'all'),
               ('organizers/index.html', '组织者', 'people'), ('rules/index.html', '城市站规则', 'rules'),
               ('join/index.html', '加入与报备', 'join')]
     here = ' aria-current="page"'
     nav = ''.join(f'<a href="{r}{url}"{here if active == key else ""}>{name}</a>' for url, name, key in header)
     canon = e(site['base_url'].rstrip('/') + '/' + canonical)
-    home = active == 'home'
     css_assets = ('site', 'rainbow') if home else ('site',)
     css = '\n'.join(f'<link rel="stylesheet" href="{r}assets/{f}.css">' for f in css_assets)
-    boot = '<script src="assets/rainbow.js" defer></script>' if home else ''
+    boot = '\n'.join(f'<script src="assets/{js}.js" defer></script>' for js in ('atlas', 'rainbow')) if home else ''
+    search_target = '#hero-q' if home else r + 'all/index.html'
+    search_mode = '' if home else ' aria-haspopup="dialog"'
     current = f'<a href="{r}index.html" class="brand-city"{here if home else ""}>城市站</a>'
     arch = ''
     if not home:
         stripes = ''.join(f'<i style="--n:{i};--color:var(--c{i})"></i>' for i in range(6))
         arch = f'<div class="mini-arch" aria-hidden="true">{stripes}</div>'
     directory = as_json(city_data())
+    search_panel = "" if home else f'''<dialog class="search-pop" id="search-dialog" aria-labelledby="find-title">
+  <form method="dialog"><h2 id="find-title">找同城</h2><button type="submit" class="close" aria-label="关闭搜索">×</button></form>
+  {search_box(r, 'global')}
+  <a class="text-link" href="{r}all/index.html">浏览全部城市 →</a>
+</dialog>'''
     # 主站的公开读取器要求首页恰有一个 data-city-map。
     return f'''<!doctype html>
 <html lang="zh-CN" data-sky="day">
@@ -278,7 +286,7 @@ def layout(title, desc, body, depth, active='', canonical=''):
   <nav aria-label="城市站导航" id="top-links">{nav}
     {outside(site['links']['events'], '活动', 'ext')}{outside(site['links']['home'], '主站', 'ext')}
   </nav>
-  <a href="{r}all/index.html" class="find" data-search-open aria-haspopup="dialog" aria-label="搜索城市">搜索</a>
+  <a href="{search_target}" class="find" data-search-open{search_mode} aria-label="搜索城市">搜索</a>
   <button type="button" class="sky" aria-label="切换日夜模式" data-sky-toggle hidden>
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.7 10.3 23 12 Q13.7 13.7 12 23 Q10.3 13.7 1 12 Q10.3 10.3 12 1Z" fill="currentColor"/></svg>
   </button>
@@ -297,11 +305,7 @@ def layout(title, desc, body, depth, active='', canonical=''):
     <p class="footnote">© WaytoAGI 通往 AGI 之路　<a href="{r}rules/index.html">城市站规则 · {e(site['rules_version'])}</a></p>
   </div>
 </footer>
-<dialog class="search-pop" id="search-dialog" aria-labelledby="find-title">
-  <form method="dialog"><h2 id="find-title">找同城</h2><button type="submit" class="close" aria-label="关闭搜索">×</button></form>
-  {search_box(r, 'global')}
-  <a class="text-link" href="{r}all/index.html">浏览全部城市 →</a>
-</dialog>
+{search_panel}
 <script type="application/json" data-city-map>{directory}</script>
 </body>
 </html>'''
@@ -516,10 +520,19 @@ def archive_list():
         content = f'<div class="archive-links">{links}</div>' if names else '<p class="muted">本期尚无逐城记录。</p>'
         if actions:
             content = f'<div class="cta-row">{actions}</div>{content}'
-        result.append(f'''<details class="edition-row" id="round-{ed["no"]}"><summary>
+        result.append(f'''<details class="edition-row" data-round-year="{ed["date"][:4]}" id="round-{ed["no"]}"><summary>
             <span>{e(ed["date"].replace("-", "."))}</span><b>{title}</b><small>{total}</small></summary>
             <div class="archive-detail">{content}</div></details>''')
-    return '<div class="archive">' + ''.join(result) + '</div>'
+    years = sorted({ed['date'][:4] for ed in EDITIONS}, reverse=True)
+    tabs = ''.join(f'<button type="button" class="chip" data-year="{year}" aria-pressed="{str(not year).lower()}">'
+                   f'{year or "全部"}</button>' for year in ['', *years])
+    return f'''<div class="archive-tools" hidden>
+        <div class="chips" role="group" aria-label="筛选年份">{tabs}</div>
+        <input type="search" id="round-q" placeholder="搜主题、期号或城市" aria-label="按主题、期号或城市筛选历届切磋" maxlength="48">
+        <span role="status" class="muted" data-round-count></span>
+        <button type="button" class="text-link" data-round-reset hidden>清空筛选</button>
+      </div>
+      <div class="archive">{"".join(result)}</div>'''
 
 
 def home_hero():
@@ -543,7 +556,7 @@ def home_hero():
     ribbons = as_json([row for _,_,row in lanes])
     return f'''<section class="hero" aria-labelledby="greeting">
       <div class="arch" aria-hidden="true"><div class="arc-fallback"></div><canvas data-arch></canvas>
-        <svg class="stars" viewBox="0 0 100 130"><path d="M58 4Q62 34 92 39Q62 44 58 74Q53 44 24 39Q53 34 58 4ZM22 78Q25 94 41 97Q25 100 22 116Q19 100 3 97Q19 94 22 78Z"/></svg>
+        <svg class="stars" viewBox="0 0 100 130"><path d="M58 4Q62 34 92 39Q62 44 58 74Q53 44 24 39Q53 34 58 4Z"/><path d="M22 78Q25 94 41 97Q25 100 22 116Q19 100 3 97Q19 94 22 78Z"/></svg>
       </div>
       <script type="application/json" id="ribbons">{ribbons}</script>
       <nav class="plates" aria-label="首页板块">{tabs}</nav>
@@ -561,6 +574,61 @@ def home_hero():
     </section>'''
 
 
+def city_atlas():
+    """站内城市数据是唯一的场次、人员来源。坐标仅用于示意排版。"""
+    points = json.loads((DATA / 'city_points.json').read_text())
+    require(set(points) <= {c['slug'] for c in CITIES}, '点位表中有未登记的城市')
+    for slug, point in points.items():
+        require(all(type(point.get(k)) in (float, int) and 0 < point[k] < 100 for k in ('x', 'y'))
+                and all(point.get(k) in (None, 'l', 'r', 't', 'b') for k in ('wide', 'compact')),
+                f'{slug} 的点位或标注方位不正确')
+    cities = ranked_cities()
+    first = cities[0]
+    choices = []
+    extra = []
+    for region in REGIONS:
+        group = []
+        for c in sorted((c for c in cities if c['region'] == region), key=lambda c: c['slug']):
+            slug, name = c['slug'], c['name']
+            attr = ' selected' if c == first else ''
+            if slug not in points:
+                extra.append(f'<a href="{slug}/index.html" data-extra="{slug}">{e(name)}</a>')
+            names = '、'.join(o['name'] for o in ordered_orgs(c))
+            group.append(f'<option value="{slug}" data-count="{COUNT.get(name, 0)}"'
+                         f' data-first="{ym(FIRST.get(name))}" data-people="{e(names)}"'
+                         f' data-recent="{int(bool(cur_venues(name)))}"{attr}>{e(name)}</option>')
+        if group:
+            choices.append(f'<optgroup label="{e(region)}">{"".join(group)}</optgroup>')
+    totals = [('all', '全部', len(cities))]
+    if CUR:
+        totals.append(('recent', '本期', len({v['city'] for v in CUR['venues']})))
+    totals.append(('people', '有组织者', sum(bool(c['organizers']) for c in cities)))
+    tabs = ''.join(f'<button class="chip" type="button" data-scope="{key}" aria-pressed="{str(key=="all").lower()}">'
+                   f'{e(label)} <span>{num} 城</span></button>' for key, label, num in totals if num)
+    return f'''<div class="atlas" data-atlas hidden>
+      <div class="atlas-side">
+        <h3>在哪座城市见面？</h3>
+        <div class="chips" role="group" aria-label="按城市情况筛选">{tabs}</div>
+        <div class="city-info">
+          <div class="city-pick">
+            <select aria-label="选择城市" data-pick-city>{"".join(choices)}</select>
+            <a class="text-link" data-city-go href="{first['slug']}/index.html">进入城市页 →</a>
+          </div>
+          <div role="status" aria-atomic="true">
+            <span data-stat></span><span data-hosts></span>
+          </div>
+        </div>
+        <p class="map-note">点选城市。圆点越大，切磋场次越多。</p>
+        <p class="map-more">还有 {" ".join(extra)}</p>
+      </div>
+      <div class="plot">
+        <div class="dots" aria-hidden="true"></div>
+        <div class="near" role="group" aria-label="选择相邻点位" hidden></div>
+      </div>
+      <script type="application/json" id="city-points">{as_json(points)}</script>
+    </div>'''
+
+
 def page_home():
     peak = max((ed for ed in EDITIONS if ed.get('n')), key=lambda ed: ed['n'])
     node_cities = sum(1 for c in CITIES if c['organizers'])
@@ -574,7 +642,7 @@ def page_home():
     </div>'''
     top = ranked_cities()[:12]
     ranking = ''.join(f'<li><a href="{c["slug"]}/index.html"><b>{e(c["name"])}</b><span>{COUNT.get(c["name"],0)} 场</span></a></li>' for c in top)
-    directory = stats + f'<div class="subhead"><h3>常办切磋的城市</h3><a class="text-link" href="all/index.html">全部 {all_count} 城 →</a></div><ol class="ranking">{ranking}</ol>'
+    directory = city_atlas() + stats + f'<div class="subhead"><h3>常办切磋的城市</h3><a class="text-link" href="all/index.html">全部 {all_count} 城 →</a></div><ol class="ranking">{ranking}</ol>'
     people = all_people()
     wall = ''.join(f'<a href="{c["slug"]}/index.html#{person_id(c,o)}"><b>{e(o["name"])}</b><span>{e(c["name"])}</span></a>' for c,o in people)
     action = f'''<div class="actions-list">
@@ -1019,7 +1087,7 @@ def build():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
     shutil.copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True, ignore=ignore_unused)
-    for asset in ('site.css', 'site.js', 'sky.js', 'rainbow.css', 'rainbow.js'):
+    for asset in ('site.css', 'site.js', 'sky.js', 'rainbow.css', 'rainbow.js', 'atlas.js'):
         shutil.copy(ROOT / 'src' / asset, DIST / 'assets' / asset)
     pages = {'index.html': page_home(), 'all/index.html': page_all(), 'rules/index.html': page_rules(), 'join/index.html': page_join(), 'organizers/index.html': page_people()}
     for c in CITIES:
