@@ -81,6 +81,7 @@
 .ranking span,.wall span {color:var(--dim);flex-shrink:0}
 .wall {grid-template-columns:repeat(4,minmax(0,1fr))}
 .wall b {font-size:18px}
+.wall a {flex-wrap:wrap;row-gap:0}
 .wall span {font-size:15px}
 
 /* 历届记录、往期署名与行动入口 */

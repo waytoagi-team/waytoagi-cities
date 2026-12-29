@@ -229,18 +229,32 @@
     input.hidden = false;
     const id = input.dataset.quick;
     const parent = $('[data-results="'+id+'"]'), empty = $('[data-no-match="'+id+'"]');
-    input.addEventListener('input', () => {
+    const filters = $$('[data-roster]',parent), count = $('[data-roster-result]',parent);
+    const items = $$('[data-where]',parent).map(item => ({
+      item, city:byName.get(item.dataset.where),
+      term:normalize(item.dataset.names || $$('.cr-city span,.cr-names',item).map(x=>x.textContent).join(' '))
+    }));
+    let scope='all';
+    function apply() {
       let n=0;
       const q=normalize(input.value);
-      $$('[data-where]',parent).forEach(item => {
-        const city=byName.get(item.dataset.where);
-        const term=item.dataset.person || $$('.cr-city span,.cr-names',item).map(x=>x.textContent).join(' ');
-        item.hidden = !matches(city,q) && !normalize(term).includes(q);
+      items.forEach(({item,city,term}) => {
+        const skip = (scope==='current' && item.dataset.active!=='1')
+          || (scope==='city' && item.dataset.role!=='city');
+        item.hidden=skip || (!matches(city,q) && !term.includes(q));
         if (!item.hidden) n++;
       });
-      empty.hidden = n>0;
-      updateCounts(parent);
+      empty.hidden=n>0;
+      if (count) count.textContent=n ? '找到 '+n+' 位组织者' : '没有匹配的组织者';
+      filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roster===scope)));
+    }
+    input.closest('.list-tools').hidden=false;
+    input.addEventListener('input', apply);
+    filters.forEach(b => b.addEventListener('click',()=>{ scope=b.dataset.roster; apply(); }));
+    $('[data-roster-clear]',parent)?.addEventListener('click',()=>{
+      input.value=''; scope='all'; apply(); input.focus();
     });
+    apply();
   });
 
   const archive = $('.archive-tools');

@@ -200,7 +200,31 @@ body:not(.view-home) .wrap {max-width:1400px}
 .portrait-help {margin-top:24px;color:var(--dim)}
 .portrait-help summary {width:fit-content;text-decoration:underline;text-underline-offset:.3em}
 .portrait-help p {margin-top:12px;max-width:50em}
-.people>.list-tools {margin-bottom:40px}
+.people>.list-tools {margin-bottom:14px}
+.people #people-note {margin:0 0 16px;text-wrap:pretty}
+.people #people-note:empty {display:none}
+.people .chips {margin:0}
+.people .chip {gap:6px;min-height:44px}
+.people .chip span {font-variant-numeric:tabular-nums;font-size:.92em}
+.people .portrait-help {margin:28px 0 48px}
+.people .no-match .text-link {text-decoration:underline}
+.people .honor {border-top:2px solid var(--ink)}
+.people .person {position:relative}
+.people .person h3 a::after {content:"";position:absolute;inset:0}
+.people .person:focus-within h3 a {text-decoration:underline}
+@media (hover:hover) {
+  .people .person:hover h3 a {text-decoration:underline}
+}
+@media (max-width:760px) {
+  .people .list-tools {gap:12px;margin-bottom:14px}
+  .people .chips,.people input {width:100%}
+  .people .chip {flex:1 0 auto;justify-content:center;gap:4px;padding:6px 4px;font-size:14px}
+}
+@media (max-width:380px) {
+  .view-people .page-head .text-link {margin:0;font-size:14px}
+  .people .chip {font-size:13px;padding:6px 2px}
+  .people .chips {gap:4px}
+}
 .person {display:flex;gap:18px;align-items:flex-start;padding:26px 0;border-top:1px solid var(--line)}
 .face {display:grid;place-items:center;width:clamp(52px,5vw,82px);aspect-ratio:1;flex:none;background:var(--c5);color:#000;font:900 clamp(28px,2.6vw,42px)/1 var(--disp)}
 .person:nth-child(6n+2) .face {background:var(--c4)}

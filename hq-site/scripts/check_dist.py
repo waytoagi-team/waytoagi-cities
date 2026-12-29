@@ -1,5 +1,6 @@
 """离线检查总部站：页面、锚点、本地素材、站点地图及主站读取的公开 HTML。"""
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -28,6 +29,8 @@ class Page(HTMLParser):
         self.maps = []
         self.choices = []
         self.atlas_links = set()
+        self.people = []
+        self.wall = []
         self.mapping = False
         self.canonical = ''
         self.h1 = 0
@@ -50,7 +53,11 @@ class Page(HTMLParser):
             self.aria.extend((attrs.get(key) or '').split())
         if tag == 'option' and 'data-recent' in attrs:
             self.choices.append((attrs.get('value'), attrs.get('data-recent'), bool(attrs.get('data-people'))))
+        if tag == 'article' and 'person' in names:
+            self.people.append((attrs['data-where'], attrs['data-person'], attrs['data-role'], attrs['id']))
         if tag == 'a':
+            if 'data-wall-id' in attrs:
+                self.wall.append(attrs['data-wall-id'])
             if 'data-extra' in attrs:
                 self.atlas_links.add(attrs['data-extra'])
             if not attrs.get('href'):
@@ -157,12 +164,30 @@ if set(data('city_points')) != {c['slug'] for c in cities} - home.atlas_links:
 if (home.classes['cr'] != len(venues) or home.classes['cr-city'] != len(venues)
         or home.classes['cr-names'] != sum(bool(v['organizers']) for v in venues)):
     bad.append('会场或署名数量不一致')
-if people.classes['person'] != sum(len(c['organizers']) for c in cities):
-    bad.append('组织者总数不一致')
+if people.classes['region'] or people.classes['honor'] != 1:
+    bad.append('全国组织者应在同一份名单中展示')
+if home.wall != [row[3] for row in people.people]:
+    bad.append('首页与全国名单的组织者或顺序不一致')
+permanent = sum(len(c['organizers']) for c in cities)
+today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+held = [v for v in venues if (v.get('date') or current['date']) <= today]
+if sum(row[2] == 'city' for row in people.people) != permanent:
+    bad.append('城市组织者人数不一致')
+if any(row[0] not in {c['name'] for c in cities} for row in people.people):
+    bad.append('全国名单中有未知城市')
 for city in cities:
     city_page = pages[Path(city['slug']) / 'index.html']
-    if city_page.classes['person'] != len(city['organizers']):
-        bad.append(f'{city["name"]} 组织者数量不一致')
+    name = city['name']
+    listed = [row for row in people.people if row[0] == name]
+    if city_page.people != listed:
+        bad.append(f'{name} 组织者与全国名单的顺序或身份不一致')
+    roster = city['organizers']
+    known = {alias.casefold() for o in roster for alias in [o['name'], *o.get('aliases', [])]}
+    current_only = {n.casefold() for v in held if v['city'] == name for n in v['organizers']} - known
+    want = Counter((o['name'].casefold(), 'city') for o in roster)
+    want.update((n, 'venue') for n in current_only)
+    if Counter((n.casefold(), role) for _, n, role, _ in listed) != want:
+        bad.append(f'{name} 城市组织者或本期会场署名不一致')
     if bool(city.get('group_qr')) != ('qr-dialog' in city_page.ids):
         bad.append(f'{city["name"]} 群码状态不一致')
 
@@ -170,4 +195,4 @@ if bad:
     print('\n'.join(bad[:30]))
     sys.exit(1)
 print(f'检查通过：{len(pages)} 页、{sum(len(p.refs) for p in pages.values())} 处引用、'
-      f'{len(cities)} 城、{people.classes["person"]} 位城市组织者、{len(venues)} 个当期会场。')
+      f'{len(cities)} 城、{permanent} 位城市组织者、{len(people.people)-permanent} 位仅本期署名、{len(venues)} 个当期会场。')

@@ -150,7 +150,7 @@ def cur_venues(city):
 
 def in_current(c, o):
     """只匹配完整称呼或明确列出的别名，避免同姓、短名、跨城同名误认。"""
-    names = {s.casefold() for s in [o['name'], *o.get('aliases', [])]}
+    names = person_names(o)
     return any(n.casefold() in names for v in cur_venues(c['name']) for n in v['organizers']) or any(
         ref.get('city') == c['name'] and ref.get('name') == o['name']
         for v in (CUR or {}).get('venues', []) for ref in v.get('also_credit', []))
@@ -312,6 +312,10 @@ def layout(title, desc, body, depth, active='', canonical=''):
 
 
 def person_id(c, o):
+    if o.get('venue_only'):
+        # 临时署名单用本期锚点。补录、调序均不改变其他人的链接。
+        ref = hashlib.sha256(o['name'].encode()).hexdigest()[:12]
+        return f'host-{CUR["no"]}-{c["slug"]}-{ref}'
     # 既有人物链接沿用数据中的序号，不随展示顺序变化。
     return f'p-{c["slug"]}-{c["organizers"].index(o) + 1}'
 
@@ -320,28 +324,25 @@ def portrait_of(o):
     return o.get('portrait') or o.get('avatar') or ''
 
 
-def all_people():
-    return [(c, o) for c in ranked_cities() for o in ordered_orgs(c)]
+def person_names(person):
+    """仅按本人署名和经核对的别名匹配。"""
+    return {s.strip().casefold() for s in (person['name'], *person.get('aliases', []))}
 
 
-def ordered_orgs(c, *, today=None):
-    """仅改变展示顺序。取同城已收录活动与当期、归档会场中的最近一次署名。
-    同场按公开署名次序，其他同分项及无记录者保留名单中的原顺序。
-    """
-    roster = c['organizers']
-    if len(roster) < 2:
-        return roster
+def activity_order(c, person, *, today=None):
+    """最近一次本人办活动的时间优先。同日跨城按短地址，同场按公开署名顺序。"""
     today = today or datetime.now(timezone(timedelta(hours=8))).date()
-    credits = {}
+    names = person_names(person)
+    # 日期键用 YYYYMMDD。旧资料只知月份时，日位留 00，不补造具体活动日。
+    latest = (0, 0)
 
-    def remember(day, names):
+    def remember(day, hosts):
+        nonlocal latest
         if day > today:
             return
-        for pos, name in enumerate(names):
-            key = name.strip().casefold()
-            rank = (-day.toordinal(), pos)
-            if key and (key not in credits or rank < credits[key]):
-                credits[key] = rank
+        for pos, name in enumerate(hosts):
+            if name.strip().casefold() in names:
+                latest = min(latest, (-int(day.strftime('%Y%m%d')), pos))
 
     for edition in [CUR, *ARCHIVES.values()]:
         if not edition:
@@ -353,11 +354,52 @@ def ordered_orgs(c, *, today=None):
         if event['city'] == c['name'] and event['kind'] == '组织者':
             remember(date_of(event['date']), event.get('organizers') or [event['host']])
 
-    def order(person):
-        names = [person['name'], *person.get('aliases', [])]
-        return min(credits.get(n.strip().casefold(), (0, 0)) for n in names)
+    # 旧资料只有个人参与期号，按已核对的活动月份排序。不把全城参会当作每个人的记录。
+    history = set(person.get('history', {}).get('editions', []))
+    if history:
+        for ed in EDITIONS:
+            if isinstance(ed['no'], int):
+                if f'第{ed["no"]}期' not in history:
+                    continue
+            elif not (ed['no'] == '1024' and '特别场' in history
+                      and person.get('record', {}).get('event') == '1024 ' + ed['theme']):
+                continue
+            if ed['date'] < today.strftime('%Y-%m'):
+                latest = min(latest, (-int(ed['date'].replace('-', '')) * 100, 0))
+    return latest[0], c['slug'], latest[1]
 
-    return sorted(roster, key=order)
+
+def display_roster(c, *, today=None):
+    """本期署名只在本期出现。与城市正式名单按本城及已确认的称呼去重。"""
+    today = today or datetime.now(timezone(timedelta(hours=8))).date()
+    rows = list(c['organizers'])
+    known = {key for o in rows for key in person_names(o)}
+    for venue in cur_venues(c['name']):
+        if date_of(venue.get('date') or CUR['date']) > today:
+            continue
+        for name in venue['organizers']:
+            key = name.strip().casefold()
+            if key in known:
+                continue
+            known.add(key)
+            rows.append({'name': name, 'venue_only': True})
+    return rows
+
+
+def all_people(*, today=None):
+    people = [(c, o) for c in CITIES for o in display_roster(c, today=today)]
+    return sorted(people, key=lambda pair: activity_order(*pair, today=today))
+
+
+def ordered_orgs(c, *, today=None, with_venues=False):
+    people = display_roster(c, today=today) if with_venues else c['organizers']
+    return sorted(people, key=lambda o: activity_order(c, o, today=today))
+
+
+def wall_item(c, o):
+    place = e(c['name']) + (' · 本期会场' if o.get('venue_only') else '')
+    pid = person_id(c, o)
+    return f'<a href="{c["slug"]}/index.html#{pid}" data-wall-id="{pid}"><b>{e(o["name"])}</b><span>{place}</span></a>'
 
 
 def honor_card(o, c, r, link=False):
@@ -370,14 +412,26 @@ def honor_card(o, c, r, link=False):
     if link:
         title = f'<a href="{r}{c["slug"]}/index.html#{pid}">{title}</a>'
     tags = [o.get('badge'), *(o.get('honors') or [])]
-    if in_current(c, o):
-        tags = [f'{CUR_LABEL}组织者', *tags]
+    current = in_current(c, o)
+    guest = bool(o.get('venue_only'))
+    role = '本期会场组织者' if guest else '城市组织者'
+    if link:
+        day = -activity_order(c, o)[0]
+        if day:
+            month = str(day)[:4] + '.' + str(day)[4:6]
+            tag = (f'{CUR_LABEL} · {month}' if current and month == CUR['date'][:7].replace('-', '.')
+                   else f'最近办活动 · {month}')
+            tags = [tag, *tags]
+    elif current:
+        tags = [CUR_LABEL if guest else f'{CUR_LABEL}组织者', *tags]
     extras = ''.join(f'<span>{e(tag)}</span>' for tag in tags if tag)
     info = [o.get('team'), '合作伙伴 · ' + o['partner'] if o.get('partner') else '', o.get('motto')]
     bio = ''.join(f'<p class="muted">{e(x)}</p>' for x in info if x)
-    return f'''<article class="person" id="{pid}" data-person="{e(o['name'])}" data-where="{label}">
+    search = ' '.join([o['name'], *o.get('aliases', [])])
+    return f'''<article class="person" id="{pid}" data-person="{e(o['name'])}" data-where="{label}"
+        data-names="{e(search)}" data-role="{'venue' if guest else 'city'}" data-active="{int(current)}">
       <div class="face{' portrait' if image else ''}">{portrait}</div>
-      <div class="person-body"><p class="muted">{label} · 组织者</p><h3>{title}</h3>{bio}<div class="badges">{extras}</div></div>
+      <div class="person-body"><p class="muted">{label} · {role}</p><h3>{title}</h3>{bio}<div class="badges">{extras}</div></div>
     </article>'''
 
 
@@ -644,7 +698,7 @@ def page_home():
     ranking = ''.join(f'<li><a href="{c["slug"]}/index.html"><b>{e(c["name"])}</b><span>{COUNT.get(c["name"],0)} 场</span></a></li>' for c in top)
     directory = city_atlas() + stats + f'<div class="subhead"><h3>常办切磋的城市</h3><a class="text-link" href="all/index.html">全部 {all_count} 城 →</a></div><ol class="ranking">{ranking}</ol>'
     people = all_people()
-    wall = ''.join(f'<a href="{c["slug"]}/index.html#{person_id(c,o)}"><b>{e(o["name"])}</b><span>{e(c["name"])}</span></a>' for c,o in people)
+    wall = ''.join(wall_item(c, o) for c, o in people)
     action = f'''<div class="actions-list">
       <a href="join/index.html#signup"><b>登记进群</b><span>认识同城的朋友</span></a>
       <a href="join/index.html#organizer"><b>成为组织者</b><span>个人、团队申请或场地合作</span></a>
@@ -659,7 +713,7 @@ def page_home():
     body = (home_hero() + edition_sections() +
             band(3, 'cities', '找同城', '看看身边的 AI 社区', directory, '<a href="all/index.html">全部城市 →</a>') +
             band(2, 'history', '历届切磋', '从第一场到今天', archive_list(), '<a href="#edition">回到本期 ↑</a>' if CUR else '') +
-            band(1, 'people', '城市组织者', f'{node_cities} 座城市的伙伴',
+            band(1, 'people', '城市组织者', '近期办活动的伙伴在前',
                  f'<div class="wall">{wall}</div>', '<a href="organizers/index.html">认识他们 →</a>') +
             band(0, 'join-us', '加入社区', '来参加，也可以来组织', action, '<a href="rules/index.html">城市站规则 →</a>'))
     return layout('WaytoAGI 城市站 · 找同城', f'{len(COUNT)} 座城市办过 AI 切磋大会。找同城、看回顾、参加或发起本城活动。', body, 0, 'home')
@@ -697,29 +751,37 @@ def page_all():
 
 
 def page_people():
-    regions = ''
-    for reg in REGIONS:
-        rows = [(c, o) for c, o in all_people() if c['region'] == reg]
-        if rows:
-            regions += f'''<section class="region" data-region-block="{e(reg)}">
-            <h2>{e(reg)}<span data-count>{len(rows)}</span></h2><div class="honor">
-              {''.join(honor_card(o, c, '../', link=True) for c, o in rows)}
-            </div></section>'''
-    n, nc = len(all_people()), len({c['name'] for c, o in all_people()})
+    people = all_people()
+    active = sum(in_current(c, o) for c, o in people)
+    overlap = sum(in_current(c, o) and not o.get('venue_only') for c, o in people)
+    note = f'本期 {active} 位中，{overlap} 位也是城市组织者。' if overlap and active != overlap else ''
+    city_total = sum(len(c['organizers']) for c in CITIES)
+    filters = [('all', '全部', len(people)), ('current', '本期', active), ('city', '城市组织者', city_total)]
+    chips = ''.join(f'<button type="button" class="chip" data-roster="{scope}" aria-pressed="{str(scope=="all").lower()}">'
+                    f'{title} <span>{n}</span></button>' for scope, title, n in filters
+                    if n and (scope == 'all' or n != len(people)))
     body = f'''<section class="page-head"><div class="wrap">
       <h1>城市组织者</h1>
-      <p class="lead">{nc} 座城市，{n} 位组织者。同一座城市里，最近办过活动的伙伴排在前面。</p>
-      <div class="cta-row"><a href="../join/index.html#organizer" class="btn">申请成为组织者</a>
-        <a href="../index.html#{'venues' if CUR else 'history'}" class="text-link">{'本期会场与署名' if CUR else '历届切磋大会'} →</a></div>
-      <details class="portrait-help"><summary>怎样上传人物形象？</summary><p>城市站后台开放后，组织者可自行上传本人创作或获授权的形象，审核通过后展示。建议竖版 4∶5、1200 × 1500 像素以上，JPG、PNG 或 WebP，2 MB 以内。请勿提交他人肖像、品牌标识或他人 IP。</p></details>
+      <p class="lead">最近办过活动的伙伴排在前面。</p>
+      <div class="cta-row"><a href="../join/index.html#organizer" class="btn">成为组织者</a>
+        <a href="../index.html#{'venues' if CUR else 'history'}" class="text-link">{'看本期会场' if CUR else '历届切磋大会'} →</a></div>
     </div></section>
-    <div class="wrap people" data-results="people">
-      <div class="list-tools"><h2>按地区找人</h2><label class="sr" for="people-q">搜索城市或组织者</label>
-        <input type="search" data-quick="people" id="people-q" placeholder="搜城市、拼音或组织者" hidden></div>
-      {regions}
-      <p class="no-match" data-no-match="people" role="status" hidden>没有匹配的组织者。<a href="../all/index.html">查看全部城市 →</a></p>
-    </div>'''
-    return layout('城市组织者 · WaytoAGI 城市站', f'认识在 {nc} 座城市办活动的 {n} 位城市组织者。', body, 1, 'people', 'organizers/')
+    <section class="wrap people" data-results="people" aria-labelledby="people-heading">
+      <h2 class="sr" id="people-heading">全国组织者名单</h2>
+      <div class="list-tools" hidden>
+        <div class="chips" role="group" aria-label="筛选组织者" aria-describedby="people-note">{chips}</div>
+        <label class="sr" for="people-q">搜索城市或组织者</label>
+        <input type="search" data-quick="people" id="people-q" placeholder="搜城市、拼音或组织者" maxlength="48">
+      </div>
+      <p id="people-note" class="fine">{note}</p>
+      <p class="sr" data-roster-result role="status"></p>
+      <div class="honor">{''.join(honor_card(o, c, '../', link=True) for c, o in people)}</div>
+      <div class="no-match" data-no-match="people" hidden>
+        没有匹配的组织者。<button class="text-link" type="button" data-roster-clear>清空筛选</button>
+      </div>
+      <details class="portrait-help"><summary>怎样上传人物形象？</summary><p>城市站后台开放后，组织者可自行上传本人创作或获授权的形象，审核通过后展示。建议竖版 4∶5、1200 × 1500 像素以上，JPG、PNG 或 WebP，2 MB 以内。请勿提交他人肖像、品牌标识或他人 IP。</p></details>
+    </section>'''
+    return layout('城市组织者 · WaytoAGI 城市站', '认识各地的城市组织者和本期会场组织者，了解他们办过的活动。', body, 1, 'people', 'organizers/')
 
 
 def city_current(c):
@@ -781,19 +843,23 @@ def page_city(c):
         q = Q1024[n]
         stats.append((f'{q["ci"]} 人', '1024 现场签到' + ('（联合会场）' if q['joint'] else '')))
     numbers = ''.join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v,t in stats)
-    orgs = ordered_orgs(c)
+    orgs = ordered_orgs(c, with_venues=True)
     if orgs:
-        org_intro = (f'本城有 {len(orgs)} 位组织者，按最近办活动的时间排列。同场按署名顺序展示。'
-                     if len(orgs) > 1 else '本城排期和城市群由城市运营统筹。')
+        org_intro = '近期办过活动的伙伴在前，同场按署名顺序。' if len(orgs) > 1 else ''
+        if not c['organizers']:
+            org_intro = '以下伙伴组织了本期切磋大会。'
         people = '<div class="honor">' + ''.join(honor_card(o,c,'../') for o in orgs) + '</div>'
-    elif any(v['organizers'] for v in cur_venues(n)):
-        org_intro, people = '本期署名见上方会场记录。长期组织者名单待本人确认后公示。', ''
     else:
         org_intro, people = '这里还没有公示的城市组织者。欢迎带着首场活动计划来申请。', ''
     signup, dialog = group_entry(c)
-    local_names = '、'.join(e(o['name']) for o in orgs)
-    org_link = f'组织者 · {local_names} ↓' if orgs else '申请成为组织者 →'
-    org_path = '#organizers' if orgs else f'../join/index.html?city={quote(n)}#organizer'
+    if orgs:
+        prefix = '组织者' if c['organizers'] else '本期会场'
+        local_names = '、'.join(e(o['name']) for o in orgs)
+        org_link, org_path = f'{prefix} · {local_names} ↓', '#organizers'
+    else:
+        org_link, org_path = '申请成为组织者 →', f'../join/index.html?city={quote(n)}#organizer'
+    if org_intro:
+        people = f'<p class="muted">{org_intro}</p>' + people
     events_city = c.get('events_city') or n
     events = c.get('events_url') or f"{site['links']['events']}/?city={quote(events_city)}"
     history = ('<ol class="timeline">'+''.join(timeline(ed) for ed in reversed(eds))+'</ol>'
@@ -825,7 +891,7 @@ def page_city(c):
       </section>
       <section id="organizers">
         <div class="subhead"><h2>本城组织者</h2><a class="text-link" href="../join/index.html?city={quote(n)}#organizer">申请成为组织者 →</a></div>
-        <p class="muted">{org_intro}</p>{people}
+        {people}
       </section>
       <section><div class="subhead"><h2>全国切磋大会 · 历届参与</h2><a class="text-link" href="../index.html#history">全国回顾 →</a></div>{history}</section>
       <section class="local-events"><h2>本城收录活动</h2><p class="muted">{ev_intro}</p>{ev_html}
