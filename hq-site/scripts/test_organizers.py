@@ -110,12 +110,19 @@ class CityOrderTest(TestCase):
         self.assertNotIn('12 月 27 日', local)
         self.assertIn('2027.01.01', build.timeline(ed, '测试城'))
         self.assertIn('2026.12.27', build.timeline(ed, '另一城'))
+        self.assertEqual(build.round_dates(ed), ['2026-12-27', '2027-01-01'])
         with patch.object(build, 'local_today', return_value=date(2027, 1, 1)):
             self.assertIn('datetime="2027-01-01"', build.activity_links(self.city, self.first))
         self.archive[30] = self.current
         with patch.object(build, 'CUR', None):
             self.assertEqual(build.city_dates(ed, '测试城'), ['2027-01-01'])
             self.assertIn('2027.01.01', build.timeline(ed, '测试城'))
+
+    def test_search_dates_include_each_day_and_exclude_unconfirmed_venues(self):
+        self.current.update(no=30, additional=[{'date': '2027-01-01'}])
+        ed = {'date': '2026-12', 'day': 27, 'no': 30, 'end_day': 29}
+        self.assertEqual(build.round_dates(ed), ['2026-12-27', '2026-12-28', '2026-12-29'])
+        self.assertEqual(build.round_dates({'date': '2024-09', 'no': 6}), ['2024-09'])
 
     def test_multi_day_city_displays_both_dates_in_a_single_round(self):
         ed = {'date': '2026-12', 'day': 27, 'no': 30, 'theme': '测试', 'cities': ['测试城']}

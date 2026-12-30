@@ -297,21 +297,30 @@
     const rows = $$('details.edition-row').map(el => ({
       el, title:normalize($('summary b',el).textContent),
       intro:normalize($('.archive-intro',el)?.textContent),
-      day:$('summary span',el).textContent.slice(0,10).replace(/\./g,''),
+      dates:el.dataset.roundDates.split(' '),
       cities:$$('.archive-links > a',el).map(a => byName.get(a.textContent))
     }));
+    // 分开解析年月日。1 月只匹配 01，跨日活动按构建时列出的所有日期检索。
+    function parseRoundDate(value) {
+      const raw=value.normalize('NFKC').trim().replace(/\s+/g,'');
+      const parts=raw.match(/^(\d{4})(?:年|[-./])(\d{1,2})(?:月|(?:月|[-./])(\d{1,2})日?)?$/)
+        || raw.match(/^(\d{4})(\d{1,2})?(\d{1,2})?$/)
+        || raw.match(/^(\d{4})年$/);
+      if (!parts) return '';
+      return parts.slice(1).filter(Boolean).map(v=>v.padStart(2,'0')).join('-');
+    }
     let year = '';
     function filter() {
       const q=normalize(input.value);
       let n=0;
-      const digits=q.replace(/[./年月日]/g,'');
+      const date=parseRoundDate(input.value);
       const period=q.match(/^第?0*(\d{1,3})期?$/);
-      rows.forEach(({el,title,cities,day,intro}) => {
+      rows.forEach(({el,title,cities,dates,intro}) => {
         const hit = period ? el.id === 'round-'+period[1]
-          : q==='1024' ? el.id==='round-28'
-          : /^\d{4,8}$/.test(digits) ? day.startsWith(digits)
+          : q==='1024' || q==='第1024期' ? el.id==='round-28'
+          : date ? dates.some(day => day.startsWith(date))
           : title.includes(q) || intro.includes(q) || cities.some(c => matches(c,q));
-        el.hidden = (!!year && el.dataset.roundYear !== year) || !hit;
+        el.hidden = (!!year && !dates.some(day=>day.startsWith(year))) || !hit;
         if (!el.hidden) n++;
       });
       tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.year === year)));

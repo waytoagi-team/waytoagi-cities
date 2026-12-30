@@ -714,8 +714,18 @@ def edition_sections():
                        outside(CUR['collection'], '活动专题') if CUR.get('collection') else '')
 
 
+def round_dates(ed):
+    """整期搜索涵盖全国活动的每一天及已收录的异期会场，不包含待举办场次。"""
+    days = {edition_date(ed)}
+    if ed.get('end_day'):
+        days.update(f'{ed["date"]}-{day:02d}' for day in range(ed['day'], ed['end_day'] + 1))
+    days.update(v['date'] for v in recorded_venues(ed) if v.get('date'))
+    return sorted(days)
+
+
 def archive_list():
     result = []
+    years = set()
     for ed in reversed(EDITIONS):
         names = ed.get('cities') or []
         total = f'已收录 {len(names)} 城' if names else '城市待补'
@@ -745,13 +755,14 @@ def archive_list():
             content = f'<p class="archive-note muted">{e(ed["note"])}</p>' + content
         if ed.get('intro'):
             content = f'<p class="archive-intro">{e(ed["intro"])}</p>' + content
+        days = round_dates(ed)
+        years.update(day[:4] for day in days)
         alias = ' id="round-1024"' if ed['no'] == 28 else ''
-        result.append(f'''<details class="edition-row" data-round-year="{ed["date"][:4]}" id="round-{ed["no"]}"><summary{alias}>
+        result.append(f'''<details class="edition-row" data-round-year="{ed["date"][:4]}" data-round-dates="{" ".join(days)}" id="round-{ed["no"]}"><summary{alias}>
             <span>{stamp(ed, full=True)}</span><b>{title}</b><small>{total}</small></summary>
             <div class="archive-detail">{content}</div></details>''')
-    years = sorted({ed['date'][:4] for ed in EDITIONS}, reverse=True)
     tabs = ''.join(f'<button type="button" class="chip" data-year="{year}" aria-pressed="{str(not year).lower()}">'
-                   f'{year or "全部"}</button>' for year in ['', *years])
+                   f'{year or "全部"}</button>' for year in ['', *sorted(years, reverse=True)])
     regular = sum(isinstance(ed['no'], int) for ed in EDITIONS)
     return f'''<div class="archive-top">
         <p>{regular} 期切磋大会 · {len(EDITIONS)-regular} 场番外</p>
