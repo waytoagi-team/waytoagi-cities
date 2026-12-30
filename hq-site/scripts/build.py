@@ -102,7 +102,6 @@ for ed in EDITIONS:
         if ed.get('local'):
             continue
         COUNT[city] = COUNT.get(city, 0) + 1
-        FIRST.setdefault(city, ed['date'])
     if ed.get('coverage') == 'recorded':
         require(len(cities) == ed['n'] <= ed['venues_count'], f'城市或会场数有误：{ed["no"]}')
         date_of(ed['as_of'])
@@ -171,6 +170,23 @@ if site.get('next_edition'):
     date_of(site['next_edition']['date'])
 
 
+def recorded_venues(ed):
+    source = CUR if CUR and ed['no'] == CUR.get('no') else ARCHIVES.get(ed['no'])
+    return (source or {}).get('venues', [])
+
+
+def city_dates(ed, city):
+    """同城多场不增加全国期数。不同日期分别展示，缺省取全国日期。"""
+    dates = {v.get('date') or edition_date(ed) for v in recorded_venues(ed) if v['city'] == city}
+    return sorted(dates) or [edition_date(ed)]
+
+
+for _ed in NATIONAL:
+    for _city in _ed.get('cities') or []:
+        _first = city_dates(_ed, _city)[0]
+        FIRST[_city] = min(FIRST.get(_city, _first), _first)
+
+
 def cur_venues(city):
     return [v for v in CUR['venues'] if v['city'] == city] if CUR else []
 
@@ -231,7 +247,8 @@ def ed_label(ed):
 
 
 def editions_of(name):
-    return [ed for ed in NATIONAL if name in (ed.get('cities') or [])]
+    return sorted((ed for ed in NATIONAL if name in (ed.get('cities') or [])),
+                  key=lambda ed: city_dates(ed, name)[-1])
 
 
 def form_btn(key, label, cls='btn primary', extra='', hint=False):
@@ -492,8 +509,8 @@ def activity_links(c, o):
     items = []
     for key, _, title, href in log:
         day = str(-key)
-        month = f'{day[:4]}-{day[4:6]}'
-        items.append(f'<li><a href="{e(href)}"><time datetime="{month}">{month.replace("-", ".")}</time> {e(title)}</a></li>')
+        when = f'{day[:4]}-{day[4:6]}' + (f'-{day[6:]}' if day[6:] != '00' else '')
+        items.append(f'<li><a href="{e(href)}"><time datetime="{when}">{when.replace("-", ".")}</time> {e(title)}</a></li>')
     return (f'<details class="host-log"><summary>已办 {len(log)} 场</summary>'
             f'<ol>{"".join(items)}</ol></details>')
 
@@ -623,6 +640,8 @@ def photo_dialog():
 def credit(v):
     # 仅公开的当期称呼进入 .cr-names，主站也读取此处。缺失的署名不写占位人名。
     venue = f'<span>{e(v["venue"])}</span>' if v['venue'] else ''
+    if v.get('date') and v['date'] != CUR['date']:
+        venue += f'<span>{v["date"].replace("-", ".")}</span>'
     people = ''.join(f'<li>{e(n)}</li>' for n in v['organizers'])
     names = (f'<ul class="cr-names">{people}</ul>' if people else
              '<span class="credit-note">已收录现场</span>')
@@ -706,6 +725,8 @@ def archive_list():
             rows = []
             for v in ARCHIVES[ed['no']]['venues']:
                 venue = f' · {e(v["venue"])}' if v['venue'] else ''
+                if v.get('date') and v['date'] != edition_date(ed):
+                    venue += ' · ' + v['date'].replace('-', '.')
                 rows.append(f'<li><b>{city_link(v["city"])}{venue}</b><span>{e("、".join(v["organizers"]))}</span></li>')
             links += f'<details class="prev-credits"><summary>查看当期已公开的组织者署名</summary><ul>{"".join(rows)}</ul></details>'
         actions = ''
@@ -963,15 +984,24 @@ def city_current(c):
     extras = ''.join(extra_event(x) for x in CUR.get('additional', []) if x['city'] == name)
     if not vs:
         return extras
+    dates = {v.get('date') or CUR['date'] for v in vs}
+
+    def local_date(day):
+        year = day[:4] + ' 年 ' if day[:4] != CUR['date'][:4] else ''
+        return year + month_day(day)
+
+    when = local_date(next(iter(dates))) if len(dates) == 1 else f'本城 {len(vs)} 场'
     rows = []
     for v in vs:
         label = e(v['venue'] or name)
+        if len(dates) > 1:
+            label += ' · ' + local_date(v.get('date') or CUR['date'])
         credit_line = f'<span>本场组织者　{e("、".join(v["organizers"]))}</span>' if v['organizers'] else ''
         rows.append(f'<li><b>{label}</b>{credit_line}{outside(v["url"], "会场页")}</li>')
     photo = next((p for p in CUR.get('photos', []) if p['city'] == name), None)
     image = (photo_item(photo, '../') + photo_dialog()) if photo else ''
     return f'''<section class="local-edition{' has-photo' if photo else ''}">
-        <div><p class="eyebrow">{month_day(CUR['date'])} · {CUR_LABEL} AI 切磋大会</p>
+        <div><p class="eyebrow">{when} · {CUR_LABEL} AI 切磋大会</p>
           <h2 id="ed-city-title">{e(CUR['theme'])}</h2>
           <ul class="local-credits">{''.join(rows)}</ul>
           <div class="cta-row">{outside(CUR['gallery'],'看本期作品','btn sm')}
@@ -997,10 +1027,11 @@ def group_entry(c):
     return link, dialog
 
 
-def timeline(ed):
+def timeline(ed, city):
+    dates = '<br>'.join(day.replace('-', '.') for day in city_dates(ed, city))
     count = len(ed.get('cities') or [])
     total = f'已收录 {count} 城' if count else ''
-    return (f'<li><span>{stamp(ed)}</span>'
+    return (f'<li><span>{dates}</span>'
             f'<a href="../index.html#round-{ed["no"]}">{e(ed_label(ed))}</a><small>{total}</small></li>')
 
 
@@ -1009,7 +1040,7 @@ def page_city(c):
     eds = editions_of(n)
     times = len(eds)
     stats = [(f'{times} 场' if times else '—', '参加全国切磋大会'),
-             (ym(FIRST.get(n)) or '—', '第一次参加'), (ym(eds[-1]['date']) if eds else '—', '最近一次')]
+             (ym(FIRST.get(n)) or '—', '第一次参加'), (ym(city_dates(eds[-1], n)[-1]) if eds else '—', '最近一次')]
     if n in Q1024:
         q = Q1024[n]
         stats.append((f'{q["ci"]} 人', '1024 现场签到' + ('（联合会场）' if q['joint'] else '')))
@@ -1033,13 +1064,13 @@ def page_city(c):
         people = f'<p class="muted">{org_intro}</p>' + people
     events_city = c.get('events_city') or n
     events = c.get('events_url') or f"{site['links']['events']}/?city={quote(events_city)}"
-    history = ('<ol class="timeline">'+''.join(timeline(ed) for ed in reversed(eds))+'</ol>'
+    history = ('<ol class="timeline">'+''.join(timeline(ed, n) for ed in reversed(eds))+'</ol>'
                if eds else '<p class="muted">本城暂无已核实的历史参与记录。</p>')
     evs = sorted([x for x in EVENTS if x['city'] == n], key=lambda x:x['date'], reverse=True)
     specials = [ed for ed in EDITIONS if ed.get('local') and n in ed['cities']]
     if specials:
         history += '<h3 class="local-recap">本地番外</h3><ol class="timeline">' + ''.join(
-            timeline(ed) for ed in reversed(specials)) + '</ol>'
+            timeline(ed, n) for ed in reversed(specials)) + '</ol>'
     ev_rows = ''.join(
         f'<li><span>{e(x["date"])}</span><div>{outside(x["url"], x["title"])}'
         f'<small>{e(x["kind"])} · {e(x["host"])}</small></div><small>{int(x["checkins"])} 人签到</small></li>' for x in evs)
@@ -1277,6 +1308,10 @@ def build():
     for ed in [CUR, *ARCHIVES.values()]:
         for venue in (ed or {}).get('venues', []):
             validate_credits(venue)
+            if venue.get('date'):
+                day = date_of(venue['date'])
+                require(day.isoformat() == venue['date'] and day <= date_of(ed['updated']),
+                        f'{venue["city"]} 会场日期格式不符或晚于核对日，未举办场次应单列')
     manifest = json.loads((ROOT / 'assets' / 'logo' / 'source-manifest.json').read_text('utf-8'))
     for logo, source in ((LOGO_FILE, LOGO_SOURCE), (DARK_LOGO, DARK_SOURCE)):
         want = next(v['sha256'] for v in manifest['variants'] if v['file'] == source)

@@ -33,7 +33,7 @@ python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
 
 1. 把上一期 `data/current_edition.json` 原样归档为 `data/archive/YYYY-MM.json`，在 `data/editions.json` 对应项添加 `archive` 月份。保留上一期授权公开的署名及图片。
 2. 更新 `current_edition.json` 的期号、实际日期、主题、作品、回顾、活动专题及核对日。每个会场单独一行，写公开活动链接。同城多会场要填会场名，城市只计一次。报名规模单独记在 `registration` 的 `cities` 与 `venues` 中。无公开署名但有现场依据的会场填空数组及 `evidence`。不从志愿者栏、报名表或筹备名单补人。
-3. 联动日期另排的场次放入 `additional`。活动结束并核实后移入 `venues`，另排场次在会场上填写实际 `date`。更新本期及历届的城市、场次、核对日。延后场次不提前计入实绩。
+3. 联动日期另排的场次放入 `additional`。活动结束并核实后移入 `venues`，另排场次在会场上填写实际 `date`。更新本期及历届的城市、场次、核对日。延后场次不提前计入实绩。移入 `venues` 时保留实际举办日 `date`（YYYY-MM-DD），更新核对日。城市页、本场署名、个人记录和历届查询优先使用实际举办日，未填时沿用全国日期。
 4. 在 `editions.json` 末尾填写本期 `no`、`date`（年月）、`day`（日）、跨日场的 `end_day`、`intro`（活动简介）、`theme`、`n`（已收录的城市数）、`venues_count`、`cities`、`gallery`、`recap`、`as_of`，并设置 `coverage` 为 `recorded`。已核实的新城市同时加入 `cities.json`，原有短地址不改名。
 5. 按需更新 `site.json` 的 `next_edition` 和 `links.annual`，仅使用公开链接。按北京时间过期后自动收起。时区明确的截稿时间使用带 `+08:00` 的时间戳。
 6. 已获准公开的现场原图放在 `assets/photos/YYYYMM/`，使用 WebP，每张不超过 1 MB。填写 `city`、`file`、`caption`、`width`、`height`、`source` 和 `sha256`，保留摄影署名。第 30 期原图取自[全国现场回顾](https://www.waytoagi.com/p/qiecuo-1227/)，构建按源文件摘要核验。

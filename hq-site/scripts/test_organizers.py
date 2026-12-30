@@ -97,6 +97,41 @@ class CityOrderTest(TestCase):
                 with self.assertRaises(SystemExit):
                     build.validate_credits({**away, 'also_credit': [ref]})
 
+    def test_postponed_venue_date_is_consistent_before_and_after_archiving(self):
+        ed = {'date': '2026-12', 'day': 27, 'no': 30, 'theme': '测试', 'cities': ['测试城', '另一城']}
+        self.current.update(no=30, theme='测试', gallery='https://example.org/gallery')
+        venue = self.current['venues'][0]
+        venue.update(date='2027-01-01', venue='', url='https://example.org/test')
+        self.archive.clear()
+        self.assertEqual(self.stats(self.first)[0], 0)
+        self.assertEqual(self.stats(self.first, date(2027, 1, 1)), (1, 20270101, 0))
+        local = build.city_current(self.city)
+        self.assertIn('2027 年 1 月 1 日', local)
+        self.assertNotIn('12 月 27 日', local)
+        self.assertIn('2027.01.01', build.timeline(ed, '测试城'))
+        self.assertIn('2026.12.27', build.timeline(ed, '另一城'))
+        with patch.object(build, 'local_today', return_value=date(2027, 1, 1)):
+            self.assertIn('datetime="2027-01-01"', build.activity_links(self.city, self.first))
+        self.archive[30] = self.current
+        with patch.object(build, 'CUR', None):
+            self.assertEqual(build.city_dates(ed, '测试城'), ['2027-01-01'])
+            self.assertIn('2027.01.01', build.timeline(ed, '测试城'))
+
+    def test_multi_day_city_displays_both_dates_in_a_single_round(self):
+        ed = {'date': '2026-12', 'day': 27, 'no': 30, 'theme': '测试', 'cities': ['测试城']}
+        self.current.update(no=30, theme='测试', gallery='https://example.org/gallery')
+        a, b = self.current['venues']
+        a.update(venue='东', url='https://example.org/east')
+        b.update(venue='西', city='测试城', date='2026-12-28', url='https://example.org/west')
+        local = build.city_current(self.city)
+        self.assertIn('东 · 12 月 27 日', local)
+        self.assertIn('西 · 12 月 28 日', local)
+        line = build.timeline(ed, '测试城')
+        self.assertEqual(line.count('round-30'), 1)
+        self.assertIn('2026.12.27<br>2026.12.28', line)
+        b['date'] = '2026-12-27'
+        self.assertEqual(build.city_dates(ed, '测试城'), ['2026-12-27'])
+
     def test_no_activity_preserves_input_order(self):
         self.archive.clear()
         self.current['venues'].clear()
