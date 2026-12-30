@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
@@ -255,7 +256,8 @@ for city in cities:
             bad.append(f'{name} {profile[1]} 的场次与举办明细不一致')
     roster = city['organizers']
     known = {alias.casefold() for o in roster for alias in [o['name'], *o.get('aliases', [])]}
-    current_only = {n.casefold() for v in held if v['city'] == name for n in v['organizers']} - known
+    current_only = {n.casefold() for v in held if v['city'] == name for n in v['organizers']
+                    if n not in {ref['name'] for ref in v.get('also_credit', [])}} - known
     want = Counter((o['name'].casefold(), 'city') for o in roster)
     want.update((n, 'venue') for n in current_only)
     if Counter((n.casefold(), role) for _, n, role, _ in listed) != want:
@@ -266,5 +268,7 @@ for city in cities:
 if bad:
     print('\n'.join(bad[:30]))
     sys.exit(1)
+# 复用 Build check 已运行的离线检查，不另开工作流。
+subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/test_organizers.py')], check=True)
 print(f'检查通过：{len(pages)} 页、{sum(len(p.refs) for p in pages.values())} 处引用、'
       f'{len(cities)} 城、{permanent} 位城市组织者、{len(people.people)-permanent} 位仅本期署名、{len(venues)} 个当期会场。')

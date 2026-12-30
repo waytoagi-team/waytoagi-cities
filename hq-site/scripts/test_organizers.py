@@ -66,6 +66,37 @@ class CityOrderTest(TestCase):
         self.current['venues'][0]['organizers'] = ['甲乙']
         self.assertFalse(build.in_current(self.city, self.first))
 
+    def test_archived_cross_city_credit_is_explicit_and_uses_actual_city(self):
+        away = {'city': '另一城', 'organizers': ['乙', '甲']}
+        self.archive[1].update(no=1, theme='测试', venues=[away])
+        self.current['venues'].clear()
+        self.assertEqual(self.stats(self.first)[0], 0)
+        away['also_credit'] = [{'city': '测试城', 'name': '甲'}]
+        self.assertEqual(self.stats(self.first), (1, 20261129, 1))
+        self.assertEqual(self.stats(self.second)[0], 0)
+        self.assertIn('测试 · 另一城', build.activity_links(self.city, self.first))
+        self.assertFalse(build.in_current(self.city, self.first))
+        self.archive[1]['venues'].append({'city': '测试城', 'organizers': ['甲']})
+        self.assertEqual(self.stats(self.first)[0], 2)
+
+    def test_current_cross_city_credit_does_not_create_a_duplicate_or_promote_a_namesake(self):
+        away = {'city': '另一城', 'organizers': ['甲', '来客'],
+                'also_credit': [{'city': '测试城', 'name': '甲'}]}
+        other = {'name': '另一城', 'organizers': []}
+        self.current['venues'] = [away]
+        self.archive.clear()
+        self.assertFalse(build.in_current(self.city, self.first, today=date(2026, 12, 26)))
+        self.assertTrue(build.in_current(self.city, self.first, today=date(2026, 12, 31)))
+        self.assertFalse(build.in_current(other, self.first, today=date(2026, 12, 31)))
+        self.assertEqual(self.stats(self.first)[0], 1)
+        self.assertEqual([p['name'] for p in build.display_roster(other, today=date(2026, 12, 31))], ['来客'])
+        with patch.object(build, 'BY_NAME', {'测试城': self.city}):
+            build.validate_credits(away)
+            for ref in ({'city': '测试城', 'name': '乙'}, {'city': '不存在', 'name': '甲'},
+                        {'city': '测试城', 'name': '来客'}):
+                with self.assertRaises(SystemExit):
+                    build.validate_credits({**away, 'also_credit': [ref]})
+
     def test_no_activity_preserves_input_order(self):
         self.archive.clear()
         self.current['venues'].clear()

@@ -808,6 +808,9 @@
       "organizers": [
         {
           "name": "黄业博（ETC）",
+          "aliases": [
+            "ETC"
+          ],
           "since": "2025-10",
           "honors": [],
           "record": {
@@ -1163,6 +1166,9 @@
       "organizers": [
         {
           "name": "大桥来了",
+          "aliases": [
+            "大桥"
+          ],
           "since": "2026-10",
           "honors": [],
           "record": {
@@ -1525,6 +1531,9 @@
       "organizers": [
         {
           "name": "李超杰",
+          "aliases": [
+            "超杰"
+          ],
           "since": "2026-06",
           "honors": [],
           "record": {

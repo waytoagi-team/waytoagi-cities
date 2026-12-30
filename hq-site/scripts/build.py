@@ -175,12 +175,33 @@ def cur_venues(city):
     return [v for v in CUR['venues'] if v['city'] == city] if CUR else []
 
 
-def in_current(c, o):
-    """只匹配完整称呼或明确列出的别名，避免同姓、短名、跨城同名误认。"""
+def validate_credits(venue):
+    """跨城贡献必须在该场有原始署名，并明确对应到另一座城市的既有人物。"""
+    linked = set()
+    for ref in venue.get('also_credit', []):
+        city, name = ref.get('city'), ref.get('name')
+        require(city != venue['city'] and name in venue['organizers'] and name not in linked and
+                any(p['name'] == name for p in BY_NAME.get(city, {}).get('organizers', [])),
+                f'{venue["city"]} 的跨城贡献未关联到唯一的已公示人物或会场署名')
+        linked.add(name)
+
+
+def venue_credit(venue, city, person, names):
+    """返回会场署名顺序。跨城只认显式关联，不从姓名推断。"""
+    if venue['city'] != city:
+        if not any(ref['city'] == city and ref['name'] == person['name'] for ref in venue.get('also_credit', [])):
+            return None
+        return venue['organizers'].index(person['name'])
+    linked = {ref['name'] for ref in venue.get('also_credit', [])}
+    return next((i for i, name in enumerate(venue['organizers'])
+                 if name not in linked and name.strip().casefold() in names), None)
+
+
+def in_current(c, o, *, today=None):
+    today = today or local_today()
     names = person_names(o)
-    return any(n.casefold() in names for v in cur_venues(c['name']) for n in v['organizers']) or any(
-        ref.get('city') == c['name'] and ref.get('name') == o['name']
-        for v in (CUR or {}).get('venues', []) for ref in v.get('also_credit', []))
+    return any(venue_credit(v, c['name'], o, names) is not None and date_of(v.get('date') or CUR['date']) <= today
+               for v in (CUR or {}).get('venues', []))
 
 
 Q1024 = {}
@@ -391,18 +412,14 @@ def activity_log(c, person, *, today=None):
     records = {}
     detailed = set()
 
-    def remember(day, hosts, key, number, title, href):
-        if day > today:
+    def remember(day, pos, key, number, title, href):
+        if pos is None or day > today:
             return
-        for pos, name in enumerate(hosts):
-            if name.strip().casefold() not in names:
-                continue
-            if number is not None:
-                detailed.add(number)
-            item = (-int(day.strftime('%Y%m%d')), pos, title, href)
-            if key not in records or item[:2] < records[key][:2]:
-                records[key] = item
-            return
+        if number is not None:
+            detailed.add(number)
+        item = (-int(day.strftime('%Y%m%d')), pos, title, href)
+        if key not in records or item[:2] < records[key][:2]:
+            records[key] = item
 
     # 同一活动页跨来源只算一次。归档没有独立链接时，用期号和会场区分同城分场。
     def event_key(url, fallback):
@@ -415,20 +432,24 @@ def activity_log(c, person, *, today=None):
         if not ed:
             continue
         for venue in ed['venues']:
-            if venue['city'] != c['name']:
+            pos = venue_credit(venue, c['name'], person, names)
+            if pos is None:
                 continue
             day = date_of(venue.get('date') or ed['date'])
             number = ed.get('no', ed['date'])
-            key = event_key(venue.get('url'), ('round', number, venue.get('venue', '')))
-            suffix = f' · {venue["venue"]}' if venue.get('venue') else ''
+            key = event_key(venue.get('url'), ('round', number, venue['city'], venue.get('venue', '')))
+            suffix = f' · {venue["city"]}' if venue['city'] != c['name'] else ''
+            if venue.get('venue'):
+                suffix += f' · {venue["venue"]}'
             title = (ed_label(ed) if 'no' in ed and 'theme' in ed else '切磋大会') + suffix
-            remember(day, venue['organizers'], key, number, title, f'../index.html#round-{number}')
+            remember(day, pos, key, number, title, f'../index.html#round-{number}')
     for event in EVENTS:
         if event['city'] != c['name'] or event['kind'] != '组织者':
             continue
         key = event_key(event.get('url'), ('local', event['date'], event.get('title')))
-        remember(date_of(event['date']), event.get('organizers') or [event['host']], key,
-                 event.get('edition'), event.get('title', ''), event.get('url', ''))
+        hosts = event.get('organizers') or [event['host']]
+        pos = next((i for i, host in enumerate(hosts) if host.strip().casefold() in names), None)
+        remember(date_of(event['date']), pos, key, event.get('edition'), event.get('title', ''), event.get('url', ''))
 
     # 早期资料只到期号，不能重复累计明细，也不能从城市参与反推个人举办次数。
     history = set(person.get('history', {}).get('editions', []))
@@ -491,9 +512,10 @@ def display_roster(c, *, today=None):
     for venue in cur_venues(c['name']):
         if date_of(venue.get('date') or CUR['date']) > today:
             continue
+        linked = {ref['name'] for ref in venue.get('also_credit', [])}
         for name in venue['organizers']:
             key = name.strip().casefold()
-            if key in known:
+            if key in known or name in linked:
                 continue
             known.add(key)
             rows.append({'name': name, 'venue_only': True})
@@ -1252,6 +1274,9 @@ def page_join():
 
 
 def build():
+    for ed in [CUR, *ARCHIVES.values()]:
+        for venue in (ed or {}).get('venues', []):
+            validate_credits(venue)
     manifest = json.loads((ROOT / 'assets' / 'logo' / 'source-manifest.json').read_text('utf-8'))
     for logo, source in ((LOGO_FILE, LOGO_SOURCE), (DARK_LOGO, DARK_SOURCE)):
         want = next(v['sha256'] for v in manifest['variants'] if v['file'] == source)
