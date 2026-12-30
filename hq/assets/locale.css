@@ -1,0 +1,113 @@
+/* 语言切换保留共同导航和城市绿。外文页文字允许自然换行。 */
+.international {overflow-wrap:anywhere}
+.international .page-head {padding-bottom:28px}
+.international .page-head h1 {line-height:1.2}
+.international .page-head .lead {max-width:44em}
+.international .inside>.cta-row:first-child {margin-top:0}
+.international .inside>section:first-child {margin-top:0}
+.international .network a,.international .mast .official-login {font-size:15px;padding-inline:8px}
+.international .mast .find {width:40px;padding:0}
+.international .find span {display:none}
+.international .fcols h2 {font-size:18px}
+.international .city-card small {font-size:15px;color:var(--dim)}
+.international .city-card div {gap:0 4px}
+.international .city-card b {line-height:1.3}
+.international .city-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.international .brand-city {font-weight:900}
+.international .next-places a {white-space:normal}
+.international .next-places i {flex-shrink:0}
+.international .next-places b {min-width:0}
+.international .next-places span {flex:1}
+.international .next-places i {margin-left:0}
+.international:lang(ko) {word-break:keep-all}
+.intl-tools {margin:24px 0}
+.intl-tools input[type=search] {width:min(100%,500px);border-color:var(--ink);min-height:48px}
+.intl-tools [data-none] {margin-top:22px}
+.intl-group {margin-top:44px;border-top:2px solid var(--ink);padding-top:28px}
+.intl-group h2 {font-size:clamp(26px,3.2vw,42px);margin-bottom:14px}
+.intl-group>p {max-width:54em;margin:8px 0;font-size:18px}
+.intl-group summary {display:flex;align-items:center;border-block-start:1px solid var(--line);min-height:60px;padding:12px 0;gap:22px}
+.intl-group summary b {font-size:19px}
+.intl-group summary time {font-size:15px;color:var(--dim);min-width:120px}
+.intl-group summary::after {content:"+";margin-left:auto;font-size:22px}
+.intl-group details[open]>summary::after {content:"−"}
+.intl-group summary:hover {text-decoration:underline}
+.intl-links {display:flex;flex-wrap:wrap;gap:0 22px;padding:6px 0 20px}
+.intl-links a {padding:10px 0;text-decoration:underline}
+.intl-venues li,.intl-people li a {display:flex;align-items:baseline;gap:6px 24px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line);line-height:1.5}
+.intl-people b,.intl-venues a {font-size:20px}
+.intl-people span:last-child,.intl-venues span {margin-left:auto;color:var(--dim)}
+.intl-people li a:hover b,.intl-venues a:hover {text-decoration:underline}
+.intl-people li a:hover {text-decoration:none}
+.intl-group .report-gallery {flex-direction:row}
+.intl-group .report-gallery a {min-width:0}
+.policy-row {display:grid;grid-template-columns:minmax(150px,28%) 1fr;gap:24px;padding:24px 0;border-top:1px solid var(--line)}
+.policy-row p {max-width:48em;font-size:18px}
+.more-event {margin-block:24px}
+.international #venues {margin-top:22px}
+@media (max-width:1250px) {
+  .international .mast {gap:2px}
+  .international .network {gap:0}
+  .international .network a,.international .mast .official-login {padding-inline:5px}
+  .international .nav .logo {--logo-w:120px}
+}
+@media (min-width:1001px) and (max-width:1180px) {
+  .international .mast {padding-inline:12px}
+  .international .brand {gap:6px}
+  .international .brand-city {font-size:17px;padding-left:6px}
+  .international .network a {font-size:14px;padding-inline:4px}
+  .international .mast .sky {width:34px}
+  .international .city-nav {gap:14px}
+  .international #top-links {gap:17px}
+}
+@media (max-width:1000px) {
+  .international .city-grid {grid-template-columns:1fr}
+  .international .city-card img {width:clamp(84px,26vw,132px)}
+  .international .mast .menu {width:auto;padding:0 4px}
+  .international .mast .find {width:34px}
+  .international .mast {gap:6px}
+  .international .brand {gap:7px}
+  .international .brand-city {padding-left:7px}
+  .international .next-places a {line-height:1.4;padding-block:14px}
+  .international .next-places b {max-width:40%;font-size:18px}
+  .international .intl-group h2 {font-size:26px}
+  .international .intl-group>p,.policy-row p {font-size:16px}
+}
+@media (max-width:760px) {
+  .policy-row {display:block}
+  .policy-row h3 {margin-bottom:12px}
+  .intl-group {margin-top:30px;padding-top:24px}
+  .intl-group summary {display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+  .intl-group summary time {grid-column:1}
+  .intl-group summary b {grid-column:1}
+  .intl-group summary::after {grid-row:1/3;grid-column:2}
+  .intl-people li a,.intl-venues li {display:block}
+  .intl-people b {margin-right:10px}
+  .intl-people span:last-child,.intl-venues span {display:block;font-size:15px}
+  .intl-tools .chip {padding:6px 10px}
+}
+@media (max-width:470px) {
+  .international .mast {gap:3px}
+  .international .nav .logo {--logo-w:108px}
+  .international .nav .brand-city {font-size:17px}
+  .international .nav .menu {padding:0 1px;gap:5px}
+  .international .language summary {gap:5px;padding:0 3px}
+  .international .city-card b {font-size:18px}
+  .international .city-card div {line-height:1.4}
+  .international .city-card span {margin-top:5px}
+  .international #top-links {font-size:clamp(14px,3.7vw,16px)}
+}
+@media (max-width:380px) {
+  .international .nav .logo {--logo-w:94px}
+  .international .nav .brand-city {font-size:15px;padding-left:5px}
+  .international .nav .brand {gap:5px}
+  .international .mast .find,.international .nav .sky {width:30px}
+  .international .mast .menu {font-size:14px}
+  .international .mast {gap:2px}
+  .international .city-card img {width:76px}
+}
+@media (max-width:350px) {
+  .international .mast {gap:0}
+  .international:lang(ja) .nav .logo {--logo-w:88px}
+  .international #top-links [data-page=join] {padding-inline:7px}
+}

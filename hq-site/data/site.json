@@ -10,11 +10,18 @@
     "event_result": "https://waytoagi.feishu.cn/share/base/shrcni6nciIFab7g76Rcw6fo3Bg"
   },
   "links": {
-    "home": "https://www.waytoagi.com/zh",
+    "home": "https://www.waytoagi.com/",
     "events": "https://events.waytoagi.com",
     "wiki": "https://waytoagi.feishu.cn/wiki/QPe5w5g7UisbEkkow8XcDmOpn8e",
-    "privacy": "https://cities.waytoagi.com/privacy/"
+    "privacy": "https://cities.waytoagi.com/privacy/",
+    "annual": "https://www.waytoagi.com/p/qiecuo-2027/"
   },
   "contact": "城市运营",
-  "forms_public": true
+  "forms_public": true,
+  "next_edition": {
+    "date": "2027-01-24",
+    "title": "一起做个人主页和年终回顾",
+    "url": "https://www.waytoagi.com/p/qiecuo-0124/",
+    "registration": "https://waytoagi.feishu.cn/share/base/shrcnhqF9VNFi8yu2JJeLkiRxqh?prefill_%E6%83%B3%E5%8F%82%E5%8A%A0%E7%9A%84%E5%9C%BA%E6%AC%A1=1%E6%9C%8824%E6%97%A5"
+  }
 }

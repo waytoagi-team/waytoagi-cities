@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja" data-sky="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>都市一覧 · WaytoAGI</title>
+<meta name="description" content="地域を選ぶか都市名を検索して、イベントと主催者を探せます。">
+<link rel="canonical" href="https://cities.waytoagi.com/ja/all/">
+<link rel="alternate" hreflang="zh" href="https://cities.waytoagi.com/all/">
+<link rel="alternate" hreflang="en" href="https://cities.waytoagi.com/en/all/">
+<link rel="alternate" hreflang="ja" href="https://cities.waytoagi.com/ja/all/">
+<link rel="alternate" hreflang="ko" href="https://cities.waytoagi.com/ko/all/">
+<meta property="og:url" content="https://cities.waytoagi.com/ja/all/">
+<meta property="og:title" content="都市一覧 · WaytoAGI">
+<meta property="og:description" content="地域を選ぶか都市名を検索して、イベントと主催者を探せます。">
+<meta name="theme-color" content="#ffffff">
+<script src="../../assets/sky.js"></script>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/locale.css">
+<script src="../../kit/v1.js" data-chrome="none" defer></script>
+<script src="../../assets/locale.js" defer></script>
+</head>
+<body class="international">
+<a href="#main" class="skip">本文へ移動</a>
+<header class="nav">
+  <div class="mast">
+    <div class="brand"><a class="logo" target="_blank" rel="noopener" aria-label="WaytoAGI" href="https://www.waytoagi.com/"><img class="day" src="../../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="317" height="102"><img class="night" src="../../assets/logo/waytoagi-horizontal-en-dark.svg" alt="WaytoAGI" width="317" height="102"></a><a href="../index.html" class="brand-city">都市</a></div>
+    <nav class="network" aria-label="メインナビゲーション"><a href="https://www.waytoagi.com/p/model-archive/ja/" target="_blank" rel="noopener">モデル</a><a href="https://www.waytoagi.com/ja/tools" target="_blank" rel="noopener">ツール</a><a href="https://www.waytoagi.com/ja/about" target="_blank" rel="noopener">概要</a><a href="https://www.waytoagi.com/ja/kb" target="_blank" rel="noopener">ナレッジベース</a><a href="https://www.waytoagi.com/p/spatial/" target="_blank" rel="noopener">空間作品</a><a href="https://events.waytoagi.com/" target="_blank" rel="noopener">イベント</a><a href="../../ja/index.html" aria-current="location">都市</a></nav>
+    <a href="#directory-q" class="find" data-search-open aria-label="都市を探す">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6" stroke-linecap="round"></path></svg>
+      <span>都市を探す</span></a>
+    <details class="language"><summary aria-label="言語 · 日本語">日</summary><div><a href="../../all/index.html" hreflang="zh" lang="zh">中文</a><a href="../../en/all/index.html" hreflang="en" lang="en">English</a><a href="../../ja/all/index.html" hreflang="ja" lang="ja" aria-current="true">日本語</a><a href="../../ko/all/index.html" hreflang="ko" lang="ko">한국어</a></div></details>
+    <button type="button" class="sky" aria-label="夜の表示に切り替える" data-sky-toggle hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.7 10.3 23 12 Q13.7 13.7 12 23 Q10.3 13.7 1 12 Q10.3 10.3 12 1Z" fill="currentColor"/></svg>
+    </button>
+    <a href="https://www.waytoagi.com/login" target="_blank" rel="noopener" class="official-login">ログイン</a>
+    <button type="button" class="menu" aria-label="メニュー" aria-controls="more-panel" aria-expanded="false" hidden>メニュー</button>
+  </div>
+  <div class="city-nav">
+    <nav aria-label="都市ガイド" id="top-links"><a data-page="all" href="../all/index.html" aria-current="page">都市一覧</a><a data-page="people" href="../organizers/index.html">主催者</a><a data-page="edition" href="../index.html#edition">今回</a><a data-page="history" href="../index.html#history">過去の回</a><a data-page="rules" href="../rules/index.html">規約</a><a data-page="join" href="../join/index.html">参加</a></nav>
+    <div id="more-panel">
+      <nav aria-label="メニュー" id="quick-nav"><a href="../join/index.html#signup">地域のグループに参加</a><a href="../join/index.html#organizer">主催者に応募</a><a href="../join/index.html#report">イベントを届け出る</a><a href="../join/index.html#result">開催結果を報告</a><a href="../index.html#venues">今回の会場</a><a href="../index.html#history">過去のイベント</a><a href="../rules/index.html#grade">イベント区分を確認</a><a class="ext" href="https://events.waytoagi.com" target="_blank" rel="noopener" hreflang="zh">イベント一覧 · 中文 <span aria-hidden="true">↗</span></a><a class="tiny-exit" href="https://www.waytoagi.com/ja" target="_blank" rel="noopener">公式サイトへ <span aria-hidden="true">↗</span></a></nav>
+      <nav aria-label="WaytoAGI · メニュー" class="more-network"><a href="https://www.waytoagi.com/p/model-archive/ja/" target="_blank" rel="noopener">モデル</a><a href="https://www.waytoagi.com/ja/tools" target="_blank" rel="noopener">ツール</a><a href="https://www.waytoagi.com/ja/about" target="_blank" rel="noopener">概要</a><a href="https://www.waytoagi.com/ja/kb" target="_blank" rel="noopener">ナレッジベース</a><a href="https://www.waytoagi.com/p/spatial/" target="_blank" rel="noopener">空間作品</a><a href="https://events.waytoagi.com/" target="_blank" rel="noopener">イベント</a><a href="../../ja/index.html" aria-current="location">都市</a><a href="https://www.waytoagi.com/login" target="_blank" rel="noopener" class="official-login">ログイン</a></nav>
+    </div>
+    <a class="main-exit" href="https://www.waytoagi.com/ja" target="_blank" rel="noopener">公式サイトへ <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main"><div class="bread"><a href="../../ja/index.html">ホーム</a><span aria-current="page">都市一覧</span></div>
+<section class="page-head"><div class="wrap"><h1>都市一覧</h1><p class="lead">地域を選ぶか都市名を検索して、イベントと主催者を探せます。</p></div></section>
+<div class="wrap inside"><p class="muted">2026-12-30 時点 · AI切磋大会の開催都市は76都市。同じ回に複数の会場があっても、1都市につき1回と数えます。</p><section data-search-list="region"><div class="intl-tools" hidden>
+        <input type="search" id="directory-q" maxlength="48" placeholder="都市名を入力" aria-label="都市名を入力">
+        <div class="chips" role="group" aria-label="絞り込み"><button class="chip" type="button" data-option="" aria-pressed="true">すべて</button><button class="chip" type="button" data-option="华东" aria-pressed="false">華東</button><button class="chip" type="button" data-option="华北" aria-pressed="false">華北</button><button class="chip" type="button" data-option="华南" aria-pressed="false">華南</button><button class="chip" type="button" data-option="华中" aria-pressed="false">華中</button><button class="chip" type="button" data-option="西南" aria-pressed="false">西南</button><button class="chip" type="button" data-option="西北" aria-pressed="false">西北</button><button class="chip" type="button" data-option="东北" aria-pressed="false">東北</button><button class="chip" type="button" data-option="港澳和海外" aria-pressed="false">香港・マカオ・海外</button></div>
+        <div class="filter-line"><label><input type="checkbox" data-latest> 今回の開催都市</label><span role="status">件数 <b data-total></b></span>
+          <button type="button" class="text-link" data-reset>条件をクリア</button></div>
+        <p data-none hidden>該当する項目がありません。条件を変えてください。 <a class="text-link" href="../join/index.html#signup">地域のグループに参加</a></p>
+        </div><div class="city-grid" data-items><a class="city-card" data-item data-city="北京" data-region="华北"
+                 data-terms="北京 beijing 北京" data-active="1" href="../../beijing/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/beijing/30-1s.webp" width="480" height="360" alt="北京 · 集合写真"><div><b>北京</b><small> · 中文</small><span>29回 · 初開催 2024-04</span></div></a><a class="city-card" data-item data-city="杭州" data-region="华东"
+                 data-terms="杭州 hangzhou 杭州" data-active="1" href="../../hangzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hangzhou/30-1s.webp" width="540" height="360" alt="杭州 · 集合写真"><div><b>杭州</b><small> · 中文</small><span>29回 · 初開催 2024-04</span></div></a><a class="city-card" data-item data-city="深圳" data-region="华南"
+                 data-terms="深圳 shenzhen 深圳" data-active="1" href="../../shenzhen/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/shenzhen/30-1s.webp" width="640" height="360" alt="深圳 · 集合写真"><div><b>深圳</b><small> · 中文</small><span>29回 · 初開催 2024-04</span></div></a><a class="city-card" data-item data-city="长沙" data-region="华中"
+                 data-terms="长沙 changsha 長沙" data-active="1" href="../../changsha/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/changsha/30-1s.webp" width="480" height="360" alt="長沙 · 集合写真"><div><b>長沙</b><small> · 中文</small><span>28回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="上海" data-region="华东"
+                 data-terms="上海 shanghai 上海" data-active="1" href="../../shanghai/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/shanghai/30-1s.webp" width="480" height="360" alt="上海 · 集合写真"><div><b>上海</b><small> · 中文</small><span>28回 · 初開催 2024-04</span></div></a><a class="city-card" data-item data-city="广州" data-region="华南"
+                 data-terms="广州 guangzhou 広州" data-active="0" href="../../guangzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/guangzhou/29-1s.webp" width="532" height="360" alt="広州 · 集合写真"><div><b>広州</b><small> · 中文</small><span>27回 · 初開催 2024-05</span></div></a><a class="city-card" data-item data-city="成都" data-region="西南"
+                 data-terms="成都 chengdu 成都" data-active="1" href="../../chengdu/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/chengdu/30-2s.webp" width="480" height="360" alt="成都 · 制作の様子"><div><b>成都</b><small> · 中文</small><span>26回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="南京" data-region="华东"
+                 data-terms="南京 nanjing 南京" data-active="1" href="../../nanjing/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/nanjing/30-1s.webp" width="540" height="360" alt="南京 · 集合写真"><div><b>南京</b><small> · 中文</small><span>25回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="武汉" data-region="华中"
+                 data-terms="武汉 wuhan 武漢" data-active="0" href="../../wuhan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/wuhan/29-1s.webp" width="540" height="360" alt="武漢 · 集合写真"><div><b>武漢</b><small> · 中文</small><span>25回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="昆明" data-region="西南"
+                 data-terms="昆明 kunming 昆明" data-active="1" href="../../kunming/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/kunming/30-1s.webp" width="480" height="360" alt="昆明 · 集合写真"><div><b>昆明</b><small> · 中文</small><span>24回 · 初開催 2024-07</span></div></a><a class="city-card" data-item data-city="郑州" data-region="华中"
+                 data-terms="郑州 zhengzhou 鄭州" data-active="1" href="../../zhengzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/zhengzhou/30-1s.webp" width="480" height="360" alt="鄭州 · 集合写真"><div><b>鄭州</b><small> · 中文</small><span>24回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="厦门" data-region="华东"
+                 data-terms="厦门 xiamen 厦門" data-active="0" href="../../xiamen/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xiamen/29-1s.webp" width="640" height="360" alt="厦門 · 集合写真"><div><b>厦門</b><small> · 中文</small><span>23回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="重庆" data-region="西南"
+                 data-terms="重庆 chongqing 重慶" data-active="0" href="../../chongqing/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/chongqing/29-1s.webp" width="480" height="360" alt="重慶 · 集合写真"><div><b>重慶</b><small> · 中文</small><span>22回 · 初開催 2024-06</span></div></a><a class="city-card" data-item data-city="西安" data-region="西北"
+                 data-terms="西安 xian 西安" data-active="0" href="../../xian/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xian/29-1s.webp" width="640" height="360" alt="西安 · 集合写真"><div><b>西安</b><small> · 中文</small><span>22回 · 初開催 2024-07</span></div></a><a class="city-card" data-item data-city="福州" data-region="华东"
+                 data-terms="福州 fuzhou 福州" data-active="1" href="../../fuzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/fuzhou/30-1s.webp" width="420" height="360" alt="福州 · 集合写真"><div><b>福州</b><small> · 中文</small><span>20回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="济南" data-region="华东"
+                 data-terms="济南 jinan 済南" data-active="1" href="../../jinan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/jinan/30-1s.webp" width="640" height="360" alt="済南 · 集合写真"><div><b>済南</b><small> · 中文</small><span>20回 · 初開催 2024-08</span></div></a><a class="city-card" data-item data-city="苏州" data-region="华东"
+                 data-terms="苏州 suzhou 蘇州" data-active="1" href="../../suzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/suzhou/30-1s.webp" width="480" height="360" alt="蘇州 · 会場"><div><b>蘇州</b><small> · 中文</small><span>20回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="宁波" data-region="华东"
+                 data-terms="宁波 ningbo 寧波" data-active="1" href="../../ningbo/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/ningbo/30-1s.webp" width="480" height="360" alt="寧波 · 集合写真"><div><b>寧波</b><small> · 中文</small><span>19回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="天津" data-region="华北"
+                 data-terms="天津 tianjin 天津" data-active="0" href="../../tianjin/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/tianjin/29-1s.webp" width="480" height="360" alt="天津 · 集合写真"><div><b>天津</b><small> · 中文</small><span>19回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="太原" data-region="华北"
+                 data-terms="太原 taiyuan 太原" data-active="0" href="../../taiyuan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/taiyuan/21-1s.webp" width="640" height="360" alt="太原 · 集合写真"><div><b>太原</b><small> · 中文</small><span>17回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="常州" data-region="华东"
+                 data-terms="常州 changzhou 常州" data-active="0" href="../../changzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/changzhou/29-1s.webp" width="640" height="360" alt="常州 · 集合写真"><div><b>常州</b><small> · 中文</small><span>16回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="温州" data-region="华东"
+                 data-terms="温州 wenzhou 温州" data-active="1" href="../../wenzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/wenzhou/30-1s.webp" width="640" height="360" alt="温州 · 集合写真"><div><b>温州</b><small> · 中文</small><span>16回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="长春" data-region="东北"
+                 data-terms="长春 changchun 長春" data-active="0" href="../../changchun/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/changchun/29-1s.webp" width="480" height="360" alt="長春 · 集合写真"><div><b>長春</b><small> · 中文</small><span>15回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="慈溪" data-region="华东"
+                 data-terms="慈溪 cixi 慈渓" data-active="0" href="../../cixi/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/cixi/27-1s.webp" width="480" height="360" alt="慈渓 · 集合写真"><div><b>慈渓</b><small> · 中文</small><span>15回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="南昌" data-region="华东"
+                 data-terms="南昌 nanchang 南昌" data-active="0" href="../../nanchang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/nanchang/28-1s.webp" width="636" height="360" alt="南昌 · 集合写真"><div><b>南昌</b><small> · 中文</small><span>15回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="威海" data-region="华东"
+                 data-terms="威海 weihai 威海" data-active="1" href="../../weihai/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/weihai/30-1s.webp" width="540" height="360" alt="威海 · 集合写真"><div><b>威海</b><small> · 中文</small><span>15回 · 初開催 2025-08</span></div></a><a class="city-card" data-item data-city="大理" data-region="西南"
+                 data-terms="大理 dali 大理" data-active="0" href="../../dali/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/dali/11-1s.webp" width="540" height="360" alt="大理 · 集合写真"><div><b>大理</b><small> · 中文</small><span>14回 · 初開催 2024-07</span></div></a><a class="city-card" data-item data-city="东莞" data-region="华南"
+                 data-terms="东莞 dongguan 東莞" data-active="1" href="../../dongguan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/dongguan/30-1s.webp" width="480" height="360" alt="東莞 · 集合写真"><div><b>東莞</b><small> · 中文</small><span>14回 · 初開催 2025-07</span></div></a><a class="city-card" data-item data-city="青岛" data-region="华东"
+                 data-terms="青岛 qingdao 青島" data-active="1" href="../../qingdao/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/qingdao/30-1s.webp" width="639" height="360" alt="青島 · 集合写真"><div><b>青島</b><small> · 中文</small><span>14回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="沈阳" data-region="东北"
+                 data-terms="沈阳 shenyang 瀋陽" data-active="1" href="../../shenyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/shenyang/30-1s.webp" width="480" height="360" alt="瀋陽 · 集合写真"><div><b>瀋陽</b><small> · 中文</small><span>13回 · 初開催 2025-09</span></div></a><a class="city-card" data-item data-city="合肥" data-region="华东"
+                 data-terms="合肥 hefei 合肥" data-active="0" href="../../hefei/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hefei/25-1s.webp" width="480" height="360" alt="合肥 · 集合写真"><div><b>合肥</b><small> · 中文</small><span>12回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="乌鲁木齐" data-region="西北"
+                 data-terms="乌鲁木齐 wulumuqi ウルムチ urumqi" data-active="1" href="../../wulumuqi/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/wulumuqi/30-1s.webp" width="540" height="360" alt="ウルムチ · 集合写真"><div><b>ウルムチ</b><small> · 中文</small><span>12回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="襄阳" data-region="华中"
+                 data-terms="襄阳 xiangyang 襄陽" data-active="0" href="../../xiangyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xiangyang/29-2s.webp" width="480" height="360" alt="襄陽 · 制作の様子"><div><b>襄陽</b><small> · 中文</small><span>12回 · 初開催 2025-09</span></div></a><a class="city-card" data-item data-city="中山" data-region="华南"
+                 data-terms="中山 zhongshan 中山" data-active="0" href="../../zhongshan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/zhongshan/28-1s.webp" width="540" height="360" alt="中山 · 集合写真"><div><b>中山</b><small> · 中文</small><span>11回 · 初開催 2025-07</span></div></a><a class="city-card" data-item data-city="大连" data-region="东北"
+                 data-terms="大连 dalian 大連" data-active="1" href="../../dalian/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/dalian/30-1s.webp" width="540" height="360" alt="大連 · 集合写真"><div><b>大連</b><small> · 中文</small><span>10回 · 初開催 2025-10</span></div></a><a class="city-card" data-item data-city="贵阳" data-region="西南"
+                 data-terms="贵阳 guiyang 貴陽" data-active="0" href="../../guiyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/guiyang/29-1s.webp" width="540" height="360" alt="貴陽 · 集合写真"><div><b>貴陽</b><small> · 中文</small><span>10回 · 初開催 2025-12</span></div></a><a class="city-card" data-item data-city="徐州" data-region="华东"
+                 data-terms="徐州 xuzhou 徐州" data-active="0" href="../../xuzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xuzhou/28-1s.webp" width="480" height="360" alt="徐州 · 集合写真"><div><b>徐州</b><small> · 中文</small><span>10回 · 初開催 2025-04</span></div></a><a class="city-card" data-item data-city="衡水" data-region="华北"
+                 data-terms="衡水 hengshui 衡水" data-active="1" href="../../hengshui/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hengshui/30-1s.webp" width="480" height="360" alt="衡水 · 集合写真"><div><b>衡水</b><small> · 中文</small><span>9回 · 初開催 2026-01</span></div></a><a class="city-card" data-item data-city="石家庄" data-region="华北"
+                 data-terms="石家庄 shijiazhuang 石家荘" data-active="0" href="../../shijiazhuang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/shijiazhuang/26-1s.webp" width="480" height="360" alt="石家荘 · 集合写真"><div><b>石家荘</b><small> · 中文</small><span>9回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="湛江" data-region="华南"
+                 data-terms="湛江 zhanjiang 湛江" data-active="1" href="../../zhanjiang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/zhanjiang/30-1s.webp" width="480" height="360" alt="湛江 · 集合写真"><div><b>湛江</b><small> · 中文</small><span>9回 · 初開催 2026-03</span></div></a><a class="city-card" data-item data-city="佛山" data-region="华南"
+                 data-terms="佛山 foshan 仏山" data-active="1" href="../../foshan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/foshan/30-1s.webp" width="591" height="360" alt="仏山 · 集合写真"><div><b>仏山</b><small> · 中文</small><span>8回 · 初開催 2026-05</span></div></a><a class="city-card" data-item data-city="淮北" data-region="华东"
+                 data-terms="淮北 huaibei 淮北" data-active="0" href="../../huaibei/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/huaibei/21-1s.webp" width="480" height="360" alt="淮北 · 集合写真"><div><b>淮北</b><small> · 中文</small><span>8回 · 初開催 2025-06</span></div></a><a class="city-card" data-item data-city="澳门" data-region="港澳和海外"
+                 data-terms="澳门 macau マカオ aomen macao 澳门特别行政区" data-active="0" href="../macau/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/macau/29-1s.webp" width="480" height="360" alt="マカオ · 集合写真"><div><b>マカオ</b><small></small><span>8回 · 初開催 2024-09</span></div></a><a class="city-card" data-item data-city="台州" data-region="华东"
+                 data-terms="台州 taizhou 台州" data-active="0" href="../../taizhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/taizhou/29-1s.webp" width="480" height="360" alt="台州 · 集合写真"><div><b>台州</b><small> · 中文</small><span>8回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="盐城" data-region="华东"
+                 data-terms="盐城 yancheng 塩城" data-active="0" href="../../yancheng/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/yancheng/26-1s.webp" width="480" height="360" alt="塩城 · 集合写真"><div><b>塩城</b><small> · 中文</small><span>8回 · 初開催 2025-12</span></div></a><a class="city-card" data-item data-city="珠海" data-region="华南"
+                 data-terms="珠海 zhuhai 珠海" data-active="0" href="../../zhuhai/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/zhuhai/27-1s.webp" width="640" height="360" alt="珠海 · 集合写真"><div><b>珠海</b><small> · 中文</small><span>8回 · 初開催 2025-10</span></div></a><a class="city-card" data-item data-city="清迈" data-region="港澳和海外"
+                 data-terms="清迈 chiangmai チェンマイ qingmai" data-active="0" href="../chiangmai/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/chiangmai/27-1s.webp" width="480" height="360" alt="チェンマイ · 集合写真"><div><b>チェンマイ</b><small></small><span>7回 · 初開催 2025-11</span></div></a><a class="city-card" data-item data-city="呼和浩特" data-region="华北"
+                 data-terms="呼和浩特 hohhot フフホト huhehaote" data-active="0" href="../../hohhot/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hohhot/19-1s.webp" width="480" height="360" alt="フフホト · 集合写真"><div><b>フフホト</b><small> · 中文</small><span>7回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="平顶山" data-region="华中"
+                 data-terms="平顶山 pingdingshan 平頂山" data-active="1" href="../../pingdingshan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/pingdingshan/30-1s.webp" width="640" height="334" alt="平頂山 · 制作の様子"><div><b>平頂山</b><small> · 中文</small><span>7回 · 初開催 2026-05</span></div></a><a class="city-card" data-item data-city="无锡" data-region="华东"
+                 data-terms="无锡 wuxi 無錫" data-active="0" href="../../wuxi/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/wuxi/29-1s.webp" width="480" height="360" alt="無錫 · 集合写真"><div><b>無錫</b><small> · 中文</small><span>7回 · 初開催 2026-03</span></div></a><a class="city-card" data-item data-city="雄安" data-region="华北"
+                 data-terms="雄安 xiongan 雄安 xionganxinqu" data-active="1" href="../../xiongan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xiongan/30-1s.webp" width="480" height="360" alt="雄安 · 会場"><div><b>雄安</b><small> · 中文</small><span>7回 · 初開催 2026-01</span></div></a><a class="city-card" data-item data-city="邯郸" data-region="华北"
+                 data-terms="邯郸 handan 邯鄲" data-active="1" href="../../handan/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/handan/30-1s.webp" width="480" height="360" alt="邯鄲 · 集合写真"><div><b>邯鄲</b><small> · 中文</small><span>6回 · 初開催 2025-12</span></div></a><a class="city-card" data-item data-city="湖州" data-region="华东"
+                 data-terms="湖州 huzhou 湖州" data-active="1" href="../../huzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/huzhou/30-1s.webp" width="540" height="360" alt="湖州 · 制作の様子"><div><b>湖州</b><small> · 中文</small><span>6回 · 初開催 2026-01</span></div></a><a class="city-card" data-item data-city="库尔勒" data-region="西北"
+                 data-terms="库尔勒 korla コルラ kuerle" data-active="0" href="../../korla/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/korla/19-1s.webp" width="480" height="360" alt="コルラ · 集合写真"><div><b>コルラ</b><small> · 中文</small><span>6回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="兰州" data-region="西北"
+                 data-terms="兰州 lanzhou 蘭州" data-active="1" href="../../lanzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/lanzhou/30-3s.webp" width="640" height="360" alt="蘭州 · 会場"><div><b>蘭州</b><small> · 中文</small><span>6回 · 初開催 2025-02</span></div></a><a class="city-card" data-item data-city="哈尔滨" data-region="东北"
+                 data-terms="哈尔滨 haerbin ハルビン harbin" data-active="0" href="../../haerbin/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/haerbin/28-1s.webp" width="540" height="360" alt="ハルビン · 集合写真"><div><b>ハルビン</b><small> · 中文</small><span>5回 · 初開催 2026-05</span></div></a><a class="city-card" data-item data-city="临沂" data-region="华东"
+                 data-terms="临沂 linyi 臨沂" data-active="1" href="../../linyi/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/linyi/30-1s.webp" width="480" height="360" alt="臨沂 · 制作の様子"><div><b>臨沂</b><small> · 中文</small><span>5回 · 初開催 2026-07</span></div></a><a class="city-card" data-item data-city="赣州" data-region="华东"
+                 data-terms="赣州 ganzhou 贛州" data-active="0" href="../../ganzhou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/ganzhou/25-1s.webp" width="480" height="360" alt="贛州 · 会場"><div><b>贛州</b><small> · 中文</small><span>4回 · 初開催 2026-04</span></div></a><a class="city-card" data-item data-city="海口" data-region="华南"
+                 data-terms="海口 haikou 海口" data-active="0" href="../../haikou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/haikou/29-1s.webp" width="480" height="360" alt="海口 · 集合写真"><div><b>海口</b><small> · 中文</small><span>4回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="汕头" data-region="华南"
+                 data-terms="汕头 shantou 汕頭" data-active="0" href="../../shantou/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/shantou/21-1s.webp" width="593" height="360" alt="汕頭 · 集合写真"><div><b>汕頭</b><small> · 中文</small><span>4回 · 初開催 2025-12</span></div></a><a class="city-card" data-item data-city="菏泽" data-region="华东"
+                 data-terms="菏泽 heze 菏沢" data-active="0" href="../../heze/index.html">
+                <div><b>菏沢</b><small> · 中文</small><span>3回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="信阳" data-region="华中"
+                 data-terms="信阳 xinyang 信陽" data-active="0" href="../../xinyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/xinyang/28-1s.webp" width="640" height="360" alt="信陽 · 集合写真"><div><b>信陽</b><small> · 中文</small><span>3回 · 初開催 2026-09</span></div></a><a class="city-card" data-item data-city="香港" data-region="港澳和海外"
+                 data-terms="香港 hongkong 香港 xianggang hk 香港特别行政区" data-active="0" href="../hongkong/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hongkong/27-1s.webp" width="640" height="333" alt="香港 · 集合写真"><div><b>香港</b><small></small><span>2回 · 初開催 2026-07</span></div></a><a class="city-card" data-item data-city="南宁" data-region="华南"
+                 data-terms="南宁 nanning 南寧" data-active="1" href="../../nanning/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/nanning/30-1s.webp" width="480" height="360" alt="南寧 · 集合写真"><div><b>南寧</b><small> · 中文</small><span>2回 · 初開催 2026-11</span></div></a><a class="city-card" data-item data-city="濮阳" data-region="华中"
+                 data-terms="濮阳 puyang 濮陽" data-active="0" href="../../puyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/puyang/19-1s.webp" width="480" height="360" alt="濮陽 · 集合写真"><div><b>濮陽</b><small> · 中文</small><span>2回 · 初開催 2025-08</span></div></a><a class="city-card" data-item data-city="日照" data-region="华东"
+                 data-terms="日照 rizhao 日照" data-active="1" href="../../rizhao/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/rizhao/30-1s.webp" width="480" height="360" alt="日照 · 集合写真"><div><b>日照</b><small> · 中文</small><span>2回 · 初開催 2026-11</span></div></a><a class="city-card" data-item data-city="岳阳" data-region="华中"
+                 data-terms="岳阳 yueyang 岳陽" data-active="0" href="../../yueyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/yueyang/13-1s.webp" width="480" height="360" alt="岳陽 · 集合写真"><div><b>岳陽</b><small> · 中文</small><span>2回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="大庆" data-region="东北"
+                 data-terms="大庆 daqing 大庆" data-active="0" href="../../daqing/index.html">
+                <div><b>大庆</b><small> · 中文</small><span>1回 · 初開催 2026-08</span></div></a><a class="city-card" data-item data-city="衡阳" data-region="华中"
+                 data-terms="衡阳 hengyang 衡陽" data-active="0" href="../../hengyang/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/hengyang/11-1s.webp" width="542" height="360" alt="衡陽 · 集合写真"><div><b>衡陽</b><small> · 中文</small><span>1回 · 初開催 2025-03</span></div></a><a class="city-card" data-item data-city="井冈山" data-region="华东"
+                 data-terms="井冈山 jinggangshan 井岡山" data-active="0" href="../../jinggangshan/index.html">
+                <div><b>井岡山</b><small> · 中文</small><span>1回 · 初開催 2026-04</span></div></a><a class="city-card" data-item data-city="金华" data-region="华东"
+                 data-terms="金华 jinhua 金華" data-active="1" href="../../jinhua/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/jinhua/30-1s.webp" width="480" height="360" alt="金華 · 集合写真"><div><b>金華</b><small> · 中文</small><span>1回 · 初開催 2026-12</span></div></a><a class="city-card" data-item data-city="邵阳" data-region="华中"
+                 data-terms="邵阳 shaoyang 邵陽" data-active="0" href="../../shaoyang/index.html">
+                <div><b>邵陽</b><small> · 中文</small><span>1回 · 初開催 2025-05</span></div></a><a class="city-card" data-item data-city="新加坡" data-region="港澳和海外"
+                 data-terms="新加坡 singapore シンガポール xinjiapo" data-active="0" href="../singapore/index.html">
+                <div><b>シンガポール</b><small></small><span>1回 · 初開催 2025-10</span></div></a><a class="city-card" data-item data-city="东京" data-region="港澳和海外"
+                 data-terms="东京 tokyo 東京 dongjing" data-active="0" href="../tokyo/index.html">
+                <img loading="lazy" decoding="async" src="../../assets/photos/tokyo/18-1s.webp" width="640" height="356" alt="東京 · 集合写真"><div><b>東京</b><small></small><span>1回 · 初開催 2025-10</span></div></a><a class="city-card" data-item data-city="宜春" data-region="华东"
+                 data-terms="宜春 yichun 宜春" data-active="0" href="../../yichun/index.html">
+                <div><b>宜春</b><small> · 中文</small><span>1回 · 初開催 2026-01</span></div></a><a class="city-card" data-item data-city="余姚" data-region="华东"
+                 data-terms="余姚 yuyao 余姚" data-active="0" href="../../yuyao/index.html">
+                <div><b>余姚</b><small> · 中文</small><span>1回 · 初開催 2025-06</span></div></a></div></section></div>
+</main>
+<nav class="next-places" aria-label="WaytoAGI"><a href="https://www.waytoagi.com/ja/kb" target="_blank" rel="noopener" style="--stripe:var(--c1)"><b>ナレッジベース</b><span>学習ガイドを読む</span><i aria-hidden="true">↗</i></a><a href="https://events.waytoagi.com/" target="_blank" rel="noopener" style="--stripe:var(--c4)"><b>イベント</b><span>イベントを探す · 中文</span><i aria-hidden="true">↗</i></a><a href="https://www.waytoagi.com/p/spatial/" target="_blank" rel="noopener" style="--stripe:var(--c2)"><b>空間作品</b><span>作品を見る · 中文</span><i aria-hidden="true">↗</i></a><a href="https://www.waytoagi.com/ja/tools" target="_blank" rel="noopener" style="--stripe:var(--c5)"><b>ツール</b><span>ツールを探す</span><i aria-hidden="true">↗</i></a><a href="https://www.waytoagi.com/ja/about" target="_blank" rel="noopener" style="--stripe:var(--c0)"><b>概要</b><span>WaytoAGI を知る</span><i aria-hidden="true">↗</i></a></nav>
+<footer class="foot">
+  <div class="foot-in"><a class="logo" target="_blank" rel="noopener" aria-label="WaytoAGI" href="https://www.waytoagi.com/"><img class="day" src="../../assets/logo/waytoagi-horizontal-en-light.svg" alt="WaytoAGI" width="317" height="102"><img class="night" src="../../assets/logo/waytoagi-horizontal-en-dark.svg" alt="WaytoAGI" width="317" height="102"></a>
+    <div class="fcols"><div><h2>学ぶ</h2><a href="https://www.waytoagi.com/ja/kb" target="_blank" rel="noopener">オープンナレッジベース</a><a href="https://www.waytoagi.com/picks" target="_blank" rel="noopener">厳選記事 · 中文</a><a href="https://www.waytoagi.com/qa" target="_blank" rel="noopener">Q&amp;A · 中文</a><a href="https://www.waytoagi.com/ja/prompts" target="_blank" rel="noopener">プロンプト</a><a href="https://www.waytoagi.com/live" target="_blank" rel="noopener">ライブ共学 · 中文</a><a href="https://daily.waytoagi.com/" target="_blank" rel="noopener">AI学習サイト · 中文</a></div><div><h2>使う</h2><a href="https://www.waytoagi.com/p/model-archive/ja/" target="_blank" rel="noopener">モデルアーカイブ</a><a href="https://www.waytoagi.com/ja/tools" target="_blank" rel="noopener">AIツール</a><a href="https://www.waytoagi.com/ja/agents" target="_blank" rel="noopener">AIエージェント</a><a href="https://aiotwan.com/" target="_blank" rel="noopener">AIハードウェア · 中文</a><a href="https://www.waytoagi.com/p/ai-timeline/" target="_blank" rel="noopener">今年のAI年表 · 中文</a></div><div><h2>加わる</h2><a href="https://events.waytoagi.com/" target="_blank" rel="noopener">イベント · 中文</a><a href="https://events.waytoagi.com/events/map" target="_blank" rel="noopener">イベントマップ · 中文</a><a href="../../ja/index.html">都市 · 中文</a><a href="https://www.waytoagi.com/industry-events" target="_blank" rel="noopener">業界イベント · 中文</a><a href="https://www.waytoagi.com/p/spatial/" target="_blank" rel="noopener">空間作品ギャラリー · 中文</a></div><div><h2>私たち</h2><a href="https://www.waytoagi.com/ja/about" target="_blank" rel="noopener">WaytoAGIについて</a><a href="https://history.waytoagi.com/" target="_blank" rel="noopener">あゆみ · 中文</a><a href="https://www.waytoagi.com/community" target="_blank" rel="noopener">コミュニティに参加 · 中文</a><a href="https://www.waytoagi.com/join" target="_blank" rel="noopener">採用情報 · 中文</a><a href="https://waytoagi.feishu.cn/wiki/Wj77wBWjbi0yUAkyJWdc2TKFnmd" target="_blank" rel="noopener">協業のご相談 · 中文</a><a href="https://brand.waytoagi.com/" target="_blank" rel="noopener">ブランド素材 · 中文</a></div><div><h2>フォロー</h2><a href="https://space.bilibili.com/259768893" target="_blank" rel="noopener">Bilibili · 中文</a><a href="https://www.xiaohongshu.com/user/profile/6457d2e4000000001f030dbe" target="_blank" rel="noopener">小紅書 · 中文</a><a href="https://x.com/WaytoAGI" target="_blank" rel="noopener">X</a></div><div><h2>言語</h2><a href="../../all/index.html" hreflang="zh" lang="zh">中文</a><a href="../../en/all/index.html" hreflang="en" lang="en">English</a><a href="../../ja/all/index.html" hreflang="ja" lang="ja" aria-current="true">日本語</a><a href="../../ko/all/index.html" hreflang="ko" lang="ko">한국어</a></div></div>
+    <div class="footnote"><span>© WaytoAGI</span><a href="https://www.waytoagi.com/ja/terms" target="_blank" rel="noopener">利用規約</a><a href="https://www.waytoagi.com/ja/privacy" target="_blank" rel="noopener">プライバシー</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2023022291号-2</a><a href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">浙公网安备33011002017528</a></div>
+  </div>
+</footer>
+</body></html>
