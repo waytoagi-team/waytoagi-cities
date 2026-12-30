@@ -36,7 +36,10 @@ python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
 3. 联动日期另排的场次放入 `additional`。活动结束并核实后移入 `venues`，另排场次在会场上填写实际 `date`。更新本期及历届的城市、场次、核对日。延后场次不提前计入实绩。移入 `venues` 时保留实际举办日 `date`（YYYY-MM-DD），更新核对日。城市页、本场署名、个人记录和历届查询优先使用实际举办日，未填时沿用全国日期。
 4. 在 `editions.json` 末尾填写本期 `no`、`date`（年月）、`day`（日）、跨日场的 `end_day`、`intro`（活动简介）、`theme`、`n`（已收录的城市数）、`venues_count`、`cities`、`gallery`、`recap`、`as_of`，并设置 `coverage` 为 `recorded`。已核实的新城市同时加入 `cities.json`，原有短地址不改名。
 5. 按需更新 `site.json` 的 `next_edition` 和 `links.annual`，仅使用公开链接。按北京时间过期后自动收起。时区明确的截稿时间使用带 `+08:00` 的时间戳。
-6. 已获准公开的现场原图放在 `assets/photos/YYYYMM/`，使用 WebP，每张不超过 1 MB。填写 `city`、`file`、`caption`、`width`、`height`、`source` 和 `sha256`，保留摄影署名。第 30 期原图取自[全国现场回顾](https://www.waytoagi.com/p/qiecuo-1227/)，构建按源文件摘要核验。
+6. 在 `city_recaps.json` 中按城市短地址、期号补充已公开的楼名与楼层、当日见闻、作品、署名和奖项。更新 `as_of`。场地不明就留空。照片、人名及作品只取已核实授权的公开版本，不带未成年人的身份、同意范围以外的联系资料和报名名单。
+7. `assets/photos/<城市短地址>/` 使用经审核的 WebP 大图和小图。大图长边不超过 1280，小图不超过 640 × 420。每张不超过 1 MB。在 `city_photos.json` 中记录来源版本、原始尺寸、类别与两份文件的 SHA-256，回顾和当期图注均引用图片键。图集只在同一期内翻页。首页选图须来自当期本城，不能将别张照片的摄影署名移到新图上。
+8. 首页和栏目页提供英、日、韩文版。`data/official_links.json` 取自主站公开导航与页尾，`translations.json` 记录官网公开的城市译名、历届标题和五城译文，`locale_ui.json` 维护操作与制度说明。更新时逐项核对第 6、9 期等历史差异。城市页只为有完整译文的城市生成外文详情，其余链接标注「中文」。数字、人员和排序复用同一份城市记录。
+9. 导航和图文样式分别由 `src/chrome.css`、`src/recaps.css` 维护，构建时合并。中文站与外文站共用页面框架、键盘导航及亮暗选择。更新筛选状态时保留现有锚点，检索只在浏览器中进行。
 
 ## 数据与顺序
 
@@ -68,6 +71,6 @@ python3 -m http.server 8173 --bind 127.0.0.1 --directory dist
 
 [WaytoAGI 主站](https://www.waytoagi.com/) 读取首页和全部城市页。首页保留一个 `script[data-city-map]`，`.stats > div` 中的数字与统计标签，`.cr .cr-city a` 中的城市相对链接及 `.cr-names li` 中的本场公开署名。无署名会场不插入占位人名。全部城市页保留 `a.city-card[data-city][data-region]`、`../<slug>/index.html` 以及场次与起始年月格式。
 
-色板、导航高度、字号和断点在 `src/site.css`。昼夜切换读取本机时钟，记住手动选择。两份官方标识的来源和校验见 [Logo 说明](assets/logo/README.md)。首页动态彩带使用本地数据和画布，支持暂停、减少动态效果和离屏停止。正文和导航始终由静态 HTML 提供。
+色板、导航高度、字号和断点在 `src/site.css`。昼夜切换按北京时间判定，记住手动选择。两份官方标识的来源和校验见 [Logo 说明](assets/logo/README.md)。首页动态彩带使用本地数据和画布，支持暂停、减少动态效果和离屏停止。正文和导航始终由静态 HTML 提供。
 
 展示字体取自官网 [Archivo](https://www.waytoagi.com/home-preview/fonts/latin.woff2) 和 [Noto Sans SC](https://www.waytoagi.com/home-preview/fonts/han.woff2) 的页面子集。`cities.woff2` 是 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 同版本 900 字重的补充字形。授权文本随字体保留。后续新字缺失时可由系统中文字体回退，无需在日常构建时下载字体。

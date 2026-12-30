@@ -33,7 +33,7 @@
 .hero-aside b {font-size:18px;font-weight:600;color:var(--ink)}
 .hero-aside:hover {text-decoration:none!important}
 .hero-aside:hover b {text-decoration:underline}
-.motion {position:absolute;bottom:12px;left:12px;font-size:12px;padding:6px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;z-index:2}
+.motion {position:absolute;bottom:12px;left:12px;font-size:14px;min-height:44px;padding:6px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;z-index:2}
 .motion:hover {border-color:var(--ink)}
 
 /* 竖向轨道依次转为通栏标题。 */
@@ -116,10 +116,11 @@
 .actions-list a::after {content:"→";font-size:32px;line-height:1}
 
 
-@media (min-width:1001px) and (max-height:860px) {
-  .hero {--bend:clamp(150px,26vh,216px);min-height:max(calc(100svh - var(--nav)),calc(var(--t) * 6 + 398px))}
-  .hero-body {padding:32px 0 34px}
-  .say h1 {font-size:clamp(56px,min(6.5vw,9.6vh),80px)}
+@media (min-width:1001px) and (max-height:960px) {
+  :root {--t:clamp(34px,5.8svh,56px)}
+  .hero {--arch-top:16px;--bend:clamp(150px,26vh,216px);min-height:calc(100svh - var(--nav))}
+  .hero-body {padding:clamp(16px,3svh,32px) 0 clamp(16px,3svh,32px)}
+  .say h1 {font-size:clamp(56px,min(6.5vw,8.8svh),80px)}
   .say>p {margin-top:12px}
   .say .seek {margin-top:16px}
   .hero-aside {padding-bottom:32px}
@@ -159,7 +160,7 @@
   .ranking,.wall {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:800px) {
-  .hero-body {grid-template-columns:minmax(0,1fr);align-content:start;row-gap:30px}
+  .hero-body {grid-template-columns:minmax(0,1fr);align-content:start;row-gap:30px;padding-bottom:58px}
   .hero-aside {width:100%;padding-bottom:0}
   .hero-aside strong {font-size:42px;margin:0 0 6px}
   .say>p {font-size:16px}
@@ -219,6 +220,19 @@
   .stars {width:28px}
   .ranking a {display:block}
   .ranking span {margin-left:8px}
+}
+/* 小屏仍保留找同城、全部城市和成为组织者三个入口。 */
+@media (min-width:1001px) and (max-height:750px) {
+  :root {--t:clamp(34px,5.5svh,42px)}
+  .hero-body {padding-block:14px}
+  .say h1 {font-size:clamp(52px,8.3svh,62px)}
+}
+@media (max-width:440px) and (max-height:630px) {
+  .hero-body {padding-top:16px}
+  .say h1 {font-size:clamp(32px,10.4vw,40px)}
+  .say>p {font-size:15px;margin-top:10px}
+  .say .seek {margin-top:12px}
+  .say .cta-row {margin-top:10px}
 }
 @media print {
   .arch,.rails,.turn,.plates,.hero-aside {display:none}
@@ -316,6 +330,19 @@
   .city-pick a {font-size:14px}
   .city-info {padding:8px 12px 12px}
   .archive-tools .chip {padding:5px}
+}
+/* 小屏仍保留找同城、全部城市和成为组织者三个入口。 */
+@media (min-width:1001px) and (max-height:750px) {
+  :root {--t:clamp(34px,5.5svh,42px)}
+  .hero-body {padding-block:14px}
+  .say h1 {font-size:clamp(52px,8.3svh,62px)}
+}
+@media (max-width:440px) and (max-height:630px) {
+  .hero-body {padding-top:16px}
+  .say h1 {font-size:clamp(32px,10.4vw,40px)}
+  .say>p {font-size:15px;margin-top:10px}
+  .say .seek {margin-top:12px}
+  .say .cta-row {margin-top:10px}
 }
 @media print {
   .atlas,.archive-tools {display:none}

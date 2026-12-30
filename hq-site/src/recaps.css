@@ -1,0 +1,67 @@
+/* 城市总览只取一张小图。历史分期共用同一个放大查看器。 */
+.city-card {display:flex;gap:16px;align-items:center;padding:18px 0;min-width:0}
+.city-card>div {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.city-card b {font-size:22px}
+.city-card span {flex-basis:100%;font-size:15px;line-height:1.55}
+.city-card img {width:clamp(82px,8vw,132px);height:84px;object-fit:contain;flex-shrink:0;border-radius:6px}
+.city-label {font-size:15px;font-weight:500}
+.city-body .stats {margin-bottom:14px}
+.city-as-of {font-size:15px;color:var(--dim);margin-bottom:32px}
+.local-edition,.report {scroll-margin-block:4px}
+.local-edition.has-photo,.timeline .report-with-photo {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(20px,3vw,52px)}
+.local-edition h2 {font:900 clamp(26px,2.3vw,38px)/1.22 var(--disp);text-wrap:balance}
+.local-credits b {font-size:17px}
+.local-edition .eyebrow {font-size:15px;color:var(--dim)}
+.report-text {margin-top:10px;overflow-wrap:anywhere}
+.timeline .report>div,.local-edition>div {min-width:0;max-width:100%}
+.report-text p,.round-about {font-size:17px;line-height:1.7;margin:8px 0 0;text-wrap:pretty;overflow-wrap:anywhere}
+.report-text .where {color:var(--dim);font-size:15px}
+.timeline li.report {display:block;padding:30px 0}
+.timeline li.report.report-with-photo {display:grid}
+.timeline .report>div>span {display:block;color:var(--dim);font:600 15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.timeline .report h3 {margin-top:6px;line-height:1.35}
+.timeline .report h3 a {display:inline;font:900 22px/1.4 var(--disp)}
+.timeline .text-link {font-size:15px}
+.report-gallery {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.report-gallery .photo {display:block;aspect-ratio:auto;height:auto;width:100%;color:var(--ink);position:relative;background:none;border-radius:6px}
+.report-gallery .photo img {display:block;width:100%;height:auto;max-height:280px;object-fit:contain;object-position:left center}
+.lead-photo .photo img {max-height:400px}
+.report-gallery .text-link {display:inline-flex;min-height:44px;font-size:15px;align-items:center}
+.timeline .local-works li,.local-works li {display:block;border:0;padding:12px 0 0}
+.local-works li b {font-size:17px}
+.local-works li span {display:block;white-space:normal;overflow-wrap:anywhere;color:var(--dim);font-size:15px}
+.local-works li p {margin-top:4px}
+.work-notes {margin-top:8px}
+.work-notes summary {display:inline-flex;min-height:44px;align-items:center;gap:8px;font-weight:600;text-decoration:underline}
+.work-notes summary::after {content:"+"}
+.work-notes[open] summary::after {content:"−"}
+.city-head .cta-row {gap:10px 20px}
+[class].fine,.small,.form-hint,.badges span,.local-edition .eyebrow,.host-log a,.host-log time,.city-body .stats span {font-size:15px}
+.view-home .plates a {background:var(--c);color:#000}
+.view-home .plates a:is(:hover,:focus-visible) {background:var(--c);color:#000;text-decoration:underline!important;outline-color:#000}
+@media (max-width:1180px) {
+  .city-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1000px) {
+  .city-grid {grid-template-columns:1fr}
+  .city-card {gap:18px;padding-block:14px}
+  .city-card img {width:112px;height:75px}
+  .city-card b,.timeline .report h3 a {font-size:20px}
+  .city-as-of {margin-bottom:24px}
+  .report-text p,.round-about {font-size:16px}
+  .local-edition h2 {font-size:26px}
+}
+@media (max-width:760px) {
+  .local-edition.has-photo,.timeline li.report.report-with-photo {display:flex;flex-direction:column;gap:16px}
+  .timeline li.report {padding:24px 0}
+  .report-gallery,.local-edition>div {width:100%}
+  .report-gallery .photo img {max-height:360px;object-position:left center}
+  .city-card img {width:clamp(84px,26vw,132px);height:auto;max-height:94px}
+  .city-card {gap:12px}
+  .city-body>section {padding:28px 0}
+}
+@media (max-width:380px) {
+  .city-card img {width:78px}
+  .city-card {gap:10px}
+  .city-card small {font-size:14px}
+}

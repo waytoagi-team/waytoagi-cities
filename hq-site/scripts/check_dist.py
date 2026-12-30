@@ -1,5 +1,6 @@
 """离线检查总部站：页面、锚点、本地素材、站点地图及主站读取的公开 HTML。"""
 from collections import Counter
+import chrome
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 import json
@@ -45,6 +46,9 @@ class Page(HTMLParser):
         self.canonical = ''
         self.h1 = 0
         self.cards = {}
+        self.lang = ''
+        self.localized_people = []
+        self.language_links = set()
         self.classes = Counter()
         self.images = 0
         self.feed((DIST / path).read_text(encoding='utf-8'))
@@ -52,6 +56,12 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'html':
+            self.lang = attrs.get('lang')
+        if tag == 'li' and 'data-id' in attrs:
+            self.localized_people.append((attrs['data-id'], int(attrs['data-count']), int(attrs['data-recent'])))
+        if tag == 'link' and attrs.get('rel') == 'alternate':
+            self.language_links.add((attrs.get('hreflang'), attrs.get('href')))
         names = (attrs.get('class') or '').split()
         self.classes.update(names)
         if 'id' in attrs:
@@ -148,13 +158,24 @@ current = data('current_edition') if (ROOT / 'data/current_edition.json').exists
 base = data('site')['base_url'].rstrip('/')
 expected = {Path(folder) / 'index.html' for folder in ['', 'all', 'rules', 'join', 'organizers',
                                                        *(c['slug'] for c in cities)]}
+languages = set(chrome.LANGS) - {'zh'}
+expected.update(Path(lang) / slug / 'index.html' for lang in languages for slug in chrome.TRANSLATED)
 pages = {f.relative_to(DIST): Page(f.relative_to(DIST)) for f in DIST.rglob('*.html')}
 if expected != set(pages):
     sys.exit(f'城市与页面不一致，缺失或多余的路径有 {sorted(expected.symmetric_difference(pages))}')
 expected_map = {(c['name'], c['slug'], c['region']) for c in cities}
 urls = set()
 for path, page in pages.items():
-    prefix = '' if path == Path('index.html') else '../'
+    lang = path.parts[0] if path.parts[0] in languages else 'zh'
+    rel = Path(*path.parts[1:]) if lang != 'zh' else path
+    if page.lang != ('zh-CN' if lang == 'zh' else lang):
+        bad.append(f'{path} 页面语言不一致')
+    translated_page = rel.as_posix().removesuffix('index.html')
+    if translated_page in chrome.TRANSLATED:
+        translations = {(k, base + '/' + ('' if k == 'zh' else k + '/') + translated_page) for k in chrome.LANGS}
+        if page.language_links != translations:
+            bad.append(f'{path} 多语种页面关联不完整')
+    prefix = '' if rel == Path('index.html') else '../'
     home = prefix + 'index.html' if prefix else ''
     tabs = [('all', prefix + 'all/index.html'), ('people', prefix + 'organizers/index.html'),
             ('edition', home + ('#edition' if current else '#history'))]
@@ -178,6 +199,20 @@ for path, page in pages.items():
     if page.h1 != 1 or page.canonical != base + '/' + path.as_posix().removesuffix('index.html'):
         bad.append(f'{path} 标题或规范地址有误')
     urls.add(page.canonical)
+    if lang != 'zh':
+        if rel == Path('all/index.html'):
+            for city in cities:
+                slug = city['slug'] + '/'
+                route = ('../' if slug in chrome.TRANSLATED else '../../') + slug + 'index.html'
+                if page.cards.get(city['name']) != (city['region'], route):
+                    bad.append(f'{path} 缺少对应城市页面 {slug}')
+        if rel == Path('organizers/index.html'):
+            cn = pages[rel]
+            if page.localized_people != [(v[3], r[0], r[2]) for v, r in zip(cn.people, cn.rank)]:
+                bad.append(f'{path} 组织者或排序与中文版不一致')
+        if rel == Path('index.html') and any(f'round-{row["no"]}' not in page.ids for row in data('editions')):
+            bad.append(f'{path} 历届回顾有缺漏')
+        continue
     if len(page.maps) != 1:
         bad.append(f'{path} data-city-map 应恰好出现一次')
     else:

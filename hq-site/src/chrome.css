@@ -1,0 +1,152 @@
+/* 官网主导航与城市站快捷操作。固定高度也用于锚点定位。 */
+.nav {position:sticky;top:0;background:var(--bg);z-index:40;white-space:nowrap;height:var(--nav);font-weight:500}
+.mast,.brand,.network,.city-nav,#top-links,.nav a,.nav button,.language summary,.language div {display:flex;align-items:center}
+.mast,.city-nav {padding:0 var(--lane-x)}
+.mast {height:68px;gap:8px;font-size:16px}
+.brand {display:flex;align-items:center;gap:14px;margin-right:auto}
+.brand-city {font:900 20px/1 var(--disp);border-left:1px solid var(--line);padding:3px 0 3px 14px}
+.network {gap:4px}
+.network a,.official-login,.find,.language summary,.sky,.menu {justify-content:center;height:44px;padding:0 12px;border-radius:6px}
+.network [aria-current] {font-weight:700;background:var(--soft)}
+.nav .find {gap:6px}
+.nav .sky {width:44px;padding:0}
+.sky svg {transition:transform .24s}
+.sky:hover svg {transform:rotate(90deg)}
+.language {position:relative}
+.language summary,.nav .menu {gap:8px;font-weight:600}
+.language summary::after,.nav .menu::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.language[open] summary::after,.open .menu::after {transform:translateY(2px) rotate(225deg)}
+.language div {position:absolute;top:100%;right:0;z-index:3;background:var(--bg);padding:6px;flex-direction:column;align-items:stretch;min-width:132px;border-radius:6px;border:1px solid var(--line)}
+.language:not([open]) div {display:none}
+.language a {padding:0 14px;border-radius:6px;min-height:44px}
+.language [aria-current] {font-weight:700;background:var(--soft)}
+.city-nav {height:48px;gap:24px;border-block:1px solid var(--line);font-size:16px}
+#top-links {gap:clamp(18px,2.2vw,44px);margin-right:auto;font-weight:600}
+#top-links a {position:relative;min-height:44px;justify-content:center}
+#top-links a::after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:5px;background:var(--c3);transform:scaleX(0);transition:transform .15s}
+#top-links [aria-current]::after {transform:scaleX(1)}
+#top-links [data-page=join] {padding:0 16px;color:var(--bg);isolation:isolate}
+#top-links [data-page=join]::before {content:"";position:absolute;inset:4px 0;z-index:-1;border-radius:6px;background:var(--ink)}
+#top-links [data-page=join]::after {left:16px;right:16px;bottom:8px;height:2px;background:currentColor}
+#quick-nav a,.main-exit {font-size:15px;color:var(--dim);min-height:44px;gap:5px}
+#quick-nav a:not(.ext),.more-network,.nav .menu {display:none}
+.nav a:focus-visible,.nav button:focus-visible,.language summary:focus-visible {outline-offset:-2px}
+@media (hover:hover) {
+  .nav a:hover:not(.brand-city),.next-places a:hover {text-decoration:none}
+  .network a:hover,.nav :is(.official-login,.find,.sky,.menu):hover,.language :is(summary,a):hover {background:var(--soft)}
+  #top-links a:hover::after {transform:scaleX(1)}
+  #top-links [data-page=join]:hover::before,.btn:hover {background:var(--c3);color:#000}
+  #top-links [data-page=join]:hover,.btn:hover {color:#000;border-color:var(--c3)}
+  .main-exit:hover,#quick-nav a:hover {color:var(--ink);text-decoration:underline}
+}
+/* 目录面包屑和城市绿标题带。左侧色块为同一组连续车道。 */
+body:not(.view-home) main::before {content:"";position:absolute;top:0;bottom:0;left:var(--lane-x);width:calc(6 * var(--lane-w));background:linear-gradient(to right,var(--spectrum));pointer-events:none}
+.bread {display:flex;align-items:center;padding:4px var(--xr) 4px var(--x0);color:var(--dim);font-size:15px;flex-wrap:wrap}
+.bread a {display:flex;align-items:center;min-height:44px}
+.bread a::after {content:"/";padding-inline:12px;color:var(--dim)}
+.bread a:last-of-type + span {color:var(--ink)}
+.page-head>.wrap {margin-right:0;padding-right:var(--xr)}
+.page-head h1 {display:flex;align-items:center;flex-wrap:wrap;gap:4px .24em;position:relative;isolation:isolate;color:#000;font-size:clamp(40px,5.25vw,72px);min-height:116px;line-height:1.15;padding-block:18px;margin:0 calc(-1 * var(--xr)) 24px 0;padding-right:var(--xr)}
+.page-head h1::before {content:"";position:absolute;inset:0 0 0 calc(var(--lane-x) + 3 * var(--lane-w) - var(--x0));background:var(--c3);border-top-left-radius:clamp(42px,5vw,84px);z-index:-1}
+.page-head h1 small {font:600 17px/1.5 var(--sans);margin-left:auto}
+.city-head h1 {font-size:clamp(28px,4vw,44px)}
+.city-head h1 span {font:inherit}
+.page-head .lead {font-size:21px;line-height:1.7}
+.cutoff {font-size:15px;color:var(--dim);margin-top:14px}
+.next-places {display:grid;background:var(--bg)}
+.next-places a {display:flex;align-items:center;gap:18px;color:#000;min-height:54px;padding:6px var(--xr) 6px var(--x0);background:var(--stripe);font-size:17px}
+.next-places b {font:900 22px/1.25 var(--disp)}
+.next-places i {margin-left:auto;font:600 22px/1 var(--sans);transition:transform .2s}
+.next-places a:hover i {transform:translate(3px,-3px)}
+.next-places a:hover b {text-decoration:underline}
+.foot {background:#000;color:#fff;padding:64px var(--xr) 48px}
+.foot-in {max-width:1288px;margin:auto}
+.foot .logo {--logo-w:160px}
+.foot .logo .night {opacity:1}
+.foot .logo .day {opacity:0}
+.fcols {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px;margin:40px 0 52px}
+.fcols h2 {font-size:19px;line-height:1.4;margin-bottom:8px}
+.fcols a {display:block;width:fit-content;padding:7px 0;font-size:16px;line-height:1.6}
+.footnote {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;font-size:15px;border-top:1px solid #2b2c33;padding-top:22px;color:#a2a5b0}
+.footnote span {margin-right:auto}
+.footnote a {min-height:44px;display:flex;align-items:center}
+@media (max-width:1240px) {
+  .mast {gap:4px}
+  .network a,.official-login,.find,.language summary {padding-inline:9px}
+  .brand {gap:10px}
+  .brand-city {padding-left:10px}
+}
+@media (max-width:1180px) {
+  .find span {display:none}
+  .nav .find {width:40px;padding:0}
+  .network a,.mast .official-login {font-size:15px;padding-inline:7px}
+  .nav .logo {--logo-w:120px}
+  .mast {gap:3px}
+  .brand-city {font-size:18px}
+  .fcols {gap:18px}
+}
+@media (max-width:1000px) {
+  .mast,.city-nav {padding:0 16px}
+  .mast {height:58px;gap:7px}
+  .brand {gap:10px}
+  .mast .network,.mast>.official-login,.city-nav>.main-exit,#more-panel {display:none}
+  .nav .menu {display:flex;font-size:15px;padding:0 2px;width:52px}
+  .nav .find,.nav .sky {width:38px}
+  .language summary {padding:0 4px;min-width:40px}
+  .city-nav {height:44px}
+  #top-links {width:100%;justify-content:space-between;gap:0;font-size:clamp(14px,3.85vw,16px)}
+  #top-links a {flex:1 0 auto;padding:0 2px;line-height:1.25}
+  #top-links a::after {bottom:0;left:12%;right:12%}
+  #top-links [data-page=join] {flex:0 0 auto;padding:0 14px;margin-left:4px}
+  #top-links [data-page=join]::before {inset-block:5px}
+  .open #more-panel {display:block;position:absolute;inset:100% 0 auto;max-height:calc(100dvh - var(--nav));overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);background:var(--bg);padding:8px 16px 16px}
+  #quick-nav,.more-network {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  .open #quick-nav a,.more-network a {display:flex;min-height:50px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink);white-space:normal;line-height:1.35;padding:8px 0;justify-content:flex-start;font-size:19px}
+  .more-network {margin-top:12px;border-top:2px solid var(--ink)}
+  .more-network .official-login {border-radius:0}
+  .open #quick-nav .tiny-exit {display:none}
+  .page-head h1 {font-size:clamp(32px,6vw,52px);min-height:84px;margin-bottom:16px;padding-block:12px}
+  .page-head h1::before {border-top-left-radius:28px}
+  .page-head .lead {font-size:18px}
+  .city-head h1 {font-size:clamp(23px,5.6vw,32px)}
+  .next-places a {min-height:46px;font-size:15px;gap:12px}
+  .next-places b {font-size:20px}
+  .foot {padding:40px 24px}
+  .fcols {grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 18px;margin:30px 0}
+}
+@media (max-width:560px) {
+  #top-links [data-page=history] {display:none}
+  #top-links [data-page=join] {padding-inline:9px;margin-left:3px}
+  .mast,.city-nav {padding-inline:12px}
+  .page-head h1 small {width:100%;margin:0;font-size:15px}
+  .fcols {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footnote span {width:100%}
+  .bread a::after {padding-inline:8px}
+  .next-places span {max-width:55%}
+}
+@media (max-width:425px) {
+  #top-links a {padding-inline:1px}
+  #top-links [data-page=join] {padding-inline:7px}
+  .mast {gap:4px}
+  .nav .menu {width:47px}
+  .nav .find,.nav .sky {width:34px}
+  .language summary {min-width:36px}
+}
+@media (max-width:380px) {
+  .mast,.city-nav {padding-inline:8px}
+  .nav .logo {--logo-w:106px}
+  .brand {gap:7px}
+  .brand-city {font-size:16px;padding-left:7px}
+  #top-links [data-page=rules] span {display:none}
+  .open #quick-nav .tiny-exit {display:flex}
+  .open #quick-nav a[href$="#grade"] {display:none}
+}
+@media (max-width:350px) {
+  .mast {gap:2px}
+  .nav .logo {--logo-w:98px}
+  .nav .find,.nav .sky {width:31px}
+  .language summary {min-width:33px}
+  .nav .menu {font-size:14px;width:45px}
+  .open #quick-nav a,.more-network a {font-size:17px}
+}
+@media print {.nav,.next-places,.bread,.foot {display:none}}

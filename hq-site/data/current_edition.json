@@ -280,75 +280,43 @@
   "photos": [
     {
       "city": "乌鲁木齐",
-      "file": "202612/wulumuqi.webp",
-      "caption": "红幕前的创作桌",
-      "width": 1800,
-      "height": 1013,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/02.webp",
-      "sha256": "86dcfdb83bbc4df0ed7f5ef67116ad84a005317d0702c1b6825a3233687a67a4"
+      "photo": "wulumuqi/30-2",
+      "caption": "红幕前的创作桌"
     },
     {
       "city": "上海",
-      "file": "202612/shanghai.webp",
-      "caption": "博华广场的长桌 · 摄影 / 思颖",
-      "width": 1700,
-      "height": 1280,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/25.webp",
-      "sha256": "dce0d3458293db004282d1b1bd560f1bd9e4cef0005deb2cac2967647e6dcd4f"
+      "photo": "shanghai/30-1",
+      "caption": "上海站创作者合影"
     },
     {
       "city": "杭州",
-      "file": "202612/hangzhou.webp",
-      "caption": "17:33，短片放映中",
-      "width": 735,
-      "height": 413,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/26.webp",
-      "sha256": "dcd23436a6a501391018cc2f82f098843103310499173eeaf0ab28d592998756"
+      "photo": "hangzhou/30-2",
+      "caption": "大家围坐在放映屏幕前"
     },
     {
       "city": "威海",
-      "file": "202612/weihai.webp",
-      "caption": "大屏上的夕阳与灯塔",
-      "width": 1700,
-      "height": 1133,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/21.webp",
-      "sha256": "a45cdf3536c27572692185f184ea62a0d0f48d8cae2e3e05d8f7f0320eeb0633"
+      "photo": "weihai/30-1",
+      "caption": "夕阳和灯塔映在合影背后的大屏上"
     },
     {
       "city": "佛山",
-      "file": "202612/foshan.webp",
-      "caption": "三个人，一块屏幕",
-      "width": 1702,
-      "height": 1276,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/08.webp",
-      "sha256": "b962c1c513f0ad107b1ee17fa453e26ed707596bf167403a80aa44398788544b"
+      "photo": "foshan/30-3",
+      "caption": "两排创作者围着长桌剪片"
     },
     {
       "city": "金华",
-      "file": "202612/jinhua.webp",
-      "caption": "举起手牌，留下合影",
-      "width": 1708,
-      "height": 1280,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/12.webp",
-      "sha256": "e8188a87649b66ea62ad2ec1caa12ce792175fe20759b36acd5ec6584f487673"
+      "photo": "jinhua/30-1",
+      "caption": "举起手牌，留下合影"
     },
     {
       "city": "大连",
-      "file": "202612/dalian.webp",
-      "caption": "现场举手提问",
-      "width": 1690,
-      "height": 1127,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/68.webp",
-      "sha256": "d43a7b64030708c5ef443bb78b694cdf70b39bcbf2577dfc716fbdf333ec83e1"
+      "photo": "dalian/30-4",
+      "caption": "围在电脑前一起看片"
     },
     {
       "city": "成都",
-      "file": "202612/chengdu.webp",
-      "caption": "会场里的交流",
-      "width": 1700,
-      "height": 956,
-      "source": "https://qiecuo-1227.w2a.site/assets/photos/37.webp",
-      "sha256": "b2122c49e2f2dee911f8a0d9483717637721c80185cfdeb12c9241365a40d862"
+      "photo": "chengdu/30-1",
+      "caption": "在大屏幕前聊镜头"
     }
   ],
   "registration": {

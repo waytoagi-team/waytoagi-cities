@@ -1,0 +1,734 @@
+{
+  "en": {
+    "cities": {
+      "hangzhou": "Hangzhou",
+      "shanghai": "Shanghai",
+      "nanjing": "Nanjing",
+      "xiamen": "Xiamen",
+      "suzhou": "Suzhou",
+      "jinan": "Jinan",
+      "ningbo": "Ningbo",
+      "fuzhou": "Fuzhou",
+      "wenzhou": "Wenzhou",
+      "nanchang": "Nanchang",
+      "changzhou": "Changzhou",
+      "qingdao": "Qingdao",
+      "cixi": "Cixi",
+      "hefei": "Hefei",
+      "weihai": "Weihai",
+      "xuzhou": "Xuzhou",
+      "huaibei": "Huaibei",
+      "taizhou": "Taizhou",
+      "wuxi": "Wuxi",
+      "yancheng": "Yancheng",
+      "ganzhou": "Ganzhou",
+      "huzhou": "Huzhou",
+      "heze": "Heze",
+      "yichun": "Yichun",
+      "jinggangshan": "Jinggangshan",
+      "yuyao": "Yuyao",
+      "linyi": "Linyi",
+      "beijing": "Beijing",
+      "tianjin": "Tianjin",
+      "taiyuan": "Taiyuan",
+      "shijiazhuang": "Shijiazhuang",
+      "hengshui": "Hengshui",
+      "hohhot": "Hohhot",
+      "xiongan": "Xiong’an",
+      "handan": "Handan",
+      "guangzhou": "Guangzhou",
+      "shenzhen": "Shenzhen",
+      "dongguan": "Dongguan",
+      "zhongshan": "Zhongshan",
+      "zhuhai": "Zhuhai",
+      "zhanjiang": "Zhanjiang",
+      "haikou": "Haikou",
+      "foshan": "Foshan",
+      "shantou": "Shantou",
+      "zhengzhou": "Zhengzhou",
+      "changsha": "Changsha",
+      "wuhan": "Wuhan",
+      "xiangyang": "Xiangyang",
+      "pingdingshan": "Pingdingshan",
+      "puyang": "Puyang",
+      "yueyang": "Yueyang",
+      "shaoyang": "Shaoyang",
+      "xinyang": "Xinyang",
+      "hengyang": "Hengyang",
+      "chengdu": "Chengdu",
+      "kunming": "Kunming",
+      "chongqing": "Chongqing",
+      "dali": "Dali",
+      "guiyang": "Guiyang",
+      "xian": "Xi’an",
+      "wulumuqi": "Ürümqi",
+      "korla": "Korla",
+      "lanzhou": "Lanzhou",
+      "changchun": "Changchun",
+      "shenyang": "Shenyang",
+      "dalian": "Dalian",
+      "haerbin": "Harbin",
+      "chiangmai": "Chiang Mai",
+      "macau": "Macau",
+      "hongkong": "Hong Kong",
+      "tokyo": "Tokyo",
+      "singapore": "Singapore",
+      "jinhua": "Jinhua",
+      "nanning": "Nanning",
+      "rizhao": "Rizhao"
+    },
+    "rounds": {
+      "1": "AI video night",
+      "2": "AI video screening",
+      "3": "AI Showdown",
+      "4": "AI street stalls",
+      "5": "AI street stalls",
+      "6": "Meetups in several cities",
+      "7": "Live show weekend",
+      "8": "GameJam",
+      "9": "Campus edition",
+      "10": "DeepSeek special",
+      "11": "From idea to demo in 2 hours",
+      "12": "Feishu Base workshop",
+      "13": "AI visuals workshop",
+      "14": "AI agents",
+      "15": "One sentence, one film",
+      "16": "AI street stalls",
+      "17": "AI at work: case studies",
+      "18": "Global hackathon",
+      "19": "Wild ideas contest",
+      "20": "Year in review with AI",
+      "21": "AI Lunar New Year fair",
+      "22": "Lobster Street",
+      "23": "Feishu CLI special",
+      "24": "Light builds with Codex",
+      "25": "AI for families",
+      "26": "A day at the museum",
+      "27": "Short film contest",
+      "番外": "Work or not?",
+      "28": "1024 Coding weekend",
+      "29": "Everything is interactive",
+      "30": "VIDEO BATTLE · Model Arena",
+      "hangzhou-show": "Hangzhou live show",
+      "macao": "Hong Kong and Macao · ClawCon Macao"
+    },
+    "regions": {
+      "华东": "East China",
+      "华北": "North China",
+      "华南": "South China",
+      "华中": "Central China",
+      "西南": "Southwest China",
+      "西北": "Northwest China",
+      "东北": "Northeast China",
+      "港澳和海外": "Hong Kong, Macao and overseas"
+    },
+    "kinds": {
+      "g": "group photo",
+      "t": "on stage",
+      "w": "building together",
+      "c": "talking it over",
+      "v": "watching the demos",
+      "b": "booths and demos",
+      "e": "the venue"
+    },
+    "recaps": {
+      "tokyo": {
+        "18": {
+          "venues": [
+            "ByteDance office, Shibuya Hikarie"
+          ],
+          "moments": [
+            "65 developers formed 31 teams and built product prototypes in three hours in Shibuya.",
+            "No judges scored the first round. Participants visited each other’s booths and voted with red and blue stickers.",
+            "Six teams pitched for three minutes each in the final. The audience voted with yellow stickers, counted on the spot.",
+            "Talks covered starting an AI company in Japan, prototyping with vibe coding, building agents, long-term memory for agents and the return on AI projects."
+          ],
+          "works": [
+            {
+              "title": "FaceQuest",
+              "description": "A face-yoga game. Pull different expressions to beat monsters generated on the fly.",
+              "author": "Kevin, Riko",
+              "award": "1st prize"
+            },
+            {
+              "title": "MinervaMode",
+              "description": "A support platform that turns Japan’s immigration paperwork into clear visual steps.",
+              "award": "2nd prize"
+            },
+            {
+              "title": "Confucius",
+              "description": "A project to build a new kind of AI platform.",
+              "award": "3rd prize (tie)"
+            },
+            {
+              "title": "Skill Freaks",
+              "description": "A task manager that uses AI to help you get through your list.",
+              "award": "3rd prize (tie)"
+            }
+          ]
+        }
+      },
+      "singapore": {
+        "18": {
+          "venues": [
+            "Mohamed Sultan Road"
+          ]
+        }
+      },
+      "chiangmai": {
+        "26": {
+          "venues": [
+            "CMI STUDIO"
+          ]
+        },
+        "27": {
+          "venues": [
+            "Chumphu, Saraphi District, Chiang Mai"
+          ]
+        }
+      },
+      "hongkong": {
+        "26": {
+          "venues": [
+            "Tsi Ku Chai gallery, Central"
+          ]
+        },
+        "27": {
+          "venues": [
+            "Tsi Ku Chai gallery, Central"
+          ]
+        }
+      },
+      "macau": {
+        "14": {
+          "venues": [
+            "Faculty of Science and Technology (E11), University of Macau"
+          ]
+        },
+        "15": {
+          "venues": [
+            "E6, University of Macau"
+          ]
+        },
+        "24": {
+          "venues": [
+            "Cotai Expo, The Venetian Macao"
+          ],
+          "moments": [
+            "Hong Kong and Macao opened a day before the other cities, on May 30 at BEYOND Expo."
+          ]
+        },
+        "27": {
+          "venues": [
+            "Cheong Kun Lun College library, University of Macau"
+          ]
+        },
+        "29": {
+          "venues": [
+            "Cheong Kun Lun College library, University of Macau"
+          ]
+        }
+      }
+    },
+    "intro": {
+      "14": "Build an AI agent on a chosen theme, alone or in a team, then get five minutes to show it.",
+      "15": "Turn one sentence into a short video with Nano AI. Each city picked its top three at the demo.",
+      "18": "A one-day AI app hackathon with no set theme. Build alone or in teams of two to four, then pitch.",
+      "19": "Three hours to make a personal homepage or an AI idea site with Miaoda and other tools, then demo.",
+      "20": "Guests gave 20-minute talks, and the audience took 5-minute open-mic slots to share a year of AI practice.",
+      "22": "A street-style OpenClaw day: install it, set up your own AI assistant and compare notes.",
+      "24": "Build an AI product with Codex in 90 minutes, then show it at a maker market. Sticky-note votes decide four city awards.",
+      "26": "Use AI to make web pages, videos, agents or 3D pieces about local museums and artifacts.",
+      "27": "Make a 30–60 second opening for an AI short drama in 90 minutes and enter it online.",
+      "29": "Cities built interactive work with AI coding in two tracks: interactive media and interactive games."
+    }
+  },
+  "ja": {
+    "cities": {
+      "hangzhou": "杭州",
+      "shanghai": "上海",
+      "nanjing": "南京",
+      "xiamen": "厦門",
+      "suzhou": "蘇州",
+      "jinan": "済南",
+      "ningbo": "寧波",
+      "fuzhou": "福州",
+      "wenzhou": "温州",
+      "nanchang": "南昌",
+      "changzhou": "常州",
+      "qingdao": "青島",
+      "cixi": "慈渓",
+      "hefei": "合肥",
+      "weihai": "威海",
+      "xuzhou": "徐州",
+      "huaibei": "淮北",
+      "taizhou": "台州",
+      "wuxi": "無錫",
+      "yancheng": "塩城",
+      "ganzhou": "贛州",
+      "huzhou": "湖州",
+      "heze": "菏沢",
+      "yichun": "宜春",
+      "jinggangshan": "井岡山",
+      "yuyao": "余姚",
+      "linyi": "臨沂",
+      "beijing": "北京",
+      "tianjin": "天津",
+      "taiyuan": "太原",
+      "shijiazhuang": "石家荘",
+      "hengshui": "衡水",
+      "hohhot": "フフホト",
+      "xiongan": "雄安",
+      "handan": "邯鄲",
+      "guangzhou": "広州",
+      "shenzhen": "深圳",
+      "dongguan": "東莞",
+      "zhongshan": "中山",
+      "zhuhai": "珠海",
+      "zhanjiang": "湛江",
+      "haikou": "海口",
+      "foshan": "仏山",
+      "shantou": "汕頭",
+      "zhengzhou": "鄭州",
+      "changsha": "長沙",
+      "wuhan": "武漢",
+      "xiangyang": "襄陽",
+      "pingdingshan": "平頂山",
+      "puyang": "濮陽",
+      "yueyang": "岳陽",
+      "shaoyang": "邵陽",
+      "xinyang": "信陽",
+      "hengyang": "衡陽",
+      "chengdu": "成都",
+      "kunming": "昆明",
+      "chongqing": "重慶",
+      "dali": "大理",
+      "guiyang": "貴陽",
+      "xian": "西安",
+      "wulumuqi": "ウルムチ",
+      "korla": "コルラ",
+      "lanzhou": "蘭州",
+      "changchun": "長春",
+      "shenyang": "瀋陽",
+      "dalian": "大連",
+      "haerbin": "ハルビン",
+      "chiangmai": "チェンマイ",
+      "macau": "マカオ",
+      "hongkong": "香港",
+      "tokyo": "東京",
+      "singapore": "シンガポール",
+      "jinhua": "金華",
+      "nanning": "南寧",
+      "rizhao": "日照"
+    },
+    "rounds": {
+      "1": "AI動画の切磋",
+      "2": "AI動画の上映と交流",
+      "3": "AI切磋大会",
+      "4": "AIの屋台",
+      "5": "AIの屋台",
+      "6": "各都市での切磋",
+      "7": "オフラインの祭典",
+      "8": "GameJam",
+      "9": "キャンパス版",
+      "10": "DeepSeek特集",
+      "11": "2時間でアイデアを形に",
+      "12": "飛書Baseワークショップ",
+      "13": "AIビジュアルワークショップ",
+      "14": "AIエージェント特集",
+      "15": "一文から映像を作る",
+      "16": "AIの屋台",
+      "17": "AI×業界の事例",
+      "18": "グローバルハッカソン",
+      "19": "AIひらめきコンテスト",
+      "20": "AIで1年を振り返る",
+      "21": "AI年貨市",
+      "22": "ロブスター街区",
+      "23": "飛書CLI特集",
+      "24": "Codexものづくり",
+      "25": "親子でAI",
+      "26": "博物館のふしぎな一日",
+      "27": "ショート動画コンテスト",
+      "番外": "Workする？しない？",
+      "28": "1024 コーディング週末",
+      "29": "すべてがインタラクティブに",
+      "30": "VIDEO BATTLE · 動画モデル対決",
+      "hangzhou-show": "杭州オフラインショー",
+      "macao": "香港・マカオ会場 · ClawCon Macao"
+    },
+    "regions": {
+      "华东": "華東",
+      "华北": "華北",
+      "华南": "華南",
+      "华中": "華中",
+      "西南": "西南",
+      "西北": "西北",
+      "东北": "東北",
+      "港澳和海外": "香港・マカオ・海外"
+    },
+    "kinds": {
+      "g": "集合写真",
+      "t": "発表の様子",
+      "w": "制作の様子",
+      "c": "話し合い",
+      "v": "作品の上映",
+      "b": "展示ブース",
+      "e": "会場"
+    },
+    "recaps": {
+      "tokyo": {
+        "18": {
+          "venues": [
+            "渋谷ヒカリエ ByteDanceオフィス"
+          ],
+          "moments": [
+            "65人の開発者が31チームに分かれ、渋谷で3時間かけて試作品を作りました。",
+            "予選に審査員はいません。参加者がお互いのブースを回り、赤と青のシールで投票しました。",
+            "決勝は6チームが3分ずつ発表。観客が黄色いシールで投票し、その場で集計しました。",
+            "講演のテーマは、日本でのAI起業、バイブコーディングでの試作、エージェント開発、長期記憶、AIプロジェクトの投資対効果などでした。"
+          ],
+          "works": [
+            {
+              "title": "FaceQuest",
+              "description": "顔ヨガのゲーム。いろいろな表情を作って、その場で生成されるモンスターを倒します。",
+              "author": "Kevin、Riko",
+              "award": "1等賞"
+            },
+            {
+              "title": "MinervaMode",
+              "description": "複雑な日本の移住手続きを、図でわかりやすい手順に分けて見せる支援サービスです。",
+              "award": "2等賞"
+            },
+            {
+              "title": "Confucius",
+              "description": "AI技術で新しいプラットフォームを作るプロジェクトです。",
+              "award": "3等賞（同順位）"
+            },
+            {
+              "title": "Skill Freaks",
+              "description": "手元のタスクを効率よく進められるように、AIが手伝うタスク管理ツールです。",
+              "award": "3等賞（同順位）"
+            }
+          ]
+        }
+      },
+      "singapore": {
+        "18": {
+          "venues": [
+            "Mohamed Sultan Road"
+          ]
+        }
+      },
+      "chiangmai": {
+        "26": {
+          "venues": [
+            "CMI STUDIO"
+          ]
+        },
+        "27": {
+          "venues": [
+            "チェンマイ県サーラピー郡チョムプー"
+          ]
+        }
+      },
+      "hongkong": {
+        "26": {
+          "venues": [
+            "中環 集古齋ギャラリー"
+          ]
+        },
+        "27": {
+          "venues": [
+            "中環 集古齋ギャラリー"
+          ]
+        }
+      },
+      "macau": {
+        "14": {
+          "venues": [
+            "マカオ大学 科技学院 E11"
+          ]
+        },
+        "15": {
+          "venues": [
+            "マカオ大学 E6"
+          ]
+        },
+        "24": {
+          "venues": [
+            "ベネチアン・マカオ コタイエキスポ"
+          ],
+          "moments": [
+            "香港・マカオ会場はほかの都市より1日早く、5月30日にBEYOND Expoの会場で始まりました。"
+          ]
+        },
+        "27": {
+          "venues": [
+            "マカオ大学 張崑崙書院 図書館"
+          ]
+        },
+        "29": {
+          "venues": [
+            "マカオ大学 張崑崙書院 図書館"
+          ]
+        }
+      }
+    },
+    "intro": {
+      "14": "個人またはチームで、選んだテーマのAIエージェントをその場で作り、5分ずつ発表しました。",
+      "15": "Nano AIに一文を入力して短い動画を作り、各都市で上位3作品を選びました。",
+      "18": "テーマ自由の1日ハッカソン。個人または2〜4人のチームでAIアプリを作り、発表と審査を行いました。",
+      "19": "Miaodaなどを使い、3時間で個人ホームページやAIのアイデアサイトを作って発表しました。",
+      "20": "ゲストが20分ずつ講演し、参加者も5分のオープンマイクで1年間のAI活用を話しました。",
+      "22": "OpenClawをテーマにした体験イベント。その場でインストールし、自分のAIアシスタントを設定しました。",
+      "24": "90分でCodexを使ってAIプロダクトを作り、展示会で披露。付箋の投票で各都市の4つの賞を決めました。",
+      "26": "地元の博物館や文化財をテーマに、AIでウェブページ、動画、エージェント、3D展示を作りました。",
+      "27": "90分で30〜60秒のAIショートドラマの冒頭を作り、公式サイトから応募しました。",
+      "29": "各都市がAIコーディングでインタラクティブ作品を作りました。映像・コンテンツとゲームの2部門です。"
+    }
+  },
+  "ko": {
+    "cities": {
+      "hangzhou": "항저우",
+      "shanghai": "상하이",
+      "nanjing": "난징",
+      "xiamen": "샤먼",
+      "suzhou": "쑤저우",
+      "jinan": "지난",
+      "ningbo": "닝보",
+      "fuzhou": "푸저우",
+      "wenzhou": "원저우",
+      "nanchang": "난창",
+      "changzhou": "창저우",
+      "qingdao": "칭다오",
+      "cixi": "츠시",
+      "hefei": "허페이",
+      "weihai": "웨이하이",
+      "xuzhou": "쉬저우",
+      "huaibei": "화이베이",
+      "taizhou": "타이저우",
+      "wuxi": "우시",
+      "yancheng": "옌청",
+      "ganzhou": "간저우",
+      "huzhou": "후저우",
+      "heze": "허쩌",
+      "yichun": "이춘",
+      "jinggangshan": "징강산",
+      "yuyao": "위야오",
+      "linyi": "린이",
+      "beijing": "베이징",
+      "tianjin": "톈진",
+      "taiyuan": "타이위안",
+      "shijiazhuang": "스자좡",
+      "hengshui": "헝수이",
+      "hohhot": "후허하오터",
+      "xiongan": "슝안",
+      "handan": "한단",
+      "guangzhou": "광저우",
+      "shenzhen": "선전",
+      "dongguan": "둥관",
+      "zhongshan": "중산",
+      "zhuhai": "주하이",
+      "zhanjiang": "잔장",
+      "haikou": "하이커우",
+      "foshan": "포산",
+      "shantou": "산터우",
+      "zhengzhou": "정저우",
+      "changsha": "창사",
+      "wuhan": "우한",
+      "xiangyang": "샹양",
+      "pingdingshan": "핑딩산",
+      "puyang": "푸양",
+      "yueyang": "웨양",
+      "shaoyang": "사오양",
+      "xinyang": "신양",
+      "hengyang": "헝양",
+      "chengdu": "청두",
+      "kunming": "쿤밍",
+      "chongqing": "충칭",
+      "dali": "다리",
+      "guiyang": "구이양",
+      "xian": "시안",
+      "wulumuqi": "우루무치",
+      "korla": "쿠얼러",
+      "lanzhou": "란저우",
+      "changchun": "창춘",
+      "shenyang": "선양",
+      "dalian": "다롄",
+      "haerbin": "하얼빈",
+      "chiangmai": "치앙마이",
+      "macau": "마카오",
+      "hongkong": "홍콩",
+      "tokyo": "도쿄",
+      "singapore": "싱가포르",
+      "jinhua": "진화",
+      "nanning": "난닝",
+      "rizhao": "르자오"
+    },
+    "rounds": {
+      "1": "AI 영상 교류",
+      "2": "AI 영상 상영회",
+      "3": "AI Showdown",
+      "4": "AI 노점",
+      "5": "AI 노점",
+      "6": "여러 도시 오프라인 모임",
+      "7": "오프라인 쇼",
+      "8": "GameJam",
+      "9": "캠퍼스 편",
+      "10": "DeepSeek 특집",
+      "11": "2시간 만에 아이디어 만들기",
+      "12": "Feishu Base 워크숍",
+      "13": "AI 비주얼 워크숍",
+      "14": "AI 에이전트 특집",
+      "15": "한 문장으로 영상 만들기",
+      "16": "AI 노점",
+      "17": "AI와 산업 사례",
+      "18": "글로벌 해커톤",
+      "19": "AI 기발한 아이디어 대회",
+      "20": "AI로 한 해 돌아보기",
+      "21": "AI 설맞이 장터",
+      "22": "랍스터 거리",
+      "23": "Feishu CLI 특집",
+      "24": "Codex 가벼운 제작",
+      "25": "가족과 함께하는 AI",
+      "26": "박물관의 신기한 하루",
+      "27": "숏폼 영상 대회",
+      "番外": "Work or Not",
+      "28": "1024 코딩 주말",
+      "29": "모든 것과 상호작용",
+      "30": "VIDEO BATTLE · 영상 모델 대결",
+      "hangzhou-show": "항저우 오프라인 쇼",
+      "macao": "홍콩·마카오 행사 · ClawCon Macao"
+    },
+    "regions": {
+      "华东": "화동",
+      "华北": "화북",
+      "华南": "화남",
+      "华中": "화중",
+      "西南": "서남",
+      "西北": "서북",
+      "东北": "동북",
+      "港澳和海外": "홍콩·마카오 및 해외"
+    },
+    "kinds": {
+      "g": "단체 사진",
+      "t": "발표",
+      "w": "함께 만드는 모습",
+      "c": "이야기 나누기",
+      "v": "작품 감상",
+      "b": "부스와 시연",
+      "e": "행사장"
+    },
+    "recaps": {
+      "tokyo": {
+        "18": {
+          "venues": [
+            "시부야 히카리에 ByteDance 사무실"
+          ],
+          "moments": [
+            "개발자 65명이 31개 팀을 이뤄 시부야에서 세 시간 만에 시제품을 만들었어요.",
+            "예선에는 심사위원이 없었어요. 참가자들이 서로의 부스를 돌며 빨간색과 파란색 스티커로 투표했어요.",
+            "결선에서는 여섯 팀이 3분씩 발표했어요. 관객이 노란 스티커로 투표하고 그 자리에서 집계했어요.",
+            "강연 주제는 일본에서의 AI 창업, 바이브 코딩으로 시제품 만들기, 에이전트 개발, 장기 기억, AI 프로젝트의 투자 효과였어요."
+          ],
+          "works": [
+            {
+              "title": "FaceQuest",
+              "description": "얼굴 요가 게임이에요. 표정을 바꿔 가며 실시간으로 생성되는 몬스터를 물리쳐요.",
+              "author": "Kevin, Riko",
+              "award": "1등상"
+            },
+            {
+              "title": "MinervaMode",
+              "description": "복잡한 일본 이민 절차를 그림으로 알기 쉽게 나눠 보여 주는 지원 서비스예요.",
+              "award": "2등상"
+            },
+            {
+              "title": "Confucius",
+              "description": "AI 기술로 새로운 플랫폼을 만드는 프로젝트예요.",
+              "award": "3등상(공동)"
+            },
+            {
+              "title": "Skill Freaks",
+              "description": "할 일을 더 효율적으로 처리하도록 AI가 돕는 작업 관리 도구예요.",
+              "award": "3등상(공동)"
+            }
+          ]
+        }
+      },
+      "singapore": {
+        "18": {
+          "venues": [
+            "Mohamed Sultan Road"
+          ]
+        }
+      },
+      "chiangmai": {
+        "26": {
+          "venues": [
+            "CMI STUDIO"
+          ]
+        },
+        "27": {
+          "venues": [
+            "치앙마이주 사라피군 춤푸"
+          ]
+        }
+      },
+      "hongkong": {
+        "26": {
+          "venues": [
+            "센트럴 집고재 갤러리"
+          ]
+        },
+        "27": {
+          "venues": [
+            "센트럴 집고재 갤러리"
+          ]
+        }
+      },
+      "macau": {
+        "14": {
+          "venues": [
+            "마카오대학교 과학기술학부 E11"
+          ]
+        },
+        "15": {
+          "venues": [
+            "마카오대학교 E6"
+          ]
+        },
+        "24": {
+          "venues": [
+            "베네시안 마카오 코타이 엑스포"
+          ],
+          "moments": [
+            "홍콩·마카오 행사는 다른 도시보다 하루 먼저, 5월 30일 BEYOND Expo 현장에서 열렸어요."
+          ]
+        },
+        "27": {
+          "venues": [
+            "마카오대학교 장쿤룬 칼리지 도서관"
+          ]
+        },
+        "29": {
+          "venues": [
+            "마카오대학교 장쿤룬 칼리지 도서관"
+          ]
+        }
+      }
+    },
+    "intro": {
+      "14": "혼자 또는 팀으로 고른 주제의 AI 에이전트를 만들고 5분씩 발표했어요.",
+      "15": "Nano AI에 한 문장을 넣어 짧은 영상을 만들고, 도시마다 상위 세 작품을 뽑았어요.",
+      "18": "주제가 자유로운 하루짜리 해커톤이에요. 혼자 또는 2~4명이 AI 앱을 만들고 발표했어요.",
+      "19": "Miaoda 같은 도구로 세 시간 동안 개인 홈페이지나 AI 아이디어 사이트를 만들고 발표했어요.",
+      "20": "게스트가 20분씩 강연하고, 참가자도 5분씩 한 해 동안 AI를 쓴 경험을 나눴어요.",
+      "22": "OpenClaw를 주제로 한 체험 행사예요. 현장에서 설치하고 나만의 AI 비서를 설정했어요.",
+      "24": "90분 동안 Codex로 AI 제품을 만들고 전시했어요. 포스트잇 투표로 도시마다 네 가지 상을 정했어요.",
+      "26": "지역 박물관과 문화재를 주제로 AI로 웹페이지, 영상, 에이전트, 3D 작품을 만들었어요.",
+      "27": "90분 동안 30~60초짜리 AI 숏드라마 도입부를 만들어 공식 사이트에 출품했어요.",
+      "29": "여러 도시가 AI 코딩으로 인터랙티브 작품을 만들었어요. 영상·콘텐츠와 게임 두 부문이에요."
+    }
+  }
+}

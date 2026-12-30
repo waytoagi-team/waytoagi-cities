@@ -16,7 +16,7 @@
   var sky;
   try { sky = localStorage.getItem('waytoagi-cities-sky'); } catch (_) {}
   if (sky !== 'day' && sky !== 'night') {
-    var hour = new Date().getHours();
+    var hour = new Date(Date.now() + 8 * 3600000).getUTCHours();
     sky = hour < 6 || hour >= 18 ? 'night' : 'day';
   }
   document.documentElement.dataset.sky = sky;

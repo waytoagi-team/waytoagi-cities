@@ -1,0 +1,889 @@
+{
+  "locales": {
+    "zh": {
+      "name": "中文",
+      "short": "中",
+      "homeHint": "首页",
+      "home": "https://www.waytoagi.com/",
+      "terms": "https://www.waytoagi.com/terms",
+      "privacy": "https://www.waytoagi.com/privacy",
+      "copy": {
+        "brand": "WaytoAGI",
+        "skip": "跳到正文",
+        "main": "主导航",
+        "login": "登录",
+        "find": "搜索",
+        "menu": "菜单",
+        "close": "收起",
+        "language": "语言",
+        "toDay": "切到白天",
+        "toNight": "切到夜晚",
+        "org": "通往 AGI 之路",
+        "terms": "使用须知",
+        "privacy": "隐私政策"
+      },
+      "nav": [
+        {
+          "key": "kb",
+          "href": "https://www.waytoagi.com/kb",
+          "label": "知识库",
+          "lang": ""
+        },
+        {
+          "key": "ma",
+          "href": "https://www.waytoagi.com/p/model-archive/",
+          "label": "模型档案",
+          "lang": ""
+        },
+        {
+          "key": "sp",
+          "href": "https://www.waytoagi.com/p/spatial/",
+          "label": "空间作品馆",
+          "lang": ""
+        },
+        {
+          "key": "tl",
+          "href": "https://www.waytoagi.com/tools",
+          "label": "工具",
+          "lang": ""
+        },
+        {
+          "key": "ev",
+          "href": "https://events.waytoagi.com/",
+          "label": "活动",
+          "lang": ""
+        },
+        {
+          "key": "ct",
+          "href": "https://cities.waytoagi.com/",
+          "label": "城市",
+          "lang": ""
+        },
+        {
+          "key": "ab",
+          "href": "https://www.waytoagi.com/about",
+          "label": "关于",
+          "lang": ""
+        }
+      ],
+      "footer": [
+        {
+          "title": "学",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/kb",
+              "label": "开源知识库",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/picks",
+              "label": "内容精选",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/qa",
+              "label": "问答",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/prompts",
+              "label": "提示词",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/live",
+              "label": "直播共学",
+              "lang": ""
+            },
+            {
+              "href": "https://daily.waytoagi.com/",
+              "label": "AI 学习站",
+              "lang": ""
+            }
+          ]
+        },
+        {
+          "title": "用",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/p/model-archive/",
+              "label": "模型档案",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/tools",
+              "label": "工具导航",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/agents",
+              "label": "智能体",
+              "lang": ""
+            },
+            {
+              "href": "https://aiotwan.com/",
+              "label": "AI 硬件",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/p/ai-timeline/",
+              "label": "年度 AI 大事件",
+              "lang": ""
+            }
+          ]
+        },
+        {
+          "title": "玩",
+          "links": [
+            {
+              "href": "https://events.waytoagi.com/",
+              "label": "活动站",
+              "lang": ""
+            },
+            {
+              "href": "https://events.waytoagi.com/events/map",
+              "label": "活动地图",
+              "lang": ""
+            },
+            {
+              "href": "https://cities.waytoagi.com/",
+              "label": "城市站",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/industry-events",
+              "label": "行业活动",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/p/spatial/",
+              "label": "空间作品馆",
+              "lang": ""
+            }
+          ]
+        },
+        {
+          "title": "我们",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/about",
+              "label": "关于 WaytoAGI",
+              "lang": ""
+            },
+            {
+              "href": "https://history.waytoagi.com/",
+              "label": "大事记",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/community",
+              "label": "加入社区",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/join",
+              "label": "加入团队",
+              "lang": ""
+            },
+            {
+              "href": "https://waytoagi.feishu.cn/wiki/Wj77wBWjbi0yUAkyJWdc2TKFnmd",
+              "label": "合作咨询",
+              "lang": ""
+            },
+            {
+              "href": "https://brand.waytoagi.com/",
+              "label": "品牌素材",
+              "lang": ""
+            }
+          ]
+        },
+        {
+          "title": "关注",
+          "links": [
+            {
+              "href": "https://space.bilibili.com/259768893",
+              "label": "Bilibili",
+              "lang": ""
+            },
+            {
+              "href": "https://www.xiaohongshu.com/user/profile/6457d2e4000000001f030dbe",
+              "label": "小红书",
+              "lang": ""
+            },
+            {
+              "href": "https://x.com/WaytoAGI",
+              "label": "X",
+              "lang": ""
+            }
+          ]
+        }
+      ]
+    },
+    "en": {
+      "name": "English",
+      "short": "EN",
+      "homeHint": "Home",
+      "home": "https://www.waytoagi.com/en",
+      "terms": "https://www.waytoagi.com/en/terms",
+      "privacy": "https://www.waytoagi.com/en/privacy",
+      "copy": {
+        "brand": "WaytoAGI",
+        "skip": "Skip to content",
+        "main": "Main",
+        "login": "Sign in",
+        "find": "Search",
+        "menu": "Menu",
+        "close": "Close",
+        "language": "Language",
+        "toDay": "Switch to day",
+        "toNight": "Switch to night",
+        "org": "WaytoAGI",
+        "terms": "Terms",
+        "privacy": "Privacy"
+      },
+      "nav": [
+        {
+          "key": "ma",
+          "href": "https://www.waytoagi.com/p/model-archive/en/",
+          "label": "Models",
+          "lang": ""
+        },
+        {
+          "key": "tl",
+          "href": "https://www.waytoagi.com/en/tools",
+          "label": "Tools",
+          "lang": ""
+        },
+        {
+          "key": "ab",
+          "href": "https://www.waytoagi.com/en/about",
+          "label": "About",
+          "lang": ""
+        },
+        {
+          "key": "kb",
+          "href": "https://www.waytoagi.com/en/kb",
+          "label": "Knowledge base",
+          "lang": ""
+        },
+        {
+          "key": "sp",
+          "href": "https://www.waytoagi.com/p/spatial/",
+          "label": "Spatial gallery",
+          "lang": "zh"
+        },
+        {
+          "key": "ev",
+          "href": "https://events.waytoagi.com/",
+          "label": "Events",
+          "lang": "zh"
+        },
+        {
+          "key": "ct",
+          "href": "https://cities.waytoagi.com/",
+          "label": "Cities",
+          "lang": "zh"
+        }
+      ],
+      "footer": [
+        {
+          "title": "Learn",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/en/kb",
+              "label": "Open knowledge base",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/picks",
+              "label": "Daily picks",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/qa",
+              "label": "Q&A",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/en/prompts",
+              "label": "Prompts",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/live",
+              "label": "Live sessions",
+              "lang": "zh"
+            },
+            {
+              "href": "https://daily.waytoagi.com/",
+              "label": "AI learning site",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "Use",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/p/model-archive/en/",
+              "label": "Model Archive",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/en/tools",
+              "label": "AI tools",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/en/agents",
+              "label": "AI agents",
+              "lang": ""
+            },
+            {
+              "href": "https://aiotwan.com/",
+              "label": "AI hardware",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/ai-timeline/",
+              "label": "AI timeline",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "Take part",
+          "links": [
+            {
+              "href": "https://events.waytoagi.com/",
+              "label": "Events",
+              "lang": "zh"
+            },
+            {
+              "href": "https://events.waytoagi.com/events/map",
+              "label": "Event map",
+              "lang": "zh"
+            },
+            {
+              "href": "https://cities.waytoagi.com/",
+              "label": "Cities",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/industry-events",
+              "label": "Industry events",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/spatial/",
+              "label": "Spatial gallery",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "About",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/en/about",
+              "label": "About WaytoAGI",
+              "lang": ""
+            },
+            {
+              "href": "https://history.waytoagi.com/",
+              "label": "Milestones",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/community",
+              "label": "Join the community",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/join",
+              "label": "Careers",
+              "lang": "zh"
+            },
+            {
+              "href": "https://waytoagi.feishu.cn/wiki/Wj77wBWjbi0yUAkyJWdc2TKFnmd",
+              "label": "Partnerships",
+              "lang": "zh"
+            },
+            {
+              "href": "https://brand.waytoagi.com/",
+              "label": "Brand kit",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "Follow",
+          "links": [
+            {
+              "href": "https://space.bilibili.com/259768893",
+              "label": "Bilibili",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.xiaohongshu.com/user/profile/6457d2e4000000001f030dbe",
+              "label": "Xiaohongshu",
+              "lang": "zh"
+            },
+            {
+              "href": "https://x.com/WaytoAGI",
+              "label": "X",
+              "lang": ""
+            }
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "name": "日本語",
+      "short": "日",
+      "homeHint": "トップ",
+      "home": "https://www.waytoagi.com/ja",
+      "terms": "https://www.waytoagi.com/ja/terms",
+      "privacy": "https://www.waytoagi.com/ja/privacy",
+      "copy": {
+        "brand": "WaytoAGI",
+        "skip": "本文へ移動",
+        "main": "メインナビゲーション",
+        "login": "ログイン",
+        "find": "検索",
+        "menu": "メニュー",
+        "close": "閉じる",
+        "language": "言語",
+        "toDay": "昼の表示に切り替える",
+        "toNight": "夜の表示に切り替える",
+        "org": "WaytoAGI",
+        "terms": "利用規約",
+        "privacy": "プライバシー"
+      },
+      "nav": [
+        {
+          "key": "ma",
+          "href": "https://www.waytoagi.com/p/model-archive/ja/",
+          "label": "モデル",
+          "lang": ""
+        },
+        {
+          "key": "tl",
+          "href": "https://www.waytoagi.com/ja/tools",
+          "label": "ツール",
+          "lang": ""
+        },
+        {
+          "key": "ab",
+          "href": "https://www.waytoagi.com/ja/about",
+          "label": "概要",
+          "lang": ""
+        },
+        {
+          "key": "kb",
+          "href": "https://www.waytoagi.com/ja/kb",
+          "label": "ナレッジベース",
+          "lang": ""
+        },
+        {
+          "key": "sp",
+          "href": "https://www.waytoagi.com/p/spatial/",
+          "label": "空間作品",
+          "lang": "zh"
+        },
+        {
+          "key": "ev",
+          "href": "https://events.waytoagi.com/",
+          "label": "イベント",
+          "lang": "zh"
+        },
+        {
+          "key": "ct",
+          "href": "https://cities.waytoagi.com/",
+          "label": "都市",
+          "lang": "zh"
+        }
+      ],
+      "footer": [
+        {
+          "title": "学ぶ",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/ja/kb",
+              "label": "オープンナレッジベース",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/picks",
+              "label": "厳選記事",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/qa",
+              "label": "Q&A",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/ja/prompts",
+              "label": "プロンプト",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/live",
+              "label": "ライブ共学",
+              "lang": "zh"
+            },
+            {
+              "href": "https://daily.waytoagi.com/",
+              "label": "AI学習サイト",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "使う",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/p/model-archive/ja/",
+              "label": "モデルアーカイブ",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/ja/tools",
+              "label": "AIツール",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/ja/agents",
+              "label": "AIエージェント",
+              "lang": ""
+            },
+            {
+              "href": "https://aiotwan.com/",
+              "label": "AIハードウェア",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/ai-timeline/",
+              "label": "今年のAI年表",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "加わる",
+          "links": [
+            {
+              "href": "https://events.waytoagi.com/",
+              "label": "イベント",
+              "lang": "zh"
+            },
+            {
+              "href": "https://events.waytoagi.com/events/map",
+              "label": "イベントマップ",
+              "lang": "zh"
+            },
+            {
+              "href": "https://cities.waytoagi.com/",
+              "label": "都市",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/industry-events",
+              "label": "業界イベント",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/spatial/",
+              "label": "空間作品ギャラリー",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "私たち",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/ja/about",
+              "label": "WaytoAGIについて",
+              "lang": ""
+            },
+            {
+              "href": "https://history.waytoagi.com/",
+              "label": "あゆみ",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/community",
+              "label": "コミュニティに参加",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/join",
+              "label": "採用情報",
+              "lang": "zh"
+            },
+            {
+              "href": "https://waytoagi.feishu.cn/wiki/Wj77wBWjbi0yUAkyJWdc2TKFnmd",
+              "label": "協業のご相談",
+              "lang": "zh"
+            },
+            {
+              "href": "https://brand.waytoagi.com/",
+              "label": "ブランド素材",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "フォロー",
+          "links": [
+            {
+              "href": "https://space.bilibili.com/259768893",
+              "label": "Bilibili",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.xiaohongshu.com/user/profile/6457d2e4000000001f030dbe",
+              "label": "小紅書",
+              "lang": "zh"
+            },
+            {
+              "href": "https://x.com/WaytoAGI",
+              "label": "X",
+              "lang": ""
+            }
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "name": "한국어",
+      "short": "한",
+      "homeHint": "홈",
+      "home": "https://www.waytoagi.com/ko",
+      "terms": "https://www.waytoagi.com/en/terms",
+      "privacy": "https://www.waytoagi.com/en/privacy",
+      "copy": {
+        "brand": "WaytoAGI",
+        "skip": "본문으로 이동",
+        "main": "주 메뉴",
+        "login": "로그인",
+        "find": "검색",
+        "menu": "메뉴",
+        "close": "닫기",
+        "language": "언어",
+        "toDay": "낮 화면으로 바꾸기",
+        "toNight": "밤 화면으로 바꾸기",
+        "org": "WaytoAGI",
+        "terms": "이용약관",
+        "privacy": "개인정보 처리방침"
+      },
+      "nav": [
+        {
+          "key": "ma",
+          "href": "https://www.waytoagi.com/p/model-archive/ko/",
+          "label": "모델",
+          "lang": ""
+        },
+        {
+          "key": "tl",
+          "href": "https://www.waytoagi.com/en/tools",
+          "label": "도구",
+          "lang": "en"
+        },
+        {
+          "key": "ab",
+          "href": "https://www.waytoagi.com/en/about",
+          "label": "소개",
+          "lang": "en"
+        },
+        {
+          "key": "kb",
+          "href": "https://www.waytoagi.com/en/kb",
+          "label": "지식 베이스",
+          "lang": "en"
+        },
+        {
+          "key": "sp",
+          "href": "https://www.waytoagi.com/p/spatial/",
+          "label": "공간 갤러리",
+          "lang": "zh"
+        },
+        {
+          "key": "ev",
+          "href": "https://events.waytoagi.com/",
+          "label": "행사",
+          "lang": "zh"
+        },
+        {
+          "key": "ct",
+          "href": "https://cities.waytoagi.com/",
+          "label": "도시",
+          "lang": "zh"
+        }
+      ],
+      "footer": [
+        {
+          "title": "배우기",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/en/kb",
+              "label": "오픈 지식 베이스",
+              "lang": "en"
+            },
+            {
+              "href": "https://www.waytoagi.com/picks",
+              "label": "오늘의 글",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/qa",
+              "label": "Q&A",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/en/prompts",
+              "label": "프롬프트",
+              "lang": "en"
+            },
+            {
+              "href": "https://www.waytoagi.com/live",
+              "label": "라이브 공동 학습",
+              "lang": "zh"
+            },
+            {
+              "href": "https://daily.waytoagi.com/",
+              "label": "AI 학습 사이트",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "쓰기",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/p/model-archive/ko/",
+              "label": "모델 아카이브",
+              "lang": ""
+            },
+            {
+              "href": "https://www.waytoagi.com/en/tools",
+              "label": "AI 도구",
+              "lang": "en"
+            },
+            {
+              "href": "https://www.waytoagi.com/en/agents",
+              "label": "AI 에이전트",
+              "lang": "en"
+            },
+            {
+              "href": "https://aiotwan.com/",
+              "label": "AI 하드웨어",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/ai-timeline/",
+              "label": "올해의 AI 연표",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "즐기기",
+          "links": [
+            {
+              "href": "https://events.waytoagi.com/",
+              "label": "행사",
+              "lang": "zh"
+            },
+            {
+              "href": "https://events.waytoagi.com/events/map",
+              "label": "행사 지도",
+              "lang": "zh"
+            },
+            {
+              "href": "https://cities.waytoagi.com/",
+              "label": "도시",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/industry-events",
+              "label": "업계 행사",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/p/spatial/",
+              "label": "공간 작품 갤러리",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "우리",
+          "links": [
+            {
+              "href": "https://www.waytoagi.com/en/about",
+              "label": "WaytoAGI 소개",
+              "lang": "en"
+            },
+            {
+              "href": "https://history.waytoagi.com/",
+              "label": "걸어온 길",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/community",
+              "label": "커뮤니티 참여",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.waytoagi.com/join",
+              "label": "채용",
+              "lang": "zh"
+            },
+            {
+              "href": "https://waytoagi.feishu.cn/wiki/Wj77wBWjbi0yUAkyJWdc2TKFnmd",
+              "label": "협업 문의",
+              "lang": "zh"
+            },
+            {
+              "href": "https://brand.waytoagi.com/",
+              "label": "브랜드 자료",
+              "lang": "zh"
+            }
+          ]
+        },
+        {
+          "title": "팔로우",
+          "links": [
+            {
+              "href": "https://space.bilibili.com/259768893",
+              "label": "Bilibili",
+              "lang": "zh"
+            },
+            {
+              "href": "https://www.xiaohongshu.com/user/profile/6457d2e4000000001f030dbe",
+              "label": "샤오훙수",
+              "lang": "zh"
+            },
+            {
+              "href": "https://x.com/WaytoAGI",
+              "label": "X",
+              "lang": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "compliance": {
+    "icp": "浙ICP备2023022291号-2",
+    "icpUrl": "https://beian.miit.gov.cn/",
+    "police": "浙公网安备33011002017528",
+    "policeUrl": "https://beian.mps.gov.cn/",
+    "hosts": [
+      "waytoagi.com"
+    ]
+  }
+}

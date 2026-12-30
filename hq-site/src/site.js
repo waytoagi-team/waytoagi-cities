@@ -3,68 +3,13 @@
   'use strict';
   const $ = (sel, parent = document) => parent.querySelector(sel);
   const $$ = (sel, parent = document) => Array.from(parent.querySelectorAll(sel));
-  const root = document.documentElement;
-  const button = $('[data-sky-toggle]');
-  function refreshSky() {
-    const night = root.dataset.sky === 'night';
-    button.setAttribute('aria-label', night ? '切到白天' : '切到夜晚');
-    button.title = button.getAttribute('aria-label');
-    $('meta[name="theme-color"]').content = night ? '#000000' : '#ffffff';
-  }
-  button.hidden = false;
-  refreshSky();
-  button.addEventListener('click', () => {
-    root.dataset.sky = root.dataset.sky === 'night' ? 'day' : 'night';
-    try { localStorage.setItem('waytoagi-cities-sky', root.dataset.sky); } catch (_) {}
-    refreshSky();
-  });
-
-  const menu = $('.menu'), nav = $('.nav');
-  menu.hidden = false;
-  function openMenu(on) {
-    if (nav.classList.contains('open') === on) return;
-    nav.classList.toggle('open', on);
-    menu.setAttribute('aria-expanded', String(on));
-    menu.textContent = on ? '收起' : '更多';
-    menu.setAttribute('aria-label', on ? '收起快捷入口' : '更多快捷入口');
-  }
-  menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
-  document.addEventListener('click', ev => {
-    if (!menu.contains(ev.target)) openMenu(false);
-  });
-  // WebKit 点击按钮后可能仍把焦点留在正文。
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && nav.classList.contains('open')) {
-      ev.preventDefault(); openMenu(false); menu.focus();
-    }
-  });
-  nav.addEventListener('focusout', ev => {
-    if (ev.relatedTarget && !nav.contains(ev.relatedTarget)) openMenu(false);
-  });
-  menu.addEventListener('keydown', ev => {
-    if (ev.key === 'Tab' && !ev.shiftKey && nav.classList.contains('open')) {
-      ev.preventDefault(); $('#quick-nav a').focus();
-    }
-  });
-  $('#quick-nav').addEventListener('keydown', ev => {
-    if (ev.key!=='Tab' || !nav.classList.contains('open')) return;
-    const links=$$('#quick-nav a').filter(a=>a.offsetWidth);
-    if (ev.shiftKey && ev.target===links[0]) {
-      ev.preventDefault(); menu.focus();
-    } else if (!ev.shiftKey && ev.target===links.at(-1)) {
-      ev.preventDefault(); openMenu(false); menu.focus();
-    }
-  });
-  const compact = matchMedia('(max-width: 1000px)');
-  if (compact.addEventListener) compact.addEventListener('change', () => openMenu(false));
-
+  const nav = $('.nav');
   const searchDialog = $('#search-dialog');
   $('[data-search-open]').addEventListener('click', ev => {
     if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     const hero = $('#hero-q');
     if (hero) {
       ev.preventDefault();
-      openMenu(false);
       hero.focus({preventScroll:true});
       const y = hero.getBoundingClientRect().bottom + scrollY;
       // 横屏或软键盘占用空间时，让输入框和候选项一起进入视口。
@@ -74,7 +19,6 @@
     }
     if (typeof searchDialog?.showModal !== 'function') return;
     ev.preventDefault();
-    openMenu(false);
     searchDialog.showModal();
     $('input', searchDialog).focus();
   });
@@ -94,6 +38,19 @@
   const matches = (city, q) => !!city && city.terms.some(s => s.includes(q));
   const selected = (city, q) => city.terms.includes(q);
   const params = new URLSearchParams(location.search);
+  // 筛选可复制分享。输入疑似联系方式时只在本页筛选，不带入网址。
+  function saveFilter(values) {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries(values)) {
+      const text = (value || '').trim().slice(0, 48);
+      if (!text || /@|(?:\d[+\s-]*){9}|[?:/]/.test(text)) url.searchParams.delete(key);
+      else url.searchParams.set(key,text);
+    }
+    if (url.href === location.href) return;
+    // 部分 WebKit 版本会限制短时间内可改写历史记录的次数。
+    try { history.replaceState(history.state,'',url); } catch (_) {}
+  }
   const picked = normalize(params.get('city'));
   if (picked && $('[data-join-city]')) {
     const city = cities.find(c => selected(c, picked));
@@ -208,7 +165,9 @@
   if (directory) {
     const q = $('[data-filter-q]'), recent = $('[data-recent-only]'), qr = $('[data-qr-only]');
     const clear = $('[data-clear]'), chips = $$('[data-filter]');
-    let region = '';
+    let region = chips.find(chip => chip.dataset.filter === params.get('region'))?.dataset.filter || '';
+    if (recent) recent.checked=params.get('recent')==='1';
+    if (qr) qr.checked=params.get('group')==='1';
     $('.filterbar').hidden = false;
     q.value = (params.get('q') || '').slice(0,36);
     function filter() {
@@ -225,6 +184,7 @@
       updateCounts(directory);
       $('[data-found]').textContent = n + ' 座城市';
       $('[data-empty]').hidden = !!n;
+      saveFilter({q:q.value,region,recent:recent?.checked?'1':'',group:qr?.checked?'1':''});
       clear.hidden = !region && !term && !recent?.checked && !qr?.checked;
     }
     q.addEventListener('input',filter);
@@ -257,12 +217,6 @@
         if (order) order.textContent=next==='current'
           ? '本期按活动日期从近到远排列，同场沿用公开署名顺序。' : defaultOrder;
       }
-      if (list && scope!==next && /^https?:$/.test(location.protocol)) {
-        const url = new URL(location.href);
-        if (next==='all') url.searchParams.delete('scope');
-        else url.searchParams.set('scope',next);
-        history.replaceState(history.state,'',url);
-      }
       scope=next;
       apply();
     }
@@ -275,6 +229,7 @@
         item.hidden=skip || (!matches(city,q) && !term.includes(q));
         if (!item.hidden) n++;
       });
+      saveFilter(list ? {scope:scope==='all'?'':scope,q:input.value} : {venue:input.value});
       empty.hidden=n>0;
       if (count) count.textContent=n ? '找到 '+n+' 位组织者' : '没有匹配的组织者';
       filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roster===scope)));
@@ -285,7 +240,8 @@
     $('[data-roster-clear]',parent)?.addEventListener('click',()=>{
       input.value=''; select('all'); input.focus();
     });
-    const initial = new URLSearchParams(location.search).get('scope');
+    input.value = (params.get(list ? 'q' : 'venue') || '').slice(0,48);
+    const initial = params.get('scope');
     select(filters.some(b=>b.dataset.roster===initial) ? initial : 'all');
   });
 
@@ -309,7 +265,8 @@
       if (!parts) return '';
       return parts.slice(1).filter(Boolean).map(v=>v.padStart(2,'0')).join('-');
     }
-    let year = '';
+    let year = tabs.find(tab => tab.dataset.year === params.get('year'))?.dataset.year || '';
+    input.value = (params.get('round') || '').slice(0,48);
     function filter() {
       const q=normalize(input.value);
       let n=0;
@@ -324,6 +281,7 @@
         if (!el.hidden) n++;
       });
       tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.year === year)));
+      saveFilter({year,round:input.value});
       reset.hidden = !year && !q;
       $('[data-round-count]',archive).textContent = !q && !year ? '' : n ? n + ' 条记录' : '没有匹配的记录';
     }
@@ -355,7 +313,12 @@
   if (expiring.length) {
     const expire = () => {
       const today = chinaToday();
-      expiring.forEach(row => { row.hidden = row.dataset.through < today; });
+      expiring.forEach(row => {
+        row.hidden = row.dataset.through < today;
+        const cutoff = $('[data-deadline]', row);
+        if (cutoff) cutoff.textContent = Date.now() >= Date.parse(cutoff.dataset.deadline)
+          ? '全国投稿已截止' : '全国投稿截止时间';
+      });
     };
     expire();
     window.addEventListener('pageshow',expire);
@@ -424,24 +387,31 @@
       window.addEventListener('load',update);
     }
   }
-  const viewer=$('.viewer'), pictures=$$('[data-zoom]');
+  const viewer=$('.viewer'), photos=$$('[data-zoom]');
   if (viewer && typeof viewer.showModal === 'function') {
-    let current=0;
+    let current=0, pictures=[];
     function display(i) {
       current=(i+pictures.length)%pictures.length;
       const ref=pictures[current], img=$('img',viewer);
       img.src=ref.href; img.alt=$('img',ref).alt;
       $('[role=status]',viewer).textContent=img.alt+'　'+(current+1)+' / '+pictures.length;
     }
-    pictures.forEach((el,i)=>el.addEventListener('click',e=>{
+    $$('[data-open-album]').forEach(button=>{
+      button.hidden = false;
+      button.addEventListener('click',()=>button.closest('.report-gallery').querySelector('[data-zoom]').click());
+    });
+    photos.forEach(el=>el.addEventListener('click',e=>{
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault(); display(i); viewer.showModal();
+      e.preventDefault();
+      const group=el.closest('.report-gallery');
+      pictures=group ? $$('[data-zoom]',group) : photos;
+      $$('[data-photo-step]',viewer).forEach(b=>{ b.hidden=pictures.length<2; });
+      display(pictures.indexOf(el)); viewer.showModal();
     }));
     $$('[data-photo-step]',viewer).forEach(b=>{
-      b.hidden=pictures.length<2;
       b.addEventListener('click',()=>display(current+Number(b.dataset.photoStep)));
     });
-    if (pictures.length > 1) {
+    if (photos.length > 1) {
       const img = $('img',viewer);
       let start;
       img.addEventListener('touchstart',ev=>{
@@ -449,7 +419,7 @@
       }, {passive:true});
       img.addEventListener('touchcancel',()=>{ start=null; });
       img.addEventListener('touchend',ev=>{
-        if (!start || ev.touches.length || window.visualViewport?.scale > 1) return;
+        if (pictures.length < 2 || !start || ev.touches.length || window.visualViewport?.scale > 1) return;
         const end=ev.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
         start=null;
         if (Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.5) display(current+(dx<0?1:-1));
