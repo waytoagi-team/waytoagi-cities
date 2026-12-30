@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import chrome
+import city_guide
 import recaps
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
@@ -237,6 +238,12 @@ class Localized:
          <details id="venues"><summary>{self.label("venue")} ({len(venues)})</summary>
             <ul class="intl-venues">{"".join(entries)}</ul></details></section>'''
 
+    def next_signup(self):
+        item = self.b.site.get('next_edition')
+        if not item or not item.get('registration'):
+            return ''
+        return linked(item['registration'], self.t['registerNext'], 'btn sm', zh=True)
+
     def page_home(self):
         b, t = self.b, self.t
         intro = self.label('overview', n=len(b.COUNT))
@@ -246,7 +253,8 @@ class Localized:
         if nxt:
             next_title = t['nextText'] if nxt['date'] == '2027-01-24' else nxt['title'] + ' · 中文'
             launch += f'''<section class="intl-group" data-through="{e(nxt["date"])}"><p>{self.label("next")} · {e(nxt["date"])}</p>
-            <h2>{e(next_title)}</h2>{linked(nxt["url"], t["allEvents"], zh=True)}</section>'''
+            <h2>{e(next_title)}</h2><div class="next-actions">{self.next_signup()}{linked(nxt["url"], t["allEvents"], zh=True)}</div>
+            <p class="muted">{self.label("localNotice")}</p></section>'''
         rows = []
         years = set()
         for ed in reversed(b.EDITIONS):
@@ -308,7 +316,12 @@ class Localized:
         actions += linked(self.root + slug + '/index.html', t['full'], zh=True)
         organizers = ''.join(self.person(c, o) for o in b.ordered_orgs(c, with_venues=True))
         orgs = f'<ul class="intl-people">{organizers}</ul>' if organizers else linked('../join/index.html#organizer', t['organizer'])
-        details = f'''<p class="muted">{times} · {e(self.dated)}</p><div class="cta-row">{actions}</div>
+        next_link = self.next_signup()
+        if next_link:
+            date = e(b.site['next_edition']['date'])
+            next_link = f'''<div class="local-signup" data-through="{date}" hidden>
+              <div class="next-actions">{next_link}<b>{date}</b></div><p>{self.label("localNotice")}</p></div>'''
+        details = f'''<p class="muted">{times} · {e(self.dated)}</p><div class="cta-row">{actions}</div>{next_link}
         <section class="intl-group"><h2>{self.label("peopleTitle")}</h2>{orgs}</section>'''
         rows = []
         for ed in reversed(b.EDITIONS):
@@ -343,8 +356,11 @@ class Localized:
             grid = ' report-with-photo' if photo else ''
             rows.append(f'''<li id="city-round-{no}" class="report{grid}"><div><span>{e(dates)}</span>
              <h3>{e(self.event_title(ed))}</h3><div class="report-text">{words}</div></div>{photo}</li>''')
+        index = city_guide.strip(b.NATIONAL, local=c, event_title=self.event_title, photo_hint=t['hasPhotos'])
         details += f'''<section class="intl-group"><h2>{self.label("show")}</h2>
-        <p class="muted">{self.label("dateNote")}</p><ol class="timeline">{"".join(rows)}</ol></section>'''
+        <p class="muted">{self.label("dateNote")}</p>
+        <div class="local-strip"><p>{self.label("roundLegend")}</p>{index}</div>
+        <ol class="timeline">{"".join(rows)}</ol></section>'''
         return t['local'], details
 
 

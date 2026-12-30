@@ -347,3 +347,51 @@
 @media print {
   .atlas,.archive-tools {display:none}
 }
+
+/* 复用现有点位与选择器。切换期号无需创建第二张地图。 */
+.trip-control {margin-bottom:26px}
+.trip-head,.trip-status {display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.trip-head {margin-bottom:18px}
+.trip-head h3 {font-size:clamp(25px,2.5vw,38px)}
+.trip-head button {font-weight:650;border:1px solid var(--dim);border-radius:6px;min-height:44px;min-width:44px;padding:6px 12px}
+.trip-head button:disabled {opacity:.4;cursor:default}
+.trip-play {background:var(--c3);color:#060908}
+.trip-play::before {content:"▶";font-size:13px;margin-inline-end:8px}
+.playing .trip-play::before {content:"Ⅱ"}
+.trip-status {margin-top:16px;min-height:56px;border-bottom:1px solid var(--line);padding-block:8px}
+.trip-status p {color:var(--dim)}
+.by-period .trip-status p {font-weight:650;color:var(--ink)}
+.by-period .pin::before {opacity:.86}
+.by-period .atlas {margin-bottom:20px}
+.trip-detail {margin-bottom:48px}
+.trip-links {display:flex;flex-wrap:wrap;gap:0 16px;border-top:1px solid var(--line);padding:12px 0}
+.trip-links a {display:inline-flex;align-items:center;min-height:42px;text-decoration:underline}
+.trip-album {margin-top:22px}
+.trip-album .trip-head>div {display:flex;gap:8px}
+.trip-images {display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.trip-images a {flex:0 0 calc((100% - 32px)/3);font:900 20px/1.4 var(--disp);padding-bottom:10px;scroll-snap-align:start}
+.trip-images a:focus-visible {outline-offset:-3px}
+.trip-images img {width:100%;aspect-ratio:1.62;object-fit:cover;height:auto;margin-bottom:10px;border-radius:6px}
+@media (max-width:900px) {
+  .trip-images a {flex-basis:calc(50% - 8px)}
+  .trip-status {font-size:15px}
+}
+@media (max-width:760px) {
+  .trip-control {margin-bottom:16px}
+  .trip-head {gap:10px;margin-bottom:12px}
+  .trip-head h3 {font-size:22px}
+  .trip-head .trip-play {font-size:15px;padding-inline:8px}
+  .trip-status {margin-top:6px;gap:4px 10px}
+  .by-period .plot {grid-row:1}
+  .trip-images a {flex-basis:76%}
+  .trip-links {column-gap:18px}
+  .trip-detail {margin-bottom:32px}
+}
+@media print {#city-trail {display:none}}
+
+@media (max-width:760px) and (max-height:760px) {
+  .playing .round-strip>div:not(:has([aria-pressed=true])) {display:none}
+  .playing .trip-status {font-size:14px}
+  .playing .trip-head {gap:4px}
+  .playing .trip-head h3 {font-size:19px}
+}

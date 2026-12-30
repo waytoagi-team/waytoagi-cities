@@ -92,6 +92,8 @@
   const $ = (sel, parent = document) => parent.querySelector(sel);
   const $$ = (sel, parent = document) => Array.from(parent.querySelectorAll(sel));
   const nav = $('.nav');
+  const tripEntry = $('[data-trip-entry]');
+  if (tripEntry) tripEntry.hash = 'city-trail';
   const searchDialog = $('#search-dialog');
   $('[data-search-open]').addEventListener('click', ev => {
     if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
@@ -397,12 +399,12 @@
 
   // 报名截止日按北京时间（UTC+8）比较，和访问者所在时区无关。
   const chinaToday = () => new Date(Date.now() + 8*60*60*1000).toISOString().slice(0,10);
-  const expiring = $$('[data-through]');
+  const expiring = $$('[data-through], [data-next-until]');
   if (expiring.length) {
     const expire = () => {
       const today = chinaToday();
       expiring.forEach(row => {
-        row.hidden = row.dataset.through < today;
+        row.hidden = (row.dataset.through || row.dataset.nextUntil) < today;
         const cutoff = $('[data-deadline]', row);
         if (cutoff) cutoff.textContent = Date.now() >= Date.parse(cutoff.dataset.deadline)
           ? '全国投稿已截止' : '全国投稿截止时间';

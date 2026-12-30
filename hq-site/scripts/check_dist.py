@@ -304,6 +304,7 @@ if bad:
     print('\n'.join(bad[:30]))
     sys.exit(1)
 # 复用 Build check 已运行的离线检查，不另开工作流。
-subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/test_organizers.py')], check=True)
+for suite in ('test_organizers.py', 'test_city_guide.py'):
+    subprocess.run([sys.executable, '-B', str(ROOT / 'scripts' / suite)], check=True)
 print(f'检查通过：{len(pages)} 页、{sum(len(p.refs) for p in pages.values())} 处引用、'
       f'{len(cities)} 城、{permanent} 位城市组织者、{len(people.people)-permanent} 位仅本期署名、{len(venues)} 个当期会场。')

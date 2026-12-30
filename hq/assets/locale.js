@@ -154,8 +154,15 @@
       el.scrollIntoView({block:'start'});
     } else if (el?.matches('input[type=search]')) el.focus();
   }
-  for (const row of document.querySelectorAll('[data-through]')) {
-    row.hidden=new Date(Date.now()+8*3600000).toISOString().slice(0,10)>row.dataset.through;
+  const dated = document.querySelectorAll('[data-through]');
+  if (dated.length) {
+    const expire = () => {
+      const today = new Date(Date.now() + 8*3600000).toISOString().slice(0,10);
+      for (const row of dated) row.hidden = today > row.dataset.through;
+    };
+    expire();
+    window.addEventListener('pageshow',expire);
+    setInterval(expire,60000);
   }
   window.addEventListener('hashchange',reveal);
   reveal();

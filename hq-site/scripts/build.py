@@ -6,6 +6,7 @@
 """
 import hashlib
 import recaps
+import city_guide
 import chrome
 import locales
 import sys
@@ -180,6 +181,8 @@ if CUR:
         check_url(CUR['collection'])
 if site.get('next_edition'):
     check_url(site['next_edition']['url'])
+    if site['next_edition'].get('registration'):
+        check_url(site['next_edition']['registration'])
     date_of(site['next_edition']['date'])
 
 
@@ -614,6 +617,8 @@ def city_card(c, r):
     name = c['name']
     times = COUNT.get(name, 0)
     meta = f'{times} 场切磋大会 · {ym(FIRST[name])}起' if times else '新城市'
+    note = city_guide.card_line(c['slug'])
+    note = f'<em>{note}</em>' if note else ''
     tag = '可进群' if c.get('group_qr') else ('有组织者' if c['organizers'] else '')
     badge = f'<small class="city-label">{tag}</small>' if tag else ''
     past = recaps.NOTES.get(c['slug'], {})
@@ -624,7 +629,7 @@ def city_card(c, r):
         image = recaps.image(cover[1], f'{name} · {label}现场', r, card=True)
     return (f'<a class="city-card" href="{r}{c["slug"]}/index.html" data-city="{e(name)}" data-region="{e(c["region"])}"'
             f' data-latest="{int(bool(cur_venues(name)))}" data-group="{int(bool(c.get("group_qr")))}">'
-            f'{image}<div><b>{e(name)}</b>{badge}<span>{meta}</span></div></a>')
+            f'{image}<div><b>{e(name)}</b>{badge}<span>{meta}</span>{note}</div></a>')
 
 
 def grade_table():
@@ -882,7 +887,21 @@ def city_atlas():
     totals.append(('people', '有组织者', sum(bool(c['organizers']) for c in cities)))
     tabs = ''.join(f'<button class="chip" type="button" data-scope="{key}" aria-pressed="{str(key=="all").lower()}">'
                    f'{e(label)} <span>{num} 城</span></button>' for key, label, num in totals if num)
-    return f'''<div class="atlas" data-atlas hidden>
+    first_count = len(NATIONAL[0]['cities'])
+    current = CUR['no'] if CUR else ''
+    return f'''<div id="city-trail" data-atlas data-current="{current}" hidden>
+      <section class="trip-control" aria-label="按期看城市">
+        <div class="trip-head">
+          <h3>从 {first_count} 座城市开始</h3>
+          <button class="trip-play" type="button" data-trip-play>从第一期播放</button>
+        </div>
+        {city_guide.strip(NATIONAL)}
+        <div class="trip-status">
+          <p data-trip-title aria-live="polite" aria-atomic="true">选择期号，看看当时有哪些城市参加。+ 代表番外。</p>
+          <a class="text-link" href="#history" data-trip-review hidden>全国回顾 ↗</a>
+        </div>
+      </section>
+      <div class="atlas">
       <div class="atlas-side">
         <h3>在哪座城市见面？</h3>
         <div class="chips" role="group" aria-label="按城市情况筛选">{tabs}</div>
@@ -902,8 +921,26 @@ def city_atlas():
         <div class="dots" aria-hidden="true"></div>
         <div class="near" role="group" aria-label="选择相邻点位" hidden></div>
       </div>
+      </div>
+      <div class="trip-detail" data-trip-detail hidden>
+        <nav class="trip-links" aria-label="进入各城当期回顾" data-trip-links></nav>
+        <div class="trip-album" hidden>
+          <div class="trip-head"><h3>这一期的现场</h3><div>
+            <button type="button" data-trip-slide="-1" aria-label="上一组现场照片">←</button>
+            <button type="button" data-trip-slide="1" aria-label="下一组现场照片">→</button>
+          </div></div>
+          <div class="trip-images" tabindex="0" role="region" aria-label="当期现场照片，可左右滑动"></div>
+        </div>
+      </div>
+      <script type="application/json" id="trip-data">{as_json(city_guide.trip_data(NATIONAL, BY_NAME))}</script>
       <script type="application/json" id="city-points">{as_json(points)}</script>
     </div>'''
+
+
+def signup_link(upcoming):
+    if not upcoming or not upcoming.get('registration'):
+        return ''
+    return outside(upcoming['registration'], f"{month_day(upcoming['date'])} 全国报名", 'btn sm')
 
 
 def page_home():
@@ -932,9 +969,10 @@ def page_home():
     </div>'''
     upcoming = site.get('next_edition')
     if upcoming:
+        entry = signup_link(upcoming)
         action += f'''<div class="extra" data-through="{upcoming['date']}"><div>
           <p class="muted">下一期 AI 切磋大会 · {date_of(upcoming['date']).year} 年 {month_day(upcoming['date'])}</p>
-          <h3>{e(upcoming['title'])}</h3></div>{outside(upcoming['url'], '看活动安排', 'btn ghost')}</div>'''
+          <h3>{e(upcoming['title'])}</h3></div><div class="next-actions">{entry}{outside(upcoming['url'], '看活动安排', 'btn ghost')}</div></div>'''
     body = (home_hero() + edition_sections() +
             band(3, 'cities', '找同城', '看看身边的 AI 社区', directory, '<a href="all/index.html">全部城市 →</a>') +
             band(2, 'history', '历届切磋', '从第一场到今天', archive_list(), '<a href="#edition">回到本期 ↑</a>' if CUR else '') +
@@ -962,7 +1000,7 @@ def page_all():
     group_filter = '<label><input type="checkbox" data-qr-only>可扫码进群</label>' if open_count else ''
     latest_filter = f'<label><input type="checkbox" data-recent-only>仅看{CUR_LABEL}城市</label>' if CUR else ''
     body = f'''<section class="page-head"><div class="wrap">
-    <h1>全部城市</h1><p class="lead">截至 {recaps.RECAPS["as_of"].replace("-", ".")}，{len(COUNT)} 座城市有 AI 切磋大会记录。{describe}</p>
+    <h1>全部城市</h1><p class="lead">截至 {recaps.RECAPS["as_of"].replace("-", ".")}，{len(COUNT)} 座城市有 AI 切磋大会记录。{describe} <a class="text-link" href="../index.html#history" data-trip-entry>按期看城市 →</a></p>
     <div class="filterbar" hidden><input type="search" data-filter-q placeholder="输入城市名或拼音" aria-label="筛选城市">
       <div class="chips" role="group" aria-label="按大区筛选">{chips}</div>
       <div class="filter-line">{latest_filter}{group_filter}<span role="status" data-found></span>
@@ -1037,7 +1075,9 @@ def city_current(c):
             label += ' · ' + local_date(v.get('date') or CUR['date'])
         credit_line = f'<span>本场组织者　{e("、".join(v["organizers"]))}</span>' if v['organizers'] else ''
         rows.append(f'<li><b>{label}</b>{credit_line}{outside(v["url"], "会场页")}</li>')
-    story = recaps.writeup(page, places=len(places) > 1)
+    story = recaps.writeup({**page, 'works': []}, places=len(places) > 1)
+    if page.get('works'):
+        story += f'<a class="text-link works-go" href="#work-{CUR["no"]}">看本场 {len(page["works"])} 件作品 ↓</a>'
     image = recaps.gallery(name, CUR.get('no'), page, lead=True)
     return f'''<section id="local-current" class="local-edition{' has-photo' if image else ''}">
         <div><p class="eyebrow">{when} · {CUR_LABEL} AI 切磋大会</p>
@@ -1076,7 +1116,9 @@ def timeline(ed, city):
     row = recaps.entry(city, number, CITIES)
     hosts = list(dict.fromkeys(host for v in recorded_venues(ed) if v['city'] == city for host in v['organizers']))
     hosts = hosts or ed.get('organizers', {}).get(city, [])
-    text = recaps.writeup(row, hosts=hosts)
+    text = recaps.writeup({**row, 'works': []}, hosts=hosts)
+    if row.get('works'):
+        text += f'<a class="text-link works-go" href="#work-{number}">看本场 {len(row["works"])} 件作品 ↑</a>'
     summary = ed.get('intro', '')
     if not row.get('moments') and not row.get('works') and summary:
         text += f'<p class="round-about">{e(summary)}</p>'
@@ -1086,16 +1128,29 @@ def timeline(ed, city):
             f'<h3>{title}</h3>{text}</div>{photos}</li>')
 
 
+def neighbour_image(c):
+    shot = city_guide.picture(c['slug'], editions_of(c['name']))
+    if not shot:
+        return ''
+    edition, key = shot
+    return recaps.image(key, f'{c["name"]} · {city_guide.label(edition["no"])}现场', '../', card=True)
+
+
 def page_city(c):
     n = c['name']
     eds = editions_of(n)
     times = len(eds)
-    stats = [(f'{times} 场' if times else '—', '参加全国切磋大会'),
-             (ym(FIRST.get(n)) or '—', '第一次参加'), (ym(city_dates(eds[-1], n)[-1]) if eds else '—', '最近一次')]
+    latest = CUR['no'] if CUR else None
+    photos = {k for row in recaps.NOTES.get(c['slug'], {}).values() for k in row.get('photos', [])}
+    stats = [(c['region'], '所在区域')]
+    if eds:
+        stats += [(ym(FIRST.get(n)), '第一次参加'), (ym(city_dates(eds[-1], n)[-1]), '最近一次')]
+    if photos:
+        stats.append((f'{len(photos)} 张', '本站现场照'))
     if n in Q1024:
         q = Q1024[n]
         stats.append((f'{q["ci"]} 人', '1024 现场签到' + ('（联合会场）' if q['joint'] else '')))
-    numbers = ''.join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v,t in stats)
+    numbers = ''.join(f'<div><dt>{e(t)}</dt><dd>{e(v)}</dd></div>' for v, t in stats)
     orgs = ordered_orgs(c, with_venues=True)
     if orgs:
         org_intro = '按个人举办场次排序，场次相同时，最近办过活动的组织者在前。' if len(orgs) > 1 else ''
@@ -1130,18 +1185,41 @@ def page_city(c):
                 if evs else '组织者可在活动结束后 3 天内提交活动成果，审核通过后在这里展示。')
     jsonld = as_json({'@context': 'https://schema.org', '@type': 'Organization', 'name': f'WaytoAGI {n}',
                       'parentOrganization': {'@type':'Organization','name':'WaytoAGI','url':site['links']['home']},'areaServed':n})
-    note = f'加入{n}群，认识同城伙伴。' if c.get('group_qr') else f'看{n}的活动和现场回顾，也可以先登记进群。'
-    pictures = photo_dialog() if any(row.get('photos') for row in recaps.NOTES.get(c['slug'], {}).values()) else ''
+    intro = city_guide.summary(c, eds, ym(FIRST.get(n)), city_dates)
+    cover = city_guide.hero(c, eds, latest, city_date_labels)
+    period_count = f'参加 {times} 期全国切磋' if times else '同城社区'
+    works = city_guide.selected_works(c, eds + specials, latest)
+    jump_works = '<a class="text-link" href="#local-works">本城作品 ↓</a>' if works else ''
+    jump_current = '<a class="text-link" href="#local-current">本期现场 ↓</a>' if cur_venues(n) else ''
+    upcoming = site.get('next_edition')
+    registration = signup_link(upcoming)
+    if registration:
+        registration = f'''<div class="local-signup" data-next-until="{upcoming['date']}" hidden>
+          {registration}<p>{outside(upcoming['url'], '活动安排')} · 各城场次以当地通知为准</p></div>'''
+    strip = city_guide.strip(NATIONAL, local=c, latest=latest) if eds else ''
+    if strip:
+        strip = f'''<div class="local-strip">
+          <p>点期号看回顾。绿色有照片，描边有记录，灰色未收录，+ 代表番外。</p>{strip}</div>'''
+    nearby = city_guide.nearby(c, CITIES, COUNT, lambda name: ym(FIRST[name]), neighbour_image)
+    pictures = photo_dialog() if photos else ''
     body = f'''<section class="page-head city-head">
-      <div class="wrap">
-        <h1>WaytoAGI <span>{e(n)}</span><small>{e(c['region'])}</small></h1>
-        <p class="lead">{note}</p>
-        <div class="cta-row">{signup}{outside(events,'看本城活动','btn ghost')}<a class="text-link" href="#local-history">看本城回顾 ↓</a>
-          <a class="text-link" href="{org_path}">{org_link}</a></div>
+      <div class="wrap city-profile">
+        <h1><span>{e(n)}</span><small>{period_count}</small></h1>
+        <div class="city-brief">
+          <p class="lead">{intro}</p>
+          <div class="cta-row">{signup}{outside(events,'看本城活动','btn ghost')}</div>
+          <div class="city-jumps">{jump_current}<a class="text-link" href="#local-history">看本城回顾 ↓</a>{jump_works}
+            <a class="text-link" href="{org_path}">{org_link}</a></div>
+        </div>
+        {cover}
+        <aside class="city-facts" aria-label="{e(n)}活动概况">
+          <dl>{numbers}</dl>
+          <p class="city-as-of">截至 {recaps.RECAPS["as_of"].replace("-", ".")} · 同城同一期只计一次</p>
+          {registration}
+        </aside>
       </div>
     </section>
     <div class="wrap city-body">
-      <div class="stats">{numbers}</div><p class="city-as-of">截至 {recaps.RECAPS["as_of"].replace("-", ".")} · 同城同一期只计一次</p>
       {city_current(c)}
       <section data-upcoming="{e(events_city)}">
         <div class="subhead"><h2>近期活动</h2>{outside(events, '全部本城活动')}</div>
@@ -1151,10 +1229,12 @@ def page_city(c):
         <div class="subhead"><h2>本城组织者</h2><a class="text-link" href="../join/index.html?city={quote(n)}#organizer">申请成为组织者 →</a></div>
         {people}
       </section>
-      <section id="local-history"><div class="subhead"><h2>AI 切磋大会 · {e(n)}回顾</h2><a class="text-link" href="../index.html#history">全国回顾 →</a></div>{history}</section>
+      {works}
+      <section id="local-history"><div class="subhead"><h2>AI 切磋大会 · {e(n)}回顾</h2><a class="text-link" href="../index.html#history">全国回顾 →</a></div>{strip}{history}</section>
       <section class="local-events"><h2>本城收录活动</h2><p class="muted">{ev_intro}</p>{ev_html}
         <div class="cta-row">{form_btn('event_result','提交活动成果','btn sm')}<a class="text-link" href="../rules/index.html#listing">收录规范 →</a></div>
       </section>
+      {nearby}
       <section class="organize"><h2>在{e(n)}办活动</h2>
         <ul class="checks">
           <li>社区活动登记即办，不抽成。请在活动平台发布并选择本城。</li>
@@ -1423,7 +1503,7 @@ def build():
     (DIST / 'assets').mkdir(parents=True)
     shutil.copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True, ignore=ignore_unused)
     # 栏目样式在构建时合并，首屏无需新增请求。
-    for suffix, parts in [('css', ('site', 'chrome', 'recaps')), ('js', ('chrome', 'site'))]:
+    for suffix, parts in [('css', ('site', 'chrome', 'recaps', 'guide')), ('js', ('chrome', 'site'))]:
         pieces = [(ROOT / 'src' / f'{part}.{suffix}').read_text('utf-8') for part in parts]
         (DIST / 'assets' / f'site.{suffix}').write_text('\n'.join(pieces), 'utf-8')
     lang_scripts = [(ROOT / 'src' / f'{part}.js').read_text('utf-8') for part in ('chrome', 'locale')]
