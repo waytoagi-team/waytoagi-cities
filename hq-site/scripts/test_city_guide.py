@@ -30,6 +30,19 @@ class GuideTest(TestCase):
             for slug in slugs:
                 self.assertEqual(pages[slug].count(f'id="{target}"'), 1, (key, slug))
 
+    def test_round_26_keeps_postponed_venues_out_of_attendance(self):
+        # 补办材料到位时，同步修订名单、实际日期和本项预期。
+        data = guide.trip_data(self.rounds, build.BY_NAME)
+        held = {'chengdu', 'haikou', 'qingdao', 'ningbo'}
+        self.assertTrue(held.isdisjoint(data['26']['cities']))
+        for slug in held:
+            city = next(c for c in build.CITIES if c['slug'] == slug)
+            self.assertNotIn('id="city-round-26"', build.page_city(city))
+
+    def test_september_extra_has_both_documented_cities(self):
+        data = guide.trip_data(self.rounds, build.BY_NAME)
+        self.assertTrue({'shenyang', 'xinyang'}.issubset(data['番外']['cities']))
+
     def test_photo_strip_does_not_mix_rounds(self):
         for key, row in guide.trip_data(self.rounds, build.BY_NAME).items():
             self.assertLessEqual(len(row['photos']), 6)
