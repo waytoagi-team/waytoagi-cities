@@ -26,6 +26,9 @@ class Page(HTMLParser):
         self.ids = Counter()
         self.refs = []
         self.aria = []
+        self.nav = None
+        self.primary = []
+        self.shortcuts = set()
         self.maps = []
         self.choices = []
         self.atlas_links = set()
@@ -57,6 +60,8 @@ class Page(HTMLParser):
                 self.refs.append(attrs[key])
         for key in ('aria-controls', 'aria-labelledby', 'aria-describedby', 'for'):
             self.aria.extend((attrs.get(key) or '').split())
+        if tag == 'nav':
+            self.nav = attrs.get('id')
         if tag == 'option' and 'data-recent' in attrs:
             self.choices.append((attrs.get('value'), attrs.get('data-recent'), bool(attrs.get('data-people'))))
         if tag == 'article' and 'person' in names:
@@ -66,6 +71,10 @@ class Page(HTMLParser):
         if tag == 'details' and 'host-log' in names:
             self.in_log = self.profile
         if tag == 'a':
+            if self.nav == 'top-links':
+                self.primary.append((attrs.get('data-page'), attrs.get('href')))
+            if self.nav == 'quick-nav':
+                self.shortcuts.add(attrs.get('href'))
             if self.in_log:
                 self.details[self.in_log] += 1
             if 'data-wall-id' in attrs:
@@ -93,6 +102,8 @@ class Page(HTMLParser):
             self.h1 += 1
 
     def handle_endtag(self, tag):
+        if tag == 'nav':
+            self.nav = None
         if tag == 'article':
             self.profile = None
         if tag == 'details':
@@ -142,6 +153,19 @@ if expected != set(pages):
 expected_map = {(c['name'], c['slug'], c['region']) for c in cities}
 urls = set()
 for path, page in pages.items():
+    prefix = '' if path == Path('index.html') else '../'
+    home = prefix + 'index.html' if prefix else ''
+    tabs = [('all', prefix + 'all/index.html'), ('people', prefix + 'organizers/index.html'),
+            ('edition', home + ('#edition' if current else '#history'))]
+    if current:
+        tabs.append(('history', home + '#history'))
+    tabs.extend([('rules', prefix + 'rules/index.html'), ('join', prefix + 'join/index.html')])
+    if page.primary != tabs:
+        bad.append(f'{path} 常用导航有遗漏或指向错误')
+    shortcuts = {prefix + 'join/index.html#' + key for key in ('organizer', 'signup', 'report', 'result')}
+    shortcuts.add(home + '#history')
+    if not shortcuts <= page.shortcuts:
+        bad.append(f'{path} 快捷入口不完整')
     for ref in page.refs:
         check_link(path, ref)
     for key, count in page.ids.items():

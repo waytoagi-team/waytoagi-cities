@@ -265,11 +265,28 @@ def layout(title, desc, body, depth, active='', canonical=''):
     r = '../' * depth
     home = active == 'home'
     latest = ('' if home else 'index.html') + ('#edition' if CUR else '#history')
-    header = [(latest, '切磋大会', 'edition'), ('all/index.html', '全部城市', 'all'),
-              ('organizers/index.html', '组织者', 'people'), ('rules/index.html', '城市站规则', 'rules'),
-              ('join/index.html', '加入与报备', 'join')]
+    header = [('all/index.html', '全部城市', 'all'), ('organizers/index.html', '组织者', 'people')]
+    home_target = '' if home else 'index.html'
+    if CUR:
+        header.extend([(latest, '切磋大会', 'edition'), (home_target + '#history', '历届回顾', 'history')])
+    else:
+        header.append((latest, '历届回顾', 'edition'))
+    header.extend([('rules/index.html', '城市站规则', 'rules'), ('join/index.html', '加入与报备', 'join')])
     here = ' aria-current="page"'
-    nav = ''.join(f'<a href="{r}{url}"{here if active == key else ""}>{name}</a>' for url, name, key in header)
+    def top_link(url, label, key):
+        state = here if active == key else ''
+        if key == 'all' and active == 'city':
+            state = ' aria-current="location"'
+        if key == 'rules':
+            state += ' aria-label="城市站规则"'
+        text = '<span>城市站</span>规则' if key == 'rules' else label
+        return f'<a data-page="{key}" href="{r}{url}"{state}>{text}</a>'
+    nav = ''.join(top_link(*entry) for entry in header)
+    quick = [('join/index.html#signup', '登记进群'), ('join/index.html#organizer', '申请成为组织者'),
+             ('join/index.html#report', '活动报备'), ('join/index.html#result', '提交活动成果'),
+             (home_target + ('#venues' if CUR else '#cities'), '本期会场' if CUR else '查找同城'),
+             (home_target + '#history', '历届回顾'), ('rules/index.html#grade', '活动分级自查')]
+    shortcuts = ''.join(f'<a href="{r}{url}">{label}</a>' for url, label in quick)
     canon = e(site['base_url'].rstrip('/') + '/' + canonical)
     css_assets = ('site', 'rainbow') if home else ('site',)
     css = '\n'.join(f'<link rel="stylesheet" href="{r}assets/{f}.css">' for f in css_assets)
@@ -310,14 +327,16 @@ def layout(title, desc, body, depth, active='', canonical=''):
 <a href="#main" class="skip">跳到正文</a>
 <header class="nav">
   <div class="brand">{logo(r)}{current}</div>
-  <nav aria-label="城市站导航" id="top-links">{nav}
-    {outside(site['links']['events'], '活动', 'ext')}{outside(site['links']['home'], '主站', 'ext')}
-  </nav>
-  <a href="{search_target}" class="find" data-search-open{search_mode} aria-label="搜索城市">搜索</a>
+  <nav aria-label="城市站导航" id="top-links">{nav}</nav>
+  <nav aria-label="快捷入口" id="quick-nav">{shortcuts}{outside(site['links']['events'], '活动平台', 'ext')}{outside(site['links']['home'], '返回官网', 'tiny-exit')}</nav>
+  <a class="main-exit" href="{e(site['links']['home'])}" target="_blank" rel="noopener"><span>返回</span>官网<span aria-hidden="true">↗</span></a>
+  <a href="{search_target}" class="find" data-search-open{search_mode} aria-label="搜索城市">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6" stroke-linecap="round"></path></svg>
+    <span>搜索城市</span></a>
   <button type="button" class="sky" aria-label="切换日夜模式" data-sky-toggle hidden>
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.7 10.3 23 12 Q13.7 13.7 12 23 Q10.3 13.7 1 12 Q10.3 10.3 12 1Z" fill="currentColor"/></svg>
   </button>
-  <button type="button" class="menu" aria-controls="top-links" aria-expanded="false" hidden>菜单</button>
+  <button type="button" class="menu" aria-label="更多快捷入口" aria-controls="quick-nav" aria-expanded="false" hidden>更多</button>
 </header>
 <main id="main">{arch}{body}</main>
 <footer class="foot">
@@ -633,7 +652,7 @@ def edition_sections():
     summary = f'''<div class="edition-intro" id="ed-title">
       <div><p class="big">{d:%m.%d}</p><p class="muted">{d.year} 年 · {e(CUR_LABEL)} AI 切磋大会</p></div>
       <div><p class="intro-text">{e(CUR.get('intro', ''))}</p>
-      <div class="cta-row">{outside(CUR['gallery'], '看本期作品', 'btn')}{outside(CUR['recap'], '全国回顾', 'btn ghost') if CUR.get('recap') else ''}</div></div>
+      <div class="cta-row">{outside(CUR['gallery'], '看本期作品', 'btn')}{outside(CUR['recap'], '全国回顾', 'btn ghost') if CUR.get('recap') else ''}<a class="text-link" href="#venues">本期会场 ↓</a><a class="text-link" href="#history">历届回顾 ↓</a></div></div>
     </div>
     {film}
     {''.join(extra_event(x) for x in CUR.get('additional', []))}'''
@@ -1185,6 +1204,10 @@ def page_join():
   <div class="wrap">
     <h1>加入与报备</h1>
     <p class="lead">申请办活动、登记进群或提交活动资料。微信仅用于跟进，公示名称前会另行征得同意。</p>
+    <nav class="toc join-toc" aria-label="加入与报备快捷入口">
+      <a href="#organizer">申请成为组织者</a><a href="#signup">登记进群</a>
+      <a href="#report">活动报备</a><a href="#result">提交活动成果</a>
+    </nav>
   </div>
 </section>
 <div class="wrap join">

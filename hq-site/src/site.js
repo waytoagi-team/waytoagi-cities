@@ -22,13 +22,15 @@
   const menu = $('.menu'), nav = $('.nav');
   menu.hidden = false;
   function openMenu(on) {
+    if (nav.classList.contains('open') === on) return;
     nav.classList.toggle('open', on);
     menu.setAttribute('aria-expanded', String(on));
-    menu.textContent = on ? '收起' : '菜单';
+    menu.textContent = on ? '收起' : '更多';
+    menu.setAttribute('aria-label', on ? '收起快捷入口' : '更多快捷入口');
   }
   menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
   document.addEventListener('click', ev => {
-    if (!nav.contains(ev.target) || ev.target.closest('a')) openMenu(false);
+    if (!menu.contains(ev.target)) openMenu(false);
   });
   // WebKit 点击按钮后可能仍把焦点留在正文。
   document.addEventListener('keydown', ev => {
@@ -41,7 +43,16 @@
   });
   menu.addEventListener('keydown', ev => {
     if (ev.key === 'Tab' && !ev.shiftKey && nav.classList.contains('open')) {
-      ev.preventDefault(); $('#top-links a').focus();
+      ev.preventDefault(); $('#quick-nav a').focus();
+    }
+  });
+  $('#quick-nav').addEventListener('keydown', ev => {
+    if (ev.key!=='Tab' || !nav.classList.contains('open')) return;
+    const links=$$('#quick-nav a').filter(a=>a.offsetWidth);
+    if (ev.shiftKey && ev.target===links[0]) {
+      ev.preventDefault(); menu.focus();
+    } else if (!ev.shiftKey && ev.target===links.at(-1)) {
+      ev.preventDefault(); openMenu(false); menu.focus();
     }
   });
   const compact = matchMedia('(max-width: 1000px)');
