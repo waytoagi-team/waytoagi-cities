@@ -315,7 +315,7 @@ class Localized:
             if name not in ed.get('cities', []):
                 continue
             no = str(ed['no'])
-            dates = ' · '.join(b.city_dates(ed, name))
+            dates = ' · '.join(b.city_date_labels(ed, name))
             photos = recaps.NOTES.get(slug, {}).get(no, {}).get('photos', [])
             copy = self.d['recaps'].get(slug, {}).get(no, {})
             data = [*copy.get('venues', []), *copy.get('moments', [])]

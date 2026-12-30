@@ -118,6 +118,60 @@ class CityOrderTest(TestCase):
             self.assertEqual(build.city_dates(ed, '测试城'), ['2027-01-01'])
             self.assertIn('2027.01.01', build.timeline(ed, '测试城'))
 
+    def test_historical_city_dates_in_search_timeline_and_credits(self):
+        self.current['venues'].clear()
+        self.archive.clear()
+        ed = {'no': 16, 'date': '2025-08', 'day': 31, 'theme': '测试',
+              'cities': ['测试城', '另一城'], 'city_dates': {'测试城': ['2025-09-07']},
+              'organizers': {'测试城': ['甲']}}
+        build.validate_city_dates(ed)
+        self.assertEqual(build.round_dates(ed), ['2025-08-31', '2025-09-07'])
+        self.assertEqual(build.city_dates(ed, '另一城'), ['2025-08-31'])
+        self.assertIn('2025.09.07', build.timeline(ed, '测试城'))
+        with patch.object(build, 'EDITIONS', [ed]):
+            self.assertEqual(self.stats(self.first, date(2025, 9, 6))[0], 0)
+            self.assertEqual(self.stats(self.first, date(2025, 9, 7)), (1, 20250907, 0))
+
+    def test_known_personal_history_uses_host_city_date_without_creating_credits(self):
+        self.current['venues'].clear()
+        self.archive.clear()
+        ed = {'no': 24, 'date': '2026-05', 'day': 31, 'cities': ['另一城'],
+              'city_dates': {'另一城': ['2026-05-30']}, 'theme': '测试'}
+        history = {'editions': ['第24期'], 'venue_cities': {'24': '另一城'}}
+        self.first['history'] = history
+        with patch.object(build, 'EDITIONS', [ed]):
+            self.assertEqual(self.stats(self.first), (1, 20260530, 0))
+            self.assertIn('另一城场', build.activity_log(self.city, self.first)[0][2])
+            history['editions'].clear()
+            with self.assertRaises(SystemExit):
+                self.stats(self.first)
+
+    def test_city_date_must_be_in_edition_with_no_other_date_source(self):
+        ed = {'no': 24, 'date': '2026-05', 'day': 31, 'cities': ['测试城']}
+        for dates in ({'别处': ['2026-05-30']}, {'测试城': ['2026-02-31']},
+                      {'测试城': ['20260530']}, ['2026-05-30'], {'测试城': []},
+                      {'测试城': ['2026-05-30', '2026-05-30']}):
+            with self.assertRaises(SystemExit):
+                build.validate_city_dates({**ed, 'city_dates': dates})
+        ed['city_dates'] = {'测试城': ['2026-05-30']}
+        self.assertEqual(build.round_dates(ed), ['2026-05-30', '2026-05-31'])
+        for conflict in ({'archive': '2026-05'}, {'coverage': 'recorded'}):
+            with self.assertRaises(SystemExit):
+                build.validate_city_dates({**ed, **conflict})
+
+    def test_shorter_local_dates_during_multi_day_edition(self):
+        ed = {'no': 18, 'date': '2025-10', 'day': 25, 'end_day': 26, 'cities': ['甲城', '乙城', '丙城'],
+              'default_dates': ['2025-10-26'], 'city_dates': {'乙城': ['2025-10-25'],
+                                                           '丙城': ['2025-10-25', '2025-10-26']}}
+        build.validate_city_dates(ed)
+        self.assertEqual(build.city_dates(ed, '甲城'), ['2025-10-26'])
+        self.assertEqual(build.city_dates(ed, '乙城'), ['2025-10-25'])
+        self.assertEqual(build.city_dates(ed, '丙城'), build.round_dates(ed))
+        self.assertEqual(build.city_date_labels(ed, '丙城'), ['2025-10-25–26'])
+        self.assertEqual(build.city_date_labels(ed, '甲城'), ['2025-10-26'])
+        with self.assertRaises(SystemExit):
+            build.validate_city_dates({**ed, 'default_dates': ['2025-10-27']})
+
     def test_search_dates_include_each_day_and_exclude_unconfirmed_venues(self):
         self.current.update(no=30, additional=[{'date': '2027-01-01'}])
         ed = {'date': '2026-12', 'day': 27, 'no': 30, 'end_day': 29}

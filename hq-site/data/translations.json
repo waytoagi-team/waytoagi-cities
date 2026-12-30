@@ -200,6 +200,11 @@
         }
       },
       "macau": {
+        "6": {
+          "moments": [
+            "Macau hosted its first in-person meetup."
+          ]
+        },
         "14": {
           "venues": [
             "Faculty of Science and Technology (E11), University of Macau"
@@ -221,6 +226,11 @@
         "27": {
           "venues": [
             "Cheong Kun Lun College library, University of Macau"
+          ]
+        },
+        "28": {
+          "moments": [
+            "The joint Hong Kong and Macau event took place at the University of Macau."
           ]
         },
         "29": {
@@ -444,6 +454,11 @@
         }
       },
       "macau": {
+        "6": {
+          "moments": [
+            "マカオでは、この回に初めて対面で集まりました。"
+          ]
+        },
         "14": {
           "venues": [
             "マカオ大学 科技学院 E11"
@@ -465,6 +480,11 @@
         "27": {
           "venues": [
             "マカオ大学 張崑崙書院 図書館"
+          ]
+        },
+        "28": {
+          "moments": [
+            "香港とマカオの合同イベントはマカオ大学で開催されました。"
           ]
         },
         "29": {
@@ -688,6 +708,11 @@
         }
       },
       "macau": {
+        "6": {
+          "moments": [
+            "마카오에서 첫 오프라인 모임이 열렸습니다."
+          ]
+        },
         "14": {
           "venues": [
             "마카오대학교 과학기술학부 E11"
@@ -709,6 +734,11 @@
         "27": {
           "venues": [
             "마카오대학교 장쿤룬 칼리지 도서관"
+          ]
+        },
+        "28": {
+          "moments": [
+            "홍콩과 마카오의 합동 행사는 마카오대학교에서 열렸습니다."
           ]
         },
         "29": {

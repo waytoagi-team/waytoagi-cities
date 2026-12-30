@@ -4231,6 +4231,105 @@
       "thumb_width": 480,
       "thumb_height": 360,
       "thumb_sha256": "699b87768381bbb5b557ef6ec347bbdaf443726cee89f8ea68573b7c17b84677"
+    },
+    "weihai/16-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 960,
+      "sha256": "c515f07a2da86ca612dce158410f3452f443a700ffa660d7fc79079869bfb5aa",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "9cf642acf83e52b2be3838a8d139aaf7dd9158d84ace0f6f57d87fa9ad2967e2"
+    },
+    "tianjin/16-1": {
+      "kind": "b",
+      "width": 960,
+      "height": 1280,
+      "sha256": "3690f564de38b8b277196d36fb5501732a911f884e352cfa05c5566102a2d7b3",
+      "thumb_width": 315,
+      "thumb_height": 420,
+      "thumb_sha256": "6ccd0ac5756f77535df799710068a92a59ac217288b3b2c0b6c73e53065943ec"
+    },
+    "chongqing/21-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 720,
+      "sha256": "886d39b3a4f653206a81ce619633629d8c3f3ce99fdf3bac7e46fe643725624f",
+      "thumb_width": 640,
+      "thumb_height": 360,
+      "thumb_sha256": "17565f5ce62d9e2f52c09c35e060e55dc9518328574bff95cfa4c9a83d4d0fe9"
+    },
+    "xiongan/21-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 960,
+      "sha256": "1a2ef4f3c9be39f75c029e57fe11ae634c8a13d09a533d8c3701f3a7a20898ea",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "70613e03aef12dfeb11d022aa2317c6a5944a64839d5ed8d4a93d7fb587dc27c"
+    },
+    "huzhou/21-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 855,
+      "sha256": "b1f39c01d4e0078d22172faecb966643e9e408078af3bef2b36c5b92ac606969",
+      "thumb_width": 539,
+      "thumb_height": 360,
+      "thumb_sha256": "8f4c0994210a2d0cd2b96d51f6ff78b2d3d70eefabb3c08fa2aee593641baf75"
+    },
+    "yancheng/21-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 958,
+      "sha256": "725f3450ebdc62057a23593ec9ad3c6cac43901ce574c7f1796c3dd2d56feedf",
+      "thumb_width": 481,
+      "thumb_height": 360,
+      "thumb_sha256": "39453d6bde848fcf5a25d4d5959f2ec35e42cf78ea90a96029f4107f43d63b4e"
+    },
+    "cixi/24-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 960,
+      "sha256": "ab54621f3d53b784d7dd4148867c1d7a783c92175866698aa20559d574befdfa",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "53396a093f8be2eac768a657a7e74dd8cbb346bb37d2a933d522b95c1aae14c4"
+    },
+    "wuhan/24-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 853,
+      "sha256": "0d12d8dcea80f61449909fc7360ec9f72204189010ef4852e512831829a9a582",
+      "thumb_width": 540,
+      "thumb_height": 360,
+      "thumb_sha256": "28074d34582a8193682b2a965f26811ea37aa8f8fa070183b0ccb6e1496e3c9b"
+    },
+    "changsha/24-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 960,
+      "sha256": "cbee1e06c4c3013c37e652d7dca2310005eeb88dbec9d8110ec6731d5624f361",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "3c048644757e8a8cd74e0bb3426b3769baece5b76316d8af3ec0c99fecdcb894"
+    },
+    "huzhou/24-3": {
+      "kind": "e",
+      "width": 1280,
+      "height": 960,
+      "sha256": "22a3eb2016e5c271deb9283aba57f9265b253a35c1dd2bb016a22322a492a26e",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "c52f7b96a46ef79d34d34c4f4ebf59bd2e39575aaddfd6cf7743c8e6eac4cb2c"
+    },
+    "macau/28-1": {
+      "kind": "g",
+      "width": 1280,
+      "height": 960,
+      "sha256": "c92ad722b30ed33206fd4cbf562d0202a63fe53869471550bfd87178abdc01e6",
+      "thumb_width": 480,
+      "thumb_height": 360,
+      "thumb_sha256": "954ad5138b5747c8d3790e3a577f8db8d568b74af9b6528ed21a0966b80447d1"
     }
   }
 }

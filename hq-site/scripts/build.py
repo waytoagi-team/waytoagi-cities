@@ -76,6 +76,23 @@ def edition_date(ed):
     return f'{ed["date"]}-{ed["day"]:02d}' if ed.get('day') else ed['date']
 
 
+def validate_city_dates(ed):
+    """只有缺少逐场归档的往期，才按城市补单独确认的会场日期。"""
+    dates = ed.get('city_dates', {})
+    require(isinstance(dates, dict), '历史会场日期应按城市提供')
+    if not dates and 'default_dates' not in ed:
+        return
+    require(ed.get('day') and not ed.get('archive') and ed.get('coverage') != 'recorded',
+            '有逐场记录的活动请在会场上填写日期')
+    require(set(dates).issubset(ed.get('cities', [])), '历史会场日期必须对应当期收录的城市')
+    for days in [*dates.values(), ed.get('default_dates', [edition_date(ed)])]:
+        require(isinstance(days, list) and days and all(date_of(d).isoformat() == d for d in days)
+                and days == sorted(set(days)), '会场日期须按时间先后填写，格式 YYYY-MM-DD，不得重复')
+    for d in ed.get('default_dates', []):
+        require(d[:7] == ed['date'] and ed['day'] <= int(d[8:]) <= ed.get('end_day', ed['day']),
+                '默认日期必须在本期活动时间内')
+
+
 def stamp(ed, *, full=False):
     start = edition_date(ed).replace('-', '.')
     return start + (f'–{ed["end_day"]:02d}' if full and ed.get('end_day') else '')
@@ -100,6 +117,7 @@ for ed in EDITIONS:
         require(name in cities and isinstance(hosts, list) and len(hosts) == len(set(hosts)) > 0
                 and all(isinstance(n, str) and n.strip() == n and n and not re.search(r'[\r\n@]|1[3-9]\d{9}', n)
                         for n in hosts), f'往期个人场次缺少本城依据或重复：{ed["no"]} {name}')
+    validate_city_dates(ed)
     require(len(set(cities)) == len(cities), f'同一期重复记城：{ed["no"]}')
     for city in cities:
         require(city in BY_NAME, f'历届收录的城市缺少城市页：{city}')
@@ -173,7 +191,19 @@ def recorded_venues(ed):
 def city_dates(ed, city):
     """同城多场不增加全国期数。不同日期分别展示，缺省取全国日期。"""
     dates = {v.get('date') or edition_date(ed) for v in recorded_venues(ed) if v['city'] == city}
-    return sorted(dates) or [edition_date(ed)]
+    if dates:
+        return sorted(dates)
+    return ed.get('city_dates', {}).get(city) or ed.get('default_dates') or [edition_date(ed)]
+
+
+def city_date_labels(ed, city):
+    """同一次跨日活动只写一个日期范围，不合并有单独会场记录的场次。"""
+    dates = city_dates(ed, city)
+    if (len(dates) == 2 and not recorded_venues(ed) and ed.get('end_day')
+            and ed['end_day'] == ed['day'] + 1 and dates[0] == edition_date(ed)
+            and dates[1] == f'{ed["date"]}-{ed["end_day"]:02d}'):
+        return [f'{dates[0]}–{ed["end_day"]:02d}']
+    return dates
 
 
 for _ed in NATIONAL:
@@ -447,7 +477,9 @@ def activity_log(c, person, *, today=None):
         remember(date_of(event['date']), pos, key, event.get('edition'), event.get('title', ''), event.get('url', ''))
 
     # 早期资料只到期号，不能重复累计明细，也不能从城市参与反推个人举办次数。
-    history = set(person.get('history', {}).get('editions', []))
+    source = person.get('history', {})
+    history = set(source.get('editions', []))
+    locations = source.get('venue_cities', {})
     for ed in EDITIONS:
         number = edition_key(ed)
         if number in detailed:
@@ -456,10 +488,14 @@ def activity_log(c, person, *, today=None):
         listed = f'第{number}期' in history
         if number == 28 and '特别场' in history:
             listed |= person.get('record', {}).get('event') == '1024 超能 Coding 周末'
+        location = locations.get(str(number), c['name'])
+        if location != c['name']:
+            require(listed and location in ed.get('cities', []), '跨城历史须有本人记录和本期会场')
         if not (credited or listed):
             continue
         if ed.get('day'):
-            day = date_of(edition_date(ed))
+            # 个人经历按会场开始日记录，多日活动不会按天拆成多场。
+            day = date_of(city_dates(ed, location)[0])
             if day > today:
                 continue
             stamp = int(day.strftime('%Y%m%d'))
@@ -468,6 +504,8 @@ def activity_log(c, person, *, today=None):
         else:
             continue
         title = ed_label(ed) if ed.get('theme') else f'第 {number} 期'
+        if location != c['name']:
+            title += f' · {location}场'
         records[('history', number)] = (-stamp, 0, title, f'../index.html#round-{number}')
     return sorted(records.values(), key=lambda row: row[:2])
 
@@ -700,6 +738,8 @@ def edition_sections():
 def round_dates(ed):
     """整期搜索涵盖全国活动的每一天及已收录的异期会场，不包含待举办场次。"""
     days = {edition_date(ed)}
+    for dates in ed.get('city_dates', {}).values():
+        days.update(dates)
     if ed.get('end_day'):
         days.update(f'{ed["date"]}-{day:02d}' for day in range(ed['day'], ed['end_day'] + 1))
     days.update(v['date'] for v in recorded_venues(ed) if v.get('date'))
@@ -1028,7 +1068,7 @@ def group_entry(c):
 
 def timeline(ed, city):
     number = ed['no']
-    dates = '<br>'.join(day.replace('-', '.') for day in city_dates(ed, city))
+    dates = '<br>'.join(day.replace('-', '.') for day in city_date_labels(ed, city))
     title = f'<a href="../index.html#round-{number}">{e(ed_label(ed))}</a>'
     if CUR and number == CUR.get('no'):
         return (f'<li class="report"><div><span>{dates}</span><h3>{title}</h3></div>'
