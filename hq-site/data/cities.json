@@ -14,8 +14,8 @@
       "name": "广州",
       "slug": "guangzhou",
       "region": "华南",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "guangzhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -39,8 +39,8 @@
       "name": "杭州",
       "slug": "hangzhou",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "hangzhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -78,8 +78,8 @@
       "name": "上海",
       "slug": "shanghai",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "shanghai.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -109,8 +109,8 @@
       "name": "南京",
       "slug": "nanjing",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "nanjing.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -139,8 +139,8 @@
       "name": "北京",
       "slug": "beijing",
       "region": "华北",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "beijing.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -205,8 +205,8 @@
       "name": "成都",
       "slug": "chengdu",
       "region": "西南",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "chengdu.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -235,8 +235,8 @@
       "name": "郑州",
       "slug": "zhengzhou",
       "region": "华中",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "zhengzhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -266,8 +266,8 @@
       "name": "长沙",
       "slug": "changsha",
       "region": "华中",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "changsha.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -338,8 +338,8 @@
       "name": "深圳",
       "slug": "shenzhen",
       "region": "华南",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "shenzhen.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -439,8 +439,8 @@
       "name": "重庆",
       "slug": "chongqing",
       "region": "西南",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "chongqing.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -469,8 +469,8 @@
       "name": "苏州",
       "slug": "suzhou",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "suzhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -508,8 +508,8 @@
       "name": "济南",
       "slug": "jinan",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "jinan.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -538,8 +538,8 @@
       "name": "宁波",
       "slug": "ningbo",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "ningbo.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -667,8 +667,8 @@
       "name": "南昌",
       "slug": "nanchang",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "nanchang.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -703,8 +703,8 @@
       "name": "常州",
       "slug": "changzhou",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "changzhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -905,8 +905,8 @@
       "name": "乌鲁木齐",
       "slug": "wulumuqi",
       "region": "西北",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "wulumuqi.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -949,8 +949,8 @@
       "name": "沈阳",
       "slug": "shenyang",
       "region": "东北",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "shenyang.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {
@@ -1119,8 +1119,8 @@
       "name": "台州",
       "slug": "taizhou",
       "region": "华东",
-      "group_qr": "",
-      "group_qr_updated": "",
+      "group_qr": "taizhou.png",
+      "group_qr_updated": "2026-12-30",
       "events_url": "",
       "organizers": [
         {

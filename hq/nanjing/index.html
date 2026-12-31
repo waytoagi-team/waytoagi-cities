@@ -26,10 +26,10 @@
   <div class="wrap">
     <a class="back" href="../all/index.html">← 全部城市</a>
     <h1>WaytoAGI <span class="hl">南京</span></h1>
-    <p class="muted">本页暂未开放扫码进群，可先登记意向。</p>
+    <p class="muted">加入本城群，交流 AI 实践，了解同城活动。</p>
     <a class="head-person" href="#p-nanjing-1"><span class="hc-avatar sm" aria-hidden="true">铁</span><span>组织者 <b>铁桶</b></span></a>
     <p class="url"><span class="chip">cities.waytoagi.com/nanjing</span><span class="muted">华东</span></p>
-    <div class="cta-row"><a class="btn primary" href="https://waytoagi.feishu.cn/share/base/shrcnDCvoVE1CViXqstcWCIdgHg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">登记进本城群 <span aria-hidden="true">↗</span></a><a class="btn ghost" href="https://events.waytoagi.com/?city=%E5%8D%97%E4%BA%AC" target="_blank" rel="noopener">看本城活动 ↗</a><a class="btn ghost" href="../join/index.html?city=南京">申请成为组织者</a></div>
+    <div class="cta-row"><a class="btn primary" href="../assets/qr/nanjing.png" data-open="qr-dialog" aria-haspopup="dialog" aria-controls="qr-dialog">进本城群</a><a class="btn ghost" href="https://events.waytoagi.com/?city=%E5%8D%97%E4%BA%AC" target="_blank" rel="noopener">看本城活动 ↗</a><a class="btn ghost" href="../join/index.html?city=南京">申请成为组织者</a></div>
   </div>
 </section>
 <div class="wrap city-body">
@@ -69,7 +69,21 @@
     </section>
   </div>
 </div>
-
+<dialog class="qr" id="qr-dialog" aria-labelledby="qr-title" aria-describedby="qr-hint">
+  <form method="dialog">
+    <button type="submit" value="close" class="qr-close" aria-label="关闭" autofocus>×</button>
+    <h2 id="qr-title">WaytoAGI · 南京城市群</h2>
+    <div class="qr-image">
+      <img src="../assets/qr/nanjing.png" alt="南京城市群入群二维码" width="248" height="248">
+      <p class="muted" role="status" hidden>群码加载失败，请刷新页面或登记进群意向。</p>
+    </div>
+    <div id="qr-hint">
+      <p>用微信扫码，或在微信内长按识别</p>
+      <p class="muted">如果出现第二张群码，请再次识别。</p>
+    </div>
+    <div class="qr-foot"><a class="qr-signup" href="https://waytoagi.feishu.cn/share/base/shrcnDCvoVE1CViXqstcWCIdgHg" target="_blank" rel="noopener" title="将打开飞书表单，无需登录">登记进群意向 <span aria-hidden="true">↗</span></a><time datetime="2026-12-30">2026-12-30 更新</time></div>
+  </form>
+</dialog>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "WaytoAGI 南京", "parentOrganization": {"@type": "Organization", "name": "WaytoAGI", "url": "https://www.waytoagi.com/zh"}, "areaServed": "南京"}</script>
 </main>
 <footer class="foot">
